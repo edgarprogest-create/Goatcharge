@@ -728,7 +728,13 @@ export default {
         let evt;
         try { evt = JSON.parse(raw); } catch { return json({ error: "bad_json" }, 400); }
 
-        if (evt.type === "payment_intent.amount_capturable_updated" && env.RENTALS) {
+        if (evt.type === "payment_intent.amount_capturable_updated" && !env.RENTALS) {
+          // Without KV we can't eject safely. Fail loudly: Stripe retries and
+          // shows the error in Dashboard → Webhooks.
+          console.error("RENTALS KV not bound — cannot eject");
+          return json({ error: "RENTALS KV not bound" }, 503);
+        }
+        if (evt.type === "payment_intent.amount_capturable_updated") {
           // Re-read the PaymentIntent from Stripe: never trust the event body.
           const piId = evt.data?.object?.id;
           const pi = piId ? (await stripeGet(env, `/payment_intents/${piId}`)).data : null;
@@ -775,8 +781,11 @@ export default {
       // Rent order callback from Bajie. Params: status (0/1/2), tradeNo.
       // Only accepted with the HMAC token we put in the callback URL.
       if (p === "/webhook/bajie-rent" && (req.method === "POST" || req.method === "GET")) {
-        const orderId = url.searchParams.get("orderId");
-        if (!orderId || url.searchParams.get("k") !== await callbackToken(env, orderId)) {
+        // Some providers append their params with a 2nd "?" (…&k=X?status=1).
+        // Treat any extra "?" as "&" so the token and params still parse.
+        const q = new URLSearchParams(url.search.slice(1).replace(/\?/g, "&"));
+        const orderId = q.get("orderId");
+        if (!orderId || q.get("k") !== await callbackToken(env, orderId)) {
           console.log("Bajie rent callback rejected (bad token) →", orderId);
           return json({ error: "unauthorized" }, 401);
         }
@@ -785,8 +794,8 @@ export default {
           const text = await req.text();
           try { form = JSON.parse(text); } catch { form = Object.fromEntries(new URLSearchParams(text)); }
         }
-        const status  = String(form.status ?? url.searchParams.get("status") ?? "");
-        const tradeNo = form.tradeNo || url.searchParams.get("tradeNo");
+        const status  = String(form.status ?? q.get("status") ?? "");
+        const tradeNo = form.tradeNo || q.get("tradeNo");
         console.log("Bajie rent callback →", { orderId, status, tradeNo });
 
         if (status === "1") {

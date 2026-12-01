@@ -197,6 +197,16 @@ test("Bajie timeout but callback status=1 arrives → rental starts normally", a
   assert.equal(S.pis[piId].captured, 500);
 });
 
+test("callback works even if Bajie appends params with a second '?'", async () => {
+  reset({ bajieRent: "timeout" }); const env = makeEnv();
+  const { orderId } = await payAndEject(env);
+  S.orders.T7 = { borrowTime: "x", returnTime: null };
+  const cb = new URL(S.lastCallback);
+  const r = await call(env, cb.pathname + cb.search + "?status=1&tradeNo=T7");
+  assert.equal(r.status, 200);
+  assert.equal((await state(env, orderId)).state, "active");
+});
+
 test("forged Bajie callback without token is rejected (no free refund)", async () => {
   reset(); const env = makeEnv();
   const { orderId, piId } = await payAndEject(env);
