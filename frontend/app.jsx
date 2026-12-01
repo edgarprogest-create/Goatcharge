@@ -1,0 +1,3220 @@
+/* Goat Spaces — 2026 redesign
+   Multi-screen flow: scan → terms → payment → success.
+   Aesthetic: warm ink + acid lime accent · Space Grotesk + JetBrains Mono.
+*/
+
+const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+  "accent": "#D4FF3D",
+  "screen": 0,
+  "lang": "pt",
+  "light": false
+} /*EDITMODE-END*/;
+
+// ── i18n ─────────────────────────────────────────────────────
+const STRINGS = {
+  pt: {
+    connected: 'Conectado',
+    foundChip: '↳ Powerbank disponível agora',
+
+    introOverline: 'Goat Spaces · estabelecimento parceiro',
+    introTitle: ['Bem-vindo à', 'Goat Spaces.'],
+    introTagline: 'Powerbanks à mão sempre que precisares. Aluga em segundos, devolve quando terminares.',
+    introCabinet: 'Estação',
+    introSlots: 'Slots disponíveis',
+    introStart: 'Começar',
+
+    step04: 'Passo 04 · sessão',
+    sessionLiveLabel: 'sessão ao vivo',
+    elapsed: 'tempo decorrido',
+    costSoFar: 'custo até agora',
+    depositRemaining: 'depósito disponível',
+    howToReturnTitle: 'Como devolver',
+    howToReturn1: 'Volta à estação onde levantaste',
+    howToReturn2: 'Encaixa a powerbank num slot livre',
+    howToReturn3: 'A devolução é confirmada automaticamente',
+    findStation: 'Encontrar estação',
+    needHelp: 'Preciso de ajuda',
+    simulateReturn: 'Devolver',
+
+    finalTitle: 'Sessão concluída.',
+    finalSubtitle: 'Obrigado por usares a Goat Spaces.',
+    receiptHeader: 'Recibo',
+    totalTime: 'Tempo total',
+    ratePerHour: 'Tarifa',
+    invoiceNote: 'Caso necessite de fatura, envie email para',
+    totalCost: 'Custo total',
+    depositPaid: 'Depósito pago',
+    refunded: 'Reembolso',
+    refundedHint: 'Devolvido no mesmo método de pagamento, habitualmente em 5–10 dias úteis.',
+    emailReceipt: 'Enviar fatura por email',
+    rateService: 'Avaliar o serviço',
+    finalDone: 'Concluir',
+    foundTitle: ['Encontrámos uma', 'powerbank perto de ti.'],
+    rateUnit: '/ hora',
+    minutes: 'Tempo ilimitado',
+    after: '2,00 € por hora iniciada · máximo 20 €',
+    planHourly: 'Por hora',
+    planDaily: '24 horas',
+    planHourlyDesc: 'Para uso curto',
+    planDailyDesc: 'Dia inteiro fixo',
+    perHour: 'por hora',
+    per24h: 'por 24h',
+    bestValue: 'Melhor valor',
+    deposit: 'Depósito mínimo',
+    depositHint: 'A utilização é limitada ao horário do estabelecimento. São cobrados 5 € no início do aluguer. Cada hora iniciada custa 2,00 €. Quando devolveres a powerbank, a diferença é reembolsada automaticamente. A partir da 3.ª hora, cobramos 2,00 € por hora. Nunca pagas mais de 20 € por aluguer.',
+    battery: 'Bateria', cables: 'Cabos',
+    continue: 'Continuar depósito', cancel: 'Cancelar',
+    step02: 'Passo 02 · condições',
+    termsTitle: ['Como funciona o', 'aluguer.'],
+    term1Title: 'Apenas no local', term1Body: 'A powerbank deve permanecer dentro do estabelecimento onde foi levantada. Não pode sair do espaço.',
+    term2Title: 'Tempo ilimitado', term2Body: 'Podes usar pelo tempo que quiseres. Pagas 2,00 € por cada hora iniciada: os 5 € pagos no início cobrem as 2 primeiras horas e a diferença é reembolsada. Máximo de 20 € por aluguer.',
+    term3Title: 'Responsabilidade', term3Body: 'És responsável por danos ou má utilização do equipamento.',
+    term4Title: 'Devolução obrigatória', term4Body: 'Se a powerbank não for devolvida, continua a ser cobrado 2,00 € por cada hora de uso, até ao máximo de 20 € por aluguer.',
+    alerts: 'Alertas durante o uso',
+    notifTime: 'Aviso aos 45 min', notifBalance: 'Saldo abaixo de 1 €', notifReturn: 'Lembrete de devolução',
+    notifLive: 'Tempo de uso em tempo real', notifLiveSub: 'live · opcional',
+    notifLiveHint: 'Recebes uma notificação por SMS com o tempo de uso atualizado.',
+    livePhone: 'Número de telemóvel',
+    accept: 'Aceito os termos de utilização e a política de privacidade',
+    goToPay: 'Ir para pagamento',
+    step03: 'Passo 03 · pagamento',
+    total: 'Total a pagar',
+    depositRow: 'Depósito (reembolsável)',
+    method: 'Método de pagamento',
+    methodCard: 'Cartão',
+    methodMbway: 'MB WAY',
+    cardNum: 'Número do cartão', expiry: 'Validade', cvv: 'CVV', cardName: 'Nome no cartão',
+    mbwayPhone: 'Número de telemóvel',
+    mbwayHint: 'Vais receber um pedido de pagamento na app MB WAY. Confirma para desbloquear.',
+    namePlace: 'João Silva',
+    pay: 'Pagar', securedBy: 'Stripe · 3-D Secure · PSD2',
+    confirming: 'A confirmar com o banco…',
+    unlocked: 'Desbloqueada', pickupHint: 'Podes levantar a tua powerbank.',
+    powerbank: 'Powerbank', place: 'Local', startedAt: 'Iniciado',
+    seeTime: 'Ver sessão em curso', restart: 'Recomeçar',
+    language: 'Idioma',
+    depositLeft: 'Depósito restante',
+    sessionLinkTitle: 'Guarda este link',
+    sessionLinkBody: 'Acede a esta página sempre que precisares para acompanhar a sessão em curso e devolver a powerbank quando terminares.',
+    sessionLinkHint: 'Também enviamos este link para o teu número, caso percas o acesso.',
+    copyLink: 'Copiar link',
+    linkCopied: 'Link copiado',
+    closeBtn: 'Fechar',
+    goToLiveBtn: 'Ir para sessão ao vivo',
+    welcomeTitle: '',
+    welcomeBody1: 'A Goat Spaces traz a inovação para as tuas mãos. Experimenta e, se quiseres, deixa o teu feedback com o nosso staff. Se precisares de ajuda, os nossos colaboradores estão disponíveis.',
+    welcomeBody2: '',
+    welcomeBody3: 'Obrigado pela confiança!'
+  },
+  en: {
+    connected: 'Connected',
+    foundChip: '↳ Powerbank available now',
+
+    introOverline: 'Goat Spaces · partner venue',
+    introTitle: ['Welcome to', 'Goat Spaces.'],
+    introTagline: 'Powerbanks on demand whenever you need one. Rent in seconds, return whenever you’re done.',
+    introCabinet: 'Station',
+    introSlots: 'Available slots',
+    introStart: 'Start',
+
+    step04: 'Step 04 · session',
+    sessionLiveLabel: 'live session',
+    elapsed: 'time elapsed',
+    costSoFar: 'cost so far',
+    depositRemaining: 'deposit remaining',
+    howToReturnTitle: 'How to return',
+    howToReturn1: 'Go back to the station where you picked it up',
+    howToReturn2: 'Slot the powerbank into a free bay',
+    howToReturn3: 'Return is confirmed automatically',
+    findStation: 'Find a station',
+    needHelp: 'Need help',
+    simulateReturn: 'Return',
+
+    finalTitle: 'Session ended.',
+    finalSubtitle: 'Thanks for using Goat Spaces.',
+    receiptHeader: 'Receipt',
+    totalTime: 'Total time',
+    ratePerHour: 'Rate',
+    invoiceNote: 'If you need an invoice, please email',
+    totalCost: 'Total cost',
+    depositPaid: 'Deposit paid',
+    refunded: 'Refund',
+    refundedHint: 'Refunded to the same payment method, usually within 5–10 business days.',
+    emailReceipt: 'Email receipt',
+    rateService: 'Rate the service',
+    finalDone: 'Done',
+    foundTitle: ['We found a', 'powerbank nearby.'],
+    rateUnit: '/ hour',
+    minutes: 'Unlimited time',
+    after: '€2.00 per started hour · max €20',
+    planHourly: 'Hourly',
+    planDaily: '24 hours',
+    planHourlyDesc: 'For short use',
+    planDailyDesc: 'Flat day rate',
+    perHour: 'per hour',
+    per24h: 'per 24h',
+    bestValue: 'Best value',
+    deposit: 'Minimum deposit',
+    depositHint: 'Use is limited to the venue’s opening hours. €5 is charged at the start of the rental. Each started hour costs €2.00. When you return the powerbank, the difference is refunded automatically. From the 3rd hour, we charge €2.00 per hour. You never pay more than €20 per rental.',
+    battery: 'Battery', cables: 'Cables',
+    continue: 'Continue deposit', cancel: 'Cancel',
+    step02: 'Step 02 · terms',
+    termsTitle: ['How the rental', 'works.'],
+    term1Title: 'On-site use only', term1Body: 'The powerbank must stay inside the venue where you picked it up. It cannot leave the premises.',
+    term2Title: 'Unlimited time', term2Body: 'Use it for as long as you want. You pay €2.00 per started hour: the €5 paid at the start covers the first 2 hours and the difference is refunded. Maximum €20 per rental.',
+    term3Title: 'Responsibility', term3Body: 'You are responsible for damage or misuse of the device.',
+    term4Title: 'Return required', term4Body: 'If the powerbank is not returned, €2.00 keeps being charged for each hour of use, up to a maximum of €20 per rental.',
+    alerts: 'Alerts during use',
+    notifTime: 'Notice at 45 min', notifBalance: 'Balance below €1', notifReturn: 'Return reminder',
+    notifLive: 'Live usage time', notifLiveSub: 'live · optional',
+    notifLiveHint: 'Get an SMS notification with your live usage time.',
+    livePhone: 'Mobile number',
+    accept: 'I accept the terms of use and the privacy policy',
+    goToPay: 'Go to payment',
+    step03: 'Step 03 · payment',
+    total: 'Total due',
+    depositRow: 'Deposit (refundable)',
+    method: 'Payment method',
+    methodCard: 'Card',
+    methodMbway: 'MB WAY',
+    cardNum: 'Card number', expiry: 'Expiry', cvv: 'CVV', cardName: 'Name on card',
+    mbwayPhone: 'Mobile number',
+    mbwayHint: "You'll receive a payment request in the MB WAY app. Confirm to unlock.",
+    namePlace: 'John Smith',
+    pay: 'Pay', securedBy: 'Stripe · 3-D Secure · PSD2',
+    confirming: 'Confirming with bank…',
+    unlocked: 'Unlocked', pickupHint: 'You can pick up your powerbank.',
+    powerbank: 'Powerbank', place: 'Venue', startedAt: 'Started',
+    seeTime: 'View live session', restart: 'Start over',
+    language: 'Language',
+    depositLeft: 'Deposit remaining',
+    sessionLinkTitle: 'Save this link',
+    sessionLinkBody: 'Visit this page anytime to follow your live session and return the powerbank when you’re done.',
+    sessionLinkHint: 'We also send this link to your phone, in case you lose access.',
+    copyLink: 'Copy link',
+    linkCopied: 'Link copied',
+    closeBtn: 'Close',
+    goToLiveBtn: 'Open live session',
+    welcomeTitle: '',
+    welcomeBody1: 'Goat Spaces brings innovation to your hands. Try it out and, if you like, share your feedback with our staff. If you need help, our team is available.',
+    welcomeBody2: '',
+    welcomeBody3: 'Thanks for trusting us!'
+  },
+  es: {
+    connected: 'Conectado',
+    foundChip: '↳ Powerbank disponible ahora',
+    introOverline: 'Goat Spaces · local asociado',
+    introTitle: ['Bienvenido a', 'Goat Spaces.'],
+    introTagline: 'Powerbanks a mano siempre que las necesites. Alquila en segundos y devuélvela cuando termines.',
+    introCabinet: 'Estación',
+    introSlots: 'Ranuras disponibles',
+    introStart: 'Empezar',
+    step04: 'Paso 04 · sesión',
+    sessionLiveLabel: 'sesión en directo',
+    elapsed: 'tiempo transcurrido',
+    costSoFar: 'coste hasta ahora',
+    depositRemaining: 'depósito restante',
+    howToReturnTitle: 'Cómo devolver',
+    howToReturn1: 'Vuelve a la estación donde la recogiste',
+    howToReturn2: 'Introduce la powerbank en una ranura libre',
+    howToReturn3: 'La devolución se confirma automáticamente',
+    findStation: 'Buscar estación',
+    needHelp: 'Necesito ayuda',
+    simulateReturn: 'Devolver',
+    finalTitle: 'Sesión terminada.',
+    finalSubtitle: 'Gracias por usar Goat Spaces.',
+    receiptHeader: 'Recibo',
+    totalTime: 'Tiempo total',
+    ratePerHour: 'Tarifa',
+    invoiceNote: 'Si necesitas factura, envía un email a',
+    totalCost: 'Coste total',
+    depositPaid: 'Depósito pagado',
+    refunded: 'Reembolso',
+    refundedHint: 'Reembolsado al mismo método de pago, normalmente en 5–10 días hábiles.',
+    emailReceipt: 'Recibo por email',
+    rateService: 'Valorar el servicio',
+    finalDone: 'Terminar',
+    foundTitle: ['Hemos encontrado una', 'powerbank cerca de ti.'],
+    rateUnit: '/ hora',
+    minutes: 'Tiempo ilimitado',
+    after: '2,00 € por hora iniciada · máximo 20 €',
+    planHourly: 'Por hora',
+    planDaily: '24 horas',
+    planHourlyDesc: 'Para uso corto',
+    planDailyDesc: 'Tarifa diaria fija',
+    perHour: 'por hora',
+    per24h: 'por 24h',
+    bestValue: 'Mejor precio',
+    deposit: 'Depósito mínimo',
+    depositHint: 'El uso está limitado al horario del local. Se cobran 5 € al inicio del alquiler. Cada hora iniciada cuesta 2,00 €. Al devolver la powerbank, la diferencia se reembolsa automáticamente. A partir de la 3.ª hora, cobramos 2,00 € por hora. Nunca pagas más de 20 € por alquiler.',
+    battery: 'Batería', cables: 'Cables',
+    continue: 'Continuar depósito', cancel: 'Cancelar',
+    step02: 'Paso 02 · condiciones',
+    termsTitle: ['Cómo funciona', 'el alquiler.'],
+    term1Title: 'Solo en el local', term1Body: 'La powerbank debe quedarse dentro del local donde la recogiste. No puede salir del establecimiento.',
+    term2Title: 'Tiempo ilimitado', term2Body: 'Úsala el tiempo que quieras. Pagas 2,00 € por cada hora iniciada: los 5 € pagados al inicio cubren las 2 primeras horas y la diferencia se reembolsa. Máximo de 20 € por alquiler.',
+    term3Title: 'Responsabilidad', term3Body: 'Eres responsable de los daños o del mal uso del dispositivo.',
+    term4Title: 'Devolución obligatoria', term4Body: 'Si la powerbank no se devuelve, se siguen cobrando 2,00 € por cada hora de uso, hasta un máximo de 20 € por alquiler.',
+    alerts: 'Avisos durante el uso',
+    notifTime: 'Aviso a los 45 min', notifBalance: 'Saldo por debajo de 1 €', notifReturn: 'Recordatorio de devolución',
+    notifLive: 'Tiempo de uso en directo', notifLiveSub: 'en directo · opcional',
+    notifLiveHint: 'Recibe un SMS con tu tiempo de uso en directo.',
+    livePhone: 'Número de móvil',
+    accept: 'Acepto las condiciones de uso y la política de privacidad',
+    goToPay: 'Ir al pago',
+    step03: 'Paso 03 · pago',
+    total: 'Total a pagar',
+    depositRow: 'Depósito (reembolsable)',
+    method: 'Método de pago',
+    methodCard: 'Tarjeta',
+    methodMbway: 'MB WAY',
+    cardNum: 'Número de tarjeta', expiry: 'Caducidad', cvv: 'CVV', cardName: 'Nombre en la tarjeta',
+    mbwayPhone: 'Número de móvil',
+    mbwayHint: 'Recibirás una solicitud de pago en la app MB WAY. Confírmala para desbloquear.',
+    namePlace: 'Juan García',
+    pay: 'Pagar', securedBy: 'Stripe · 3-D Secure · PSD2',
+    confirming: 'Confirmando con el banco…',
+    unlocked: 'Desbloqueada', pickupHint: 'Ya puedes recoger tu powerbank.',
+    powerbank: 'Powerbank', place: 'Local', startedAt: 'Inicio',
+    seeTime: 'Ver sesión en directo', restart: 'Volver a empezar',
+    language: 'Idioma',
+    depositLeft: 'Depósito restante',
+    sessionLinkTitle: 'Guarda este enlace',
+    sessionLinkBody: 'Vuelve a esta página cuando quieras para seguir tu sesión y devolver la powerbank al terminar.',
+    sessionLinkHint: 'También enviamos este enlace a tu móvil, por si pierdes el acceso.',
+    copyLink: 'Copiar enlace',
+    linkCopied: 'Enlace copiado',
+    closeBtn: 'Cerrar',
+    goToLiveBtn: 'Abrir sesión en directo',
+    welcomeTitle: '',
+    welcomeBody1: 'Goat Spaces pone la innovación en tus manos. Pruébalo y, si quieres, comparte tu opinión con nuestro equipo. Si necesitas ayuda, estamos disponibles.',
+    welcomeBody2: '',
+    welcomeBody3: '¡Gracias por confiar en nosotros!'
+  }
+};
+
+const ACCENT_OPTIONS = ["#D4FF3D", "#FF5B2E", "#7C5CFF", "#F4F2E9"];
+
+const PAL = {
+  ink: '#0D0D0B',
+  ink2: '#161613',
+  ink3: '#1F1F1B',
+  line: 'rgba(244,242,233,0.08)',
+  line2: 'rgba(244,242,233,0.14)',
+  bone: '#F4F2E9',
+  bone2: 'rgba(244,242,233,0.62)',
+  bone3: 'rgba(244,242,233,0.40)'
+};
+
+// ── Backend (Cloudflare Worker) ──────────────────────────────
+// The Worker proxies the Bajie Open API and Stripe. Lives on the
+// `worker.goatcharge.com` subdomain (see worker/worker.js).
+const API_BASE = 'https://worker.goatcharge.com';
+
+// Stripe publishable key (safe to ship in the frontend — only this can
+// create payments, not capture or refund). The matching secret lives in
+// the Worker as STRIPE_SECRET_KEY.
+const STRIPE_PUBLISHABLE_KEY = 'pk_live_51TnEvCLcznYRldumSu1SwyXRvZWDROA2jq3g9L2ROpFzFT3kEPTVB5qHts4doYZ6ObPhZHhXY8TKFWlsuyV6GErp00yL2TDVcq';
+
+// ── Rental kept on the phone (survives reload / closing the app) ──
+// The Worker is the source of truth: the app only stores the orderId and
+// asks GET /rental/:orderId what is really happening.
+const ORDER_KEY = 'goat_order';
+const loadOrder = () => { try { return JSON.parse(localStorage.getItem(ORDER_KEY) || 'null'); } catch (e) { return null; } };
+const saveOrder = (o) => { try { localStorage.setItem(ORDER_KEY, JSON.stringify(o)); } catch (e) {} };
+const clearOrder = () => { try { localStorage.removeItem(ORDER_KEY); } catch (e) {} };
+// Same price rule as the Worker: 2 € per started hour (min. 1 h), max. 20 €.
+const priceFor = (sec) => Math.min(Math.max(1, Math.ceil(sec / 3600)) * 2, 20);
+const L3 = (lang, pt, es, en) => lang === 'es' ? es : lang === 'pt' ? pt : en;
+
+// Error codes from the Worker → message the customer can act on.
+function friendlyError(code, lang) {
+  const c = String(code || '');
+  if (c === 'machine_offline') return L3(lang,
+    'Esta cabine está offline. Não te cobrámos nada. Tenta outra cabine ou volta daqui a uns minutos.',
+    'Esta estación está offline. No te hemos cobrado nada. Prueba otra estación o vuelve en unos minutos.',
+    'This cabinet is offline. You were not charged. Try another cabinet or come back in a few minutes.');
+  if (c === 'unknown_qr') return L3(lang,
+    'Não reconhecemos este QR. Lê outra vez o QR da cabine.',
+    'No reconocemos este QR. Vuelve a escanear el QR de la estación.',
+    'We do not recognise this QR. Scan the cabinet QR again.');
+  if (c.startsWith('network')) return L3(lang,
+    'Sem ligação à internet. Verifica a ligação e tenta outra vez.',
+    'Sin conexión a internet. Comprueba la conexión e inténtalo de nuevo.',
+    'No internet connection. Check your connection and try again.');
+  if (c === 'payment_failed') return L3(lang,
+    'O pagamento não foi concluído e não te cobrámos nada. Tenta outra vez ou usa outro cartão.',
+    'El pago no se completó y no te hemos cobrado nada. Inténtalo de nuevo o usa otra tarjeta.',
+    'The payment was not completed and you were not charged. Try again or use another card.');
+  return L3(lang,
+    'Não foi possível iniciar o pagamento. Tenta outra vez dentro de momentos.',
+    'No se pudo iniciar el pago. Inténtalo de nuevo en unos momentos.',
+    'Could not start the payment. Please try again in a moment.');
+}
+
+// Shown after payment until the Worker confirms the powerbank came out
+// (or tells us it failed). Never an infinite spinner: after 45 s it explains,
+// after 15 min it offers to start again (the Worker refunds by then).
+function RentalStatusScreen({ accent, lang, rental, restart }) {
+  const failed = rental && rental.state === 'failed';
+  const [shownAt] = React.useState(Date.now());
+  const [now, setNow] = React.useState(Date.now());
+  React.useEffect(() => { const id = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(id); }, []);
+  const slow = !failed && now - shownAt > 45000;
+  const verySlow = !failed && now - shownAt > 15 * 60000;
+  return (
+    <Screen>
+      <div style={{
+        flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center',
+        justifyContent: 'center', padding: '0 28px', textAlign: 'center', gap: 22
+      }}>
+        {failed ? (
+          <div style={{
+            width: 96, height: 96, borderRadius: 99, background: 'rgba(255,138,107,0.12)',
+            border: '1px solid rgba(255,138,107,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center'
+          }}>
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none">
+              <path d="M6 6 L18 18 M18 6 L6 18" stroke="#FF8A6B" strokeWidth="2.6" strokeLinecap="round" />
+            </svg>
+          </div>
+        ) : <Spinner color={accent} size={72} />}
+        <div>
+          <Display size={30} weight={500}>
+            {failed
+              ? L3(lang, 'A powerbank não saiu', 'La powerbank no salió', 'The powerbank did not come out')
+              : L3(lang, 'A libertar a powerbank…', 'Liberando la powerbank…', 'Releasing your powerbank…')}
+          </Display>
+          <div style={{
+            fontFamily: '"Space Grotesk", system-ui', fontSize: 15, color: PAL.bone2,
+            marginTop: 10, lineHeight: 1.45, letterSpacing: '-0.01em'
+          }}>
+            {failed
+              ? L3(lang,
+                  'Não te cobrámos nada: os 5 € reservados voltam ao teu cartão. Podes tentar outra vez ou usar outra cabine.',
+                  'No te hemos cobrado nada: los 5 € reservados vuelven a tu tarjeta. Puedes intentarlo de nuevo o usar otra estación.',
+                  'You were not charged: the €5 hold goes back to your card. You can try again or use another cabinet.')
+              : slow
+              ? L3(lang,
+                  'Está a demorar mais do que o normal. Se a powerbank não sair, não pagas nada: o valor é devolvido automaticamente em até 15 minutos.',
+                  'Está tardando más de lo normal. Si la powerbank no sale, no pagas nada: el importe se devuelve automáticamente en un máximo de 15 minutos.',
+                  'This is taking longer than usual. If the powerbank does not come out you pay nothing: the money is returned automatically within 15 minutes.')
+              : L3(lang,
+                  'Pagamento confirmado. Não feches esta página: normalmente demora menos de 30 segundos.',
+                  'Pago confirmado. No cierres esta página: normalmente tarda menos de 30 segundos.',
+                  'Payment confirmed. Keep this page open: it usually takes less than 30 seconds.')}
+          </div>
+        </div>
+      </div>
+      <Footer>
+        {(failed || verySlow) && (
+          <CTAButton accent={accent} onClick={restart} sub={null}
+            label={L3(lang, 'Tentar outra vez', 'Intentar de nuevo', 'Try again')} />
+        )}
+        {slow && (
+          <div style={{ textAlign: 'center', marginTop: 12 }}>
+            <a href="mailto:goatenergypartners@gmail.com" style={{ color: accent, textDecoration: 'none', fontSize: 13 }}>
+              {L3(lang, 'Precisas de ajuda? ', '¿Necesitas ayuda? ', 'Need help? ')}goatenergypartners@gmail.com
+            </a>
+          </div>
+        )}
+      </Footer>
+    </Screen>);
+}
+
+// ── Whitelist of my cabinets ────────────────────────────────
+// QR code printed on the cabinet → internal cabinet ID + capacity.
+// New cabinets: just add a line here.
+const MY_CABINETS = {
+  '1644825217': { id: 'BJM12610', slots: 6 },
+  '1644825216': { id: 'BJM12614', slots: 6 },
+};
+
+// Parse the QR code from any URL form so the same app works behind any host:
+//   goatcharge.com/s/1644825217          (path — needs server rewrite)
+//   goatcharge.com/?s=1644825217         (query)
+//   goatcharge.com/#/s/1644825217        (hash route)
+//   goatcharge.com/#1644825217           (bare hash)
+// Also recognises `?demo=1` to skip the QR check while iterating.
+function parseCabinetFromURL() {
+  if (typeof window === 'undefined') return { qr: null, demo: false };
+  const url = new URL(window.location.href);
+  let qr = url.searchParams.get('s');
+  if (!qr) {
+    const m = url.pathname.match(/\/s\/([\w-]+)/);
+    if (m) qr = m[1];
+  }
+  if (!qr && url.hash) {
+    const h = url.hash.replace(/^#\/?(?:s\/)?/, '');
+    if (h) qr = h;
+  }
+  qr = qr ? String(qr).trim() : null;
+  // Accept the cabinet ID too (e.g. ?s=BJM12610) and map it back to its QR.
+  if (qr && !MY_CABINETS[qr]) {
+    const k = Object.keys(MY_CABINETS).find((q) => MY_CABINETS[q].id === qr);
+    if (k) qr = k;
+  }
+  // Coming back from a bank / 3-D Secure redirect, Stripe adds these.
+  const paid = url.searchParams.get('redirect_status');
+  return { qr, demo: false, paid };
+}
+
+const SCREENS = ['scan', 'terms', 'pay', 'success'];
+
+// ── primitives ────────────────────────────────────────────────
+const Mono = ({ children, style }) =>
+<span style={{
+  fontFamily: '"JetBrains Mono", ui-monospace, monospace',
+  fontSize: 10, letterSpacing: '0.08em', textTransform: 'uppercase',
+  color: PAL.bone3, ...style
+}}>{children}</span>;
+
+
+const Display = ({ children, size = 56, weight = 500, style }) =>
+<span style={{
+  fontFamily: '"Space Grotesk", system-ui',
+  fontSize: size, fontWeight: weight, letterSpacing: '-0.04em',
+  lineHeight: 0.95, color: PAL.bone, ...style
+}}>{children}</span>;
+
+
+function GoatMark({ size = 20, color = PAL.bone }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 32 32" fill="none">
+      <path d="M9 6 C 6 10, 6 14, 9 18" stroke={color} strokeWidth="2.2" strokeLinecap="round" style={{ stroke: "rgb(255, 255, 255)" }} />
+      <path d="M23 6 C 26 10, 26 14, 23 18" stroke={color} strokeWidth="2.2" strokeLinecap="round" style={{ stroke: "rgb(248, 248, 248)" }} />
+      <path d="M9 16 Q 16 28, 23 16 Z" fill={color} style={{ fill: "rgb(255, 255, 255)" }} />
+      <circle cx="16" cy="20" r="1.4" fill={PAL.ink} />
+    </svg>);
+
+}
+
+function FlagPT({ size = 22 }) {
+  const h = size,w = size * 1.5;
+  return (
+    <svg width={w} height={h} viewBox="0 0 30 20" style={{ display: 'block', borderRadius: 3 }}>
+      <rect width="12" height="20" fill="#046A38" />
+      <rect x="12" width="18" height="20" fill="#DA291C" />
+      <circle cx="12" cy="10" r="3.6" fill="#FFE15A" stroke="#7D2025" strokeWidth="0.6" />
+      <circle cx="12" cy="10" r="2.2" fill="#fff" stroke="#0B4FA8" strokeWidth="0.5" />
+    </svg>);
+
+}
+
+function FlagES({ size = 22 }) {
+  const h = size, w = size * 1.5;
+  return (
+    <svg width={w} height={h} viewBox="0 0 30 20" style={{ display: 'block', borderRadius: 3 }}>
+      <rect width="30" height="20" fill="#AA151B" />
+      <rect y="5" width="30" height="10" fill="#F1BF00" />
+    </svg>);
+}
+
+function FlagEN({ size = 22 }) {
+  const h = size,w = size * 1.5;
+  return (
+    <svg width={w} height={h} viewBox="0 0 30 20" style={{ display: 'block', borderRadius: 3 }}>
+      <rect width="30" height="20" fill="#012169" />
+      {/* white diagonals */}
+      <path d="M0 0 L30 20 M30 0 L0 20" stroke="#fff" strokeWidth="3.2" />
+      {/* red diagonals (offset) */}
+      <path d="M0 0 L30 20" stroke="#C8102E" strokeWidth="1.4" strokeDasharray="0 15 15 30" />
+      <path d="M30 0 L0 20" stroke="#C8102E" strokeWidth="1.4" strokeDasharray="0 15 15 30" />
+      {/* white cross */}
+      <rect x="12.5" width="5" height="20" fill="#fff" />
+      <rect y="7.5" width="30" height="5" fill="#fff" />
+      {/* red cross */}
+      <rect x="13.75" width="2.5" height="20" fill="#C8102E" />
+      <rect y="8.75" width="30" height="2.5" fill="#C8102E" />
+    </svg>);
+
+}
+
+function LangSwitcher({ lang, setLang }) {
+  const opts = [
+  { id: 'pt', flag: <FlagPT size={14} />, label: 'PT' },
+  { id: 'en', flag: <FlagEN size={14} />, label: 'EN' },
+  { id: 'es', flag: <FlagES size={14} />, label: 'ES' }];
+  const [open, setOpen] = React.useState(false);
+  const ref = React.useRef(null);
+  const idx = Math.max(0, opts.findIndex((o) => o.id === lang));
+  const ROW = 30;
+  React.useEffect(() => {
+    if (!open) return;
+    const close = (ev) => { if (ref.current && !ref.current.contains(ev.target)) setOpen(false); };
+    document.addEventListener('pointerdown', close);
+    return () => document.removeEventListener('pointerdown', close);
+  }, [open]);
+  const others = opts.filter((o) => o.id !== lang);
+  return (
+    <div ref={ref} style={{ position: 'relative', display: 'inline-block', zIndex: 30 }}>
+      {/* Floor display: shows only the current language, rolls like an elevator counter */}
+      <button onClick={() => setOpen((v) => !v)} aria-haspopup="listbox" aria-expanded={open} aria-label="Idioma / Language" style={{
+        display: 'flex', alignItems: 'center', gap: 8, height: 44, padding: '0 10px 0 8px',
+        borderRadius: 12, cursor: 'pointer', color: PAL.bone,
+        background: '#0a0a08', border: `1px solid ${open ? 'rgba(212,255,61,0.5)' : PAL.line2}`,
+        boxShadow: 'inset 0 1px 6px rgba(0,0,0,0.6)', transition: 'border-color 200ms'
+      }}>
+        <span style={{ position: 'relative', height: ROW, overflow: 'hidden', display: 'block', width: 54 }}>
+          <span style={{ display: 'flex', flexDirection: 'column', transform: `translateY(${-idx * ROW}px)`, transition: 'transform 520ms cubic-bezier(.65,0,.25,1)' }}>
+            {opts.map((o) => (
+              <span key={o.id} style={{ height: ROW, display: 'flex', alignItems: 'center', gap: 7, fontFamily: '"JetBrains Mono", monospace', fontSize: 13, fontWeight: 600, letterSpacing: '0.1em', color: '#D4FF3D', textShadow: '0 0 8px rgba(212,255,61,0.55)' }}>
+                <span style={{ display: 'flex', borderRadius: 3, overflow: 'hidden' }}>{o.flag}</span>{o.label}
+              </span>
+            ))}
+          </span>
+        </span>
+        <svg width="10" height="14" viewBox="0 0 10 14" aria-hidden="true">
+          <path d="M5 1 9 5H1z" fill={open ? '#D4FF3D' : PAL.bone3}></path>
+          <path d="M5 13 1 9h8z" fill={open ? '#D4FF3D' : PAL.bone3}></path>
+        </svg>
+      </button>
+      {/* Other floors slide down from the display */}
+      <div role="listbox" style={{
+        position: 'absolute', top: 'calc(100% + 6px)', left: 0, minWidth: '100%',
+        display: 'flex', flexDirection: 'column', gap: 4, padding: 4, borderRadius: 12,
+        background: '#0a0a08', border: `1px solid ${PAL.line2}`,
+        clipPath: open ? 'inset(0 0 0 0 round 12px)' : 'inset(0 0 100% 0 round 12px)',
+        opacity: open ? 1 : 0, pointerEvents: open ? 'auto' : 'none',
+        transition: 'clip-path 380ms cubic-bezier(.65,0,.25,1), opacity 200ms'
+      }}>
+        {others.map((o, k) => (
+          <button key={o.id} role="option" aria-selected="false" onClick={() => { setLang(o.id); setOpen(false); }} style={{
+            display: 'flex', alignItems: 'center', gap: 7, minHeight: 40, padding: '0 10px',
+            borderRadius: 8, border: 0, cursor: 'pointer', background: 'rgba(244,242,233,0.04)', color: PAL.bone2,
+            fontFamily: '"JetBrains Mono", monospace', fontSize: 12, fontWeight: 600, letterSpacing: '0.1em',
+            transform: open ? 'none' : 'translateY(-8px)', transition: `transform 380ms cubic-bezier(.65,0,.25,1) ${60 + k * 60}ms`
+          }}>
+            <span style={{ display: 'flex', borderRadius: 3, overflow: 'hidden', opacity: 0.9 }}>{o.flag}</span>{o.label}
+          </button>
+        ))}
+      </div>
+    </div>);
+}
+
+function BoltChip({ accent, size = 48 }) {
+  return (
+    <div style={{
+      width: size, height: size, borderRadius: size * 0.32,
+      background: accent, display: 'flex', alignItems: 'center', justifyContent: 'center',
+      flexShrink: 0, boxShadow: `0 0 0 1px ${accent}33, 0 12px 28px ${accent}33`
+    }}>
+      <svg width={size * 0.5} height={size * 0.5} viewBox="0 0 24 24">
+        <path d="M13 2 L4 14 H11 L10 22 L20 9 H13 Z" fill={PAL.ink} />
+      </svg>
+    </div>);
+
+}
+
+// Minimalist animated GOAT mascot — silhouette inside an accent-colored circle.
+// Horns curve up, eyes blink, gentle bob. No extra detail.
+function WelcomeAvatar({ accent, size = 56 }) {
+  const ink = PAL.ink;
+  return (
+    <div style={{
+      width: size, height: size, borderRadius: 99,
+      background: accent, flexShrink: 0,
+      display: 'flex', alignItems: 'center', justifyContent: 'center',
+      boxShadow: `0 0 0 1px ${accent}33, 0 10px 24px ${accent}33`,
+      animation: 'bob 3.6s ease-in-out infinite',
+      position: 'relative', overflow: 'hidden'
+    }}>
+      <svg width={size * 0.78} height={size * 0.78} viewBox="0 0 60 60" fill="none"
+      style={{ overflow: 'visible' }}>
+        {/* horns */}
+        <path d="M 23 19 C 19 13, 17 10, 16 5"
+        stroke={ink} strokeWidth="2.6" strokeLinecap="round" fill="none" />
+        <path d="M 37 19 C 41 13, 43 10, 44 5"
+        stroke={ink} strokeWidth="2.6" strokeLinecap="round" fill="none" />
+
+        {/* ears */}
+        <ellipse cx="14" cy="33" rx="3.2" ry="5.6"
+        transform="rotate(-24 14 33)" fill={ink} />
+        <ellipse cx="46" cy="33" rx="3.2" ry="5.6"
+        transform="rotate(24 46 33)" fill={ink} />
+
+        {/* head/face — slightly elongated oval */}
+        <path d="M 18 30 C 18 22, 24 18, 30 18 C 36 18, 42 22, 42 30
+                 C 42 38, 38 46, 34 49 C 32 51, 28 51, 26 49
+                 C 22 46, 18 38, 18 30 Z"
+
+
+
+
+
+        fill={ink} />
+
+        {/* eyes — blink (scaleY animates per group) */}
+        <g style={{ transformOrigin: '25.5px 30px', animation: 'blink 4.4s infinite' }}>
+          <circle cx="25.5" cy="30" r="1.9" fill={accent} />
+        </g>
+        <g style={{ transformOrigin: '34.5px 30px', animation: 'blink 4.4s infinite' }}>
+          <circle cx="34.5" cy="30" r="1.9" fill={accent} />
+        </g>
+
+        {/* snout — soft accent patch */}
+        <ellipse cx="30" cy="39" rx="4" ry="2.6" fill={accent} opacity="0.18" />
+        {/* nostril */}
+        <ellipse cx="30" cy="38.5" rx="0.7" ry="1" fill={accent} opacity="0.7" />
+
+        {/* beard — tiny tuft under chin */}
+        <path d="M 28 48 L 30 54 L 32 48"
+        stroke={ink} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      </svg>
+    </div>);
+
+}
+
+function Toggle({ on, onChange, accent }) {
+  return (
+    <button onClick={() => onChange(!on)} style={{
+      width: 44, height: 26, borderRadius: 99, border: 0, padding: 0,
+      background: on ? accent : 'rgba(244,242,233,0.12)',
+      position: 'relative', cursor: 'pointer',
+      transition: 'background 180ms ease'
+    }}>
+      <div style={{
+        position: 'absolute', top: 3, left: on ? 21 : 3,
+        width: 20, height: 20, borderRadius: 99,
+        background: on ? PAL.ink : PAL.bone,
+        transition: 'left 220ms cubic-bezier(.7,.0,.2,1)',
+        boxShadow: '0 1px 4px rgba(0,0,0,0.3)'
+      }} />
+    </button>);
+
+}
+
+function Spinner({ color = PAL.ink, size = 18 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" style={{ animation: 'spin 800ms linear infinite' }}>
+      <circle cx="12" cy="12" r="9" fill="none" stroke={color} strokeOpacity="0.25" strokeWidth="2.4" />
+      <path d="M21 12 a9 9 0 00-9-9" stroke={color} strokeWidth="2.4" strokeLinecap="round" fill="none" />
+    </svg>);
+
+}
+
+// ── chrome ───────────────────────────────────────────────────
+function TopBar({ onBack, step, accent, lang }) {
+  return (
+    <div style={{
+      display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+      padding: '12px 22px 16px'
+    }}>
+      <button onClick={onBack} disabled={!onBack} style={{
+        width: 38, height: 38, borderRadius: 99,
+        background: 'rgba(244,242,233,0.06)',
+        border: `1px solid ${PAL.line2}`,
+        color: PAL.bone, cursor: onBack ? 'pointer' : 'default',
+        opacity: onBack ? 1 : 0.4,
+        display: 'flex', alignItems: 'center', justifyContent: 'center'
+      }}>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+          <path d="M15 5 L8 12 L15 19" stroke={PAL.bone} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </button>
+      <div style={{ flex: 1 }} />
+      <div style={{ display: 'flex', alignItems: 'center', gap: 6, minWidth: 64, justifyContent: 'flex-end' }}>
+        {step === 0 && null}
+        {step >= 1 && step <= 4 &&
+        <div style={{ display: 'flex', gap: 4 }}>
+            {[0, 1, 2, 3].map((i) => {
+            const bookingIdx = step - 1;
+            return (
+              <div key={i} style={{
+                width: i === bookingIdx ? 16 : 6, height: 6, borderRadius: 99,
+                background: i <= bookingIdx ? accent : 'rgba(244,242,233,0.15)',
+                transition: 'all 240ms ease'
+              }} />);
+
+          })}
+          </div>
+        }
+        {step === 5 &&
+        <div style={{
+          display: 'inline-flex', alignItems: 'center', gap: 6,
+          padding: '4px 10px', borderRadius: 99,
+          background: 'rgba(212,255,61,0.08)',
+          border: `1px solid ${accent}44`
+        }}>
+            <span style={{
+            width: 6, height: 6, borderRadius: 99, background: accent,
+            boxShadow: `0 0 8px ${accent}`,
+            animation: 'pulse 1.2s ease-in-out infinite'
+          }} />
+            <span style={{
+            fontFamily: '"JetBrains Mono", monospace', fontSize: 9, fontWeight: 600,
+            color: PAL.bone, letterSpacing: '0.12em', textTransform: 'uppercase'
+          }}>LIVE</span>
+          </div>
+        }
+        {step === 6 &&
+        <div style={{
+          display: 'inline-flex', alignItems: 'center', gap: 4,
+          padding: '4px 9px 4px 6px', borderRadius: 99,
+          background: 'rgba(244,242,233,0.06)',
+          border: `1px solid ${PAL.line2}`,
+          color: PAL.bone3
+        }}>
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none">
+              <path d="M5 12 l5 5 l9-11" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            <span style={{
+            fontFamily: '"JetBrains Mono", monospace', fontSize: 9, fontWeight: 600,
+            letterSpacing: '0.12em', textTransform: 'uppercase'
+          }}>{lang === 'es' ? 'FIN' : lang === 'pt' ? 'FIM' : 'DONE'}</span>
+          </div>
+        }
+      </div>
+    </div>);
+
+}
+
+function CTAButton({ accent, onClick, label, sub, disabled, busy, leadIcon }) {
+  return (
+    <button onClick={onClick} disabled={disabled || busy} style={{
+      width: '100%', border: 0, borderRadius: 22,
+      background: disabled ? 'rgba(244,242,233,0.15)' : accent,
+      color: disabled ? PAL.bone3 : PAL.ink,
+      padding: '18px 22px', cursor: disabled ? 'not-allowed' : busy ? 'wait' : 'pointer',
+      display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+      fontFamily: '"Space Grotesk", system-ui',
+      boxShadow: disabled ? 'none' : `0 18px 40px ${accent}40, inset 0 1px 0 rgba(255,255,255,0.35)`,
+      transition: 'all 200ms ease'
+    }}>
+      <span style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+        {busy ? <Spinner color={PAL.ink} /> : leadIcon || null}
+        <span style={{ fontSize: 16, fontWeight: 600, letterSpacing: '-0.01em' }}>
+          {busy ? 'a processar…' : label}
+        </span>
+      </span>
+      {sub && !busy &&
+      <span style={{ fontSize: 16, fontWeight: 500, letterSpacing: '-0.01em',
+        display: 'flex', alignItems: 'center', gap: 8 }}>
+          {sub}
+          <span style={{ opacity: 0.55 }}>→</span>
+        </span>
+      }
+    </button>);
+
+}
+
+// ── Screen 1: scan / found ───────────────────────────────────
+function ScreenScan({ accent, next, t, lang, setLang, plan, setPlan, light, toggleTheme }) {
+  return (
+    <div style={{
+      height: '100%', display: 'flex', flexDirection: 'column',
+      color: PAL.bone, fontFamily: '"Space Grotesk", system-ui'
+    }}>
+      <div style={{ flex: 1, overflowY: 'auto', padding: '4px 24px 16px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 14 }}>
+          <div style={{
+            display: 'inline-flex', alignItems: 'center', gap: 8,
+            padding: '6px 12px 6px 10px', borderRadius: 99,
+            background: 'rgba(244,242,233,0.05)',
+            border: `1px solid ${PAL.line2}`
+          }}>
+            <span style={{
+              width: 7, height: 7, borderRadius: 99, background: accent,
+              boxShadow: `0 0 10px ${accent}, 0 0 0 3px ${accent}22`,
+              animation: 'pulse 1.8s ease-in-out infinite'
+            }} />
+            <span style={{
+              fontFamily: '"JetBrains Mono", monospace',
+              fontSize: 10, fontWeight: 600, letterSpacing: '0.08em',
+              color: PAL.bone
+            }}>Goat Spaces</span>
+          </div>
+
+          {/* Theme toggle — sits between the status chip and the language switcher */}
+          <button onClick={toggleTheme}
+          title={light ? lang === 'es' ? 'Tema oscuro' : lang === 'pt' ? 'Tema escuro' : 'Dark theme' : lang === 'es' ? 'Tema claro' : lang === 'pt' ? 'Tema claro' : 'Light theme'}
+          style={{
+            width: 30, height: 30, borderRadius: 99,
+            background: 'rgba(244,242,233,0.05)',
+            border: `1px solid ${PAL.line2}`,
+            color: PAL.bone, cursor: 'pointer',
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+            flexShrink: 0, transition: 'all 180ms'
+          }}>
+            {light ?
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+                <path d="M20 14.5 A8 8 0 119.5 4 a7 7 0 0010.5 10.5 Z" fill="currentColor" />
+              </svg> :
+
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+                <circle cx="12" cy="12" r="3.6" fill="currentColor" />
+                <g stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+                  <path d="M12 3 V5" /><path d="M12 19 V21" />
+                  <path d="M3 12 H5" /><path d="M19 12 H21" />
+                  <path d="M5.6 5.6 L7 7" /><path d="M17 17 L18.4 18.4" />
+                  <path d="M5.6 18.4 L7 17" /><path d="M17 7 L18.4 5.6" />
+                </g>
+              </svg>
+            }
+          </button>
+
+          <LangSwitcher lang={lang} setLang={setLang} />
+        </div>
+        <div style={{
+          fontFamily: '"Space Grotesk", system-ui', fontSize: 28, fontWeight: 500,
+          color: PAL.bone, letterSpacing: '-0.025em', lineHeight: 1.1, marginBottom: 20
+        }}>
+          {t.foundTitle[0]}<br />{t.foundTitle[1]}
+        </div>
+
+        {/* Hourly price */}
+        <div style={{ display: 'flex', alignItems: 'flex-end', gap: 10, marginBottom: 18 }}>
+          <Display size={84} weight={500}>{lang !== 'en' ? '2,00' : '2.00'}</Display>
+          <span style={{
+            fontFamily: '"Space Grotesk", system-ui', fontSize: 22, fontWeight: 400,
+            color: PAL.bone2, letterSpacing: '-0.02em', paddingBottom: 8
+          }}>€</span>
+          <span style={{
+            fontFamily: '"JetBrains Mono", monospace', fontSize: 11, fontWeight: 500,
+            color: PAL.bone3, letterSpacing: '0.08em', textTransform: 'uppercase',
+            paddingBottom: 12, marginLeft: -2
+          }}>{t.perHour}</span>
+        </div>
+
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 18 }}>
+          <BoltChip accent={accent} size={46} />
+          <div>
+            <div style={{
+              fontFamily: '"Space Grotesk", system-ui', fontSize: 15, fontWeight: 500,
+              color: PAL.bone, letterSpacing: '-0.01em'
+            }}>{t.minutes}</div>
+            <Mono>{t.after}</Mono>
+          </div>
+        </div>
+
+        <Stat
+          label={t.deposit}
+          value={lang !== 'en' ? '5,00 €' : '€5.00'}
+          hint={t.depositHint} />
+        
+
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginTop: 10 }}>
+          <MiniStat label={t.battery} value="100%" />
+          <MiniStat label={t.cables} value="USB-C · Lightning" />
+        </div>
+
+        {/* Welcome card */}
+        <div style={{
+          marginTop: 18, padding: '16px 18px',
+          background: 'rgba(244,242,233,0.04)',
+          border: `1px solid ${PAL.line}`,
+          borderRadius: 18
+        }}>
+          <div style={{ minWidth: 0 }}>
+            {t.welcomeTitle &&
+            <div style={{
+              marginBottom: 6,
+              fontFamily: '"Space Grotesk", system-ui', fontSize: 16, fontWeight: 600,
+              color: PAL.bone, letterSpacing: '-0.015em', lineHeight: 1.2
+            }}>
+                {t.welcomeTitle}
+              </div>
+            }
+            <p style={{
+              fontFamily: '"Space Grotesk", system-ui', fontSize: 12.5, fontWeight: 400,
+              color: PAL.bone2, lineHeight: 1.5, letterSpacing: '-0.005em',
+              margin: 0, marginBottom: t.welcomeBody2 ? 8 : 10
+            }}>{t.welcomeBody1}</p>
+            {t.welcomeBody2 &&
+            <p style={{
+              fontFamily: '"Space Grotesk", system-ui', fontSize: 12.5, fontWeight: 400,
+              color: PAL.bone2, lineHeight: 1.5, letterSpacing: '-0.005em',
+              margin: 0, marginBottom: 8
+            }}>{t.welcomeBody2}</p>
+            }
+            <p style={{
+              fontFamily: '"Space Grotesk", system-ui', fontSize: 12.5, fontWeight: 500,
+              color: PAL.bone, lineHeight: 1.5, letterSpacing: '-0.005em',
+              margin: 0
+            }}>{t.welcomeBody3}</p>
+          </div>
+        </div>
+      </div>
+
+      <div style={{ padding: '10px 22px 30px', flexShrink: 0 }}>
+        <CTAButton
+          accent={accent}
+          onClick={next}
+          label={t.continue}
+          sub={lang !== 'en' ? '5,00 €' : '€5.00'}
+          leadIcon={
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <path d="M5 12h14M13 6l6 6-6 6" stroke={PAL.ink} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          } />
+        
+      </div>
+    </div>);
+
+}
+
+// ── Screen 2: terms + alerts ─────────────────────────────────
+function ScreenTerms({ accent, next, agreed, setAgreed, notif, setNotif, livePhone, setLivePhone, t, lang }) {
+  const scrollRef = React.useRef(null);
+  const [showHint, setShowHint] = React.useState(true);
+
+  const onScroll = () => {
+    const el = scrollRef.current;
+    if (!el) return;
+    // Hide hint when user scrolls more than ~40px
+    if (el.scrollTop > 40) setShowHint(false);else
+    setShowHint(true);
+  };
+
+  return (
+    <div style={{
+      height: '100%', display: 'flex', flexDirection: 'column',
+      color: PAL.bone, fontFamily: '"Space Grotesk", system-ui',
+      position: 'relative'
+    }}>
+      <div
+        ref={scrollRef}
+        onScroll={onScroll}
+        style={{
+          flex: 1, overflowY: 'auto',
+          padding: '0 24px 24px',
+          WebkitOverflowScrolling: 'touch',
+          scrollbarWidth: 'none'
+        }}>
+        <Mono style={{ display: 'block', marginBottom: 8 }}>{t.step02}</Mono>
+        <div style={{
+          fontFamily: '"Space Grotesk", system-ui', fontSize: 24, fontWeight: 500,
+          color: PAL.bone, letterSpacing: '-0.02em', lineHeight: 1.15
+        }}>
+          {t.termsTitle[0]}<br />{t.termsTitle[1]}
+        </div>
+
+        <div style={{ marginTop: 18, marginBottom: 18 }}>
+          <TermItem n={1} title={t.term1Title} body={t.term1Body} />
+          <TermItem n={2} title={t.term2Title} body={t.term2Body} />
+          <TermItem n={3} title={t.term3Title} body={t.term3Body} />
+          <TermItem n={4} title={t.term4Title} body={t.term4Body} />
+        </div>
+
+        <button onClick={() => setAgreed(!agreed)} style={{
+          width: '100%', padding: '14px 14px', borderRadius: 14,
+          background: agreed ? 'rgba(212,255,61,0.08)' : 'rgba(244,242,233,0.04)',
+          border: `1px solid ${agreed ? accent + '55' : PAL.line2}`,
+          display: 'flex', alignItems: 'center', gap: 12, cursor: 'pointer',
+          textAlign: 'left'
+        }}>
+          <div style={{
+            width: 22, height: 22, borderRadius: 7,
+            background: agreed ? accent : 'transparent',
+            border: `1.5px solid ${agreed ? accent : PAL.line2}`,
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+            flexShrink: 0, transition: 'all 180ms'
+          }}>
+            {agreed &&
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none">
+                <path d="M5 12 l5 5 l9-11" stroke={PAL.ink} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            }
+          </div>
+          <span style={{
+            fontFamily: '"Space Grotesk", system-ui', fontSize: 13, fontWeight: 400,
+            color: PAL.bone, letterSpacing: '-0.005em', lineHeight: 1.35
+          }}>
+            {t.accept}
+          </span>
+        </button>
+      </div>
+
+      {/* Scroll hint — small floating pill above the CTA, fades on scroll */}
+      {showHint &&
+      <div style={{
+        position: 'absolute', left: '50%', bottom: 102,
+        transform: 'translateX(-50%)',
+        display: 'flex', alignItems: 'center', gap: 6,
+        padding: '6px 12px', borderRadius: 99,
+        background: 'rgba(13,13,11,0.85)',
+        border: `1px solid ${PAL.line2}`,
+        backdropFilter: 'blur(8px)',
+        WebkitBackdropFilter: 'blur(8px)',
+        pointerEvents: 'none',
+        animation: 'hintBob 1.6s ease-in-out infinite',
+        zIndex: 5
+      }}>
+          <span style={{
+          fontFamily: '"JetBrains Mono", monospace', fontSize: 9,
+          color: PAL.bone2, letterSpacing: '0.08em', textTransform: 'uppercase'
+        }}>{lang === 'es' ? 'desliza' : lang === 'pt' ? 'desliza' : 'scroll'}</span>
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="none">
+            <path d="M6 9 L12 15 L18 9" stroke={PAL.bone2} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </div>
+      }
+
+      <div style={{ padding: '10px 22px 30px', flexShrink: 0 }}>
+        <CTAButton
+          accent={accent}
+          onClick={next}
+          disabled={!agreed}
+          label={t.goToPay}
+          sub={lang !== 'en' ? '5,00 €' : '€5.00'} />
+        
+      </div>
+    </div>);
+
+}
+
+function TermItem({ n, title, body }) {
+  return (
+    <div style={{ display: 'flex', gap: 14, padding: '12px 0' }}>
+      <Mono style={{ width: 22, paddingTop: 2 }}>0{n}</Mono>
+      <div>
+        <div style={{
+          fontFamily: '"Space Grotesk", system-ui', fontSize: 14, fontWeight: 500,
+          color: PAL.bone, letterSpacing: '-0.005em', marginBottom: 2
+        }}>{title}</div>
+        <div style={{
+          fontFamily: '"Space Grotesk", system-ui', fontSize: 12.5, fontWeight: 400,
+          color: PAL.bone2, lineHeight: 1.45, letterSpacing: '-0.005em'
+        }}>{body}</div>
+      </div>
+    </div>);
+
+}
+
+function NotifRow({ label, sub, on, onChange, accent }) {
+  return (
+    <div style={{
+      display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+      padding: '10px 0'
+    }}>
+      <div>
+        <div style={{
+          fontFamily: '"Space Grotesk", system-ui', fontSize: 13.5, fontWeight: 500,
+          color: PAL.bone, letterSpacing: '-0.01em'
+        }}>{label}</div>
+        <Mono style={{ fontSize: 9 }}>{sub}</Mono>
+      </div>
+      <Toggle on={on} onChange={onChange} accent={accent} />
+    </div>);
+
+}
+
+// ── Screen 3: payment ────────────────────────────────────────
+function ScreenPay({ accent, next, card, mb, method, setMethod, t, lang, demoMode }) {
+  const priceStr = lang !== 'en' ? '5,00 €' : '€5.00';
+  return (
+    <Screen>
+      <div style={{ padding: '0 24px' }}>
+        <Mono style={{ display: 'block', marginBottom: 8 }}>{t.step03}</Mono>
+
+        {/* total card */}
+        <div style={{
+          background: PAL.ink2, border: `1px solid ${PAL.line}`,
+          borderRadius: 22, padding: '16px 18px 18px', marginBottom: 18
+        }}>
+          <Mono style={{ display: 'block', marginBottom: 6 }}>{t.total}</Mono>
+          <div style={{ display: 'flex', alignItems: 'baseline', gap: 6 }}>
+            <Display size={48} weight={500}>{lang !== 'en' ? '5,00' : '5.00'}</Display>
+            <span style={{
+              fontFamily: '"Space Grotesk", system-ui', fontSize: 20,
+              color: PAL.bone2, fontWeight: 400, letterSpacing: '-0.02em'
+            }}>€</span>
+          </div>
+          <div style={{
+            display: 'flex', justifyContent: 'space-between',
+            marginTop: 14, paddingTop: 14, borderTop: `1px solid ${PAL.line}`
+          }}>
+            <Mono style={{ color: PAL.bone2 }}>{t.depositRow}</Mono>
+            <Mono style={{ color: PAL.bone }}>{priceStr}</Mono>
+          </div>
+        </div>
+
+        {/* In REAL mode, the Stripe Payment Element opens as an overlay when
+            the CTA is pressed — no mock inputs here (would be a duplicate
+            form). In demo mode, we still show the mock inputs so the
+            prototype/demo flow is legible. */}
+        {demoMode ? (
+          <>
+            <Mono style={{ display: 'block', marginBottom: 10 }}>{t.method}</Mono>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginBottom: 16 }}>
+              {[
+              { id: 'card', label: t.methodCard, icon: <MethodIconCard color={method === 'card' ? PAL.ink : PAL.bone2} /> },
+              { id: 'mbway', label: t.methodMbway, icon: <MethodIconMb color={method === 'mbway' ? PAL.ink : PAL.bone2} /> }].
+              map((m) => {
+                const on = method === m.id;
+                return (
+                  <button key={m.id} onClick={() => setMethod(m.id)} style={{
+                    padding: '12px 10px', borderRadius: 14,
+                    background: on ? PAL.bone : 'rgba(244,242,233,0.04)',
+                    border: `1px solid ${on ? PAL.bone : PAL.line2}`,
+                    color: on ? PAL.ink : PAL.bone2,
+                    fontFamily: '"Space Grotesk", system-ui',
+                    fontSize: 13, fontWeight: 500, letterSpacing: '-0.005em',
+                    cursor: 'pointer', transition: 'all 160ms',
+                    display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
+                    whiteSpace: 'nowrap'
+                  }}>
+                    {m.icon}
+                    <span style={{ whiteSpace: 'nowrap' }}>{m.label}</span>
+                  </button>);
+
+              })}
+            </div>
+
+            {method === 'card' ?
+            <CardForm accent={accent} card={card} t={t} /> :
+            <MbwayForm accent={accent} mb={mb} t={t} />
+            }
+          </>
+        ) : (
+          <div style={{
+            padding: '18px 18px', borderRadius: 18,
+            background: 'rgba(212,255,61,0.05)',
+            border: `1px solid ${accent}33`,
+            display: 'flex', gap: 12, alignItems: 'flex-start',
+            marginBottom: 16,
+          }}>
+            <div style={{
+              width: 38, height: 38, borderRadius: 12,
+              background: `${accent}22`,
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+              flexShrink: 0,
+            }}>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <rect x="3" y="6" width="18" height="13" rx="2" stroke={accent} strokeWidth="2"/>
+                <path d="M3 10 h18" stroke={accent} strokeWidth="2"/>
+                <circle cx="17.5" cy="15.5" r="1.2" fill={accent}/>
+              </svg>
+            </div>
+            <div>
+              <div style={{
+                fontFamily: '"Space Grotesk", system-ui', fontSize: 14, fontWeight: 500,
+                color: PAL.bone, letterSpacing: '-0.005em', lineHeight: 1.35,
+              }}>
+                {lang === 'es' ? 'Pago seguro con Stripe' : lang === 'pt' ? 'Pagamento seguro pela Stripe' : 'Secure payment via Stripe'}
+              </div>
+              <Mono style={{
+                display: 'block', marginTop: 6, color: PAL.bone3, fontSize: 10,
+                textTransform: 'none', letterSpacing: '0.01em', lineHeight: 1.5,
+              }}>
+                {lang === 'es' ? 'Al continuar, abrimos el formulario seguro de Stripe para pagar con tarjeta.' : lang === 'pt'
+                  ? 'Ao continuar, abrimos o formulário seguro da Stripe para pagares com cartão.'
+                  : 'On continue, we open the secure Stripe form to pay by card.'}
+              </Mono>
+            </div>
+          </div>
+        )}
+      </div>
+
+      <Footer>
+        <CTAButton
+          accent={accent}
+          onClick={next}
+          label={t.pay}
+          sub={priceStr}
+          leadIcon={
+          method === 'mbway' ?
+          <MethodIconMb color={PAL.ink} size={18} /> :
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                  <rect x="5" y="11" width="14" height="10" rx="2" stroke={PAL.ink} strokeWidth="2" />
+                  <path d="M8 11 V8 a4 4 0 018-0" stroke={PAL.ink} strokeWidth="2" />
+                </svg>
+          } />
+        
+        <div style={{
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+          gap: 8, marginTop: 12
+        }}>
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none">
+            <rect x="5" y="11" width="14" height="10" rx="2" stroke={PAL.bone3} strokeWidth="2" />
+            <path d="M8 11 V8 a4 4 0 018-0" stroke={PAL.bone3} strokeWidth="2" />
+          </svg>
+          <Mono style={{ fontSize: 9 }}>{t.securedBy}</Mono>
+        </div>
+      </Footer>
+    </Screen>);
+
+}
+
+function MethodIconCard({ color, size = 14 }) {
+  return (
+    <svg width={size + 4} height={size} viewBox="0 0 24 18" fill="none">
+      <rect x="1" y="1" width="22" height="16" rx="3" stroke={color} strokeWidth="1.6" />
+      <rect x="1" y="5" width="22" height="3" fill={color} />
+    </svg>);
+
+}
+
+function MethodIconMb({ color, size = 14 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <rect x="6" y="2" width="12" height="20" rx="3" stroke={color} strokeWidth="1.8" />
+      <path d="M9 19 h6" stroke={color} strokeWidth="1.8" strokeLinecap="round" />
+      <path d="M10 7 l2 3 l-2 3 M14 7 l-2 3 l2 3" stroke={color} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>);
+
+}
+
+function MbwayForm({ accent, mb, t }) {
+  const inputStyle = {
+    flex: 1, background: 'transparent',
+    border: 0, padding: '14px 4px',
+    fontSize: 16, color: PAL.bone, outline: 'none',
+    fontFamily: '"Space Grotesk", system-ui',
+    letterSpacing: '-0.005em', boxSizing: 'border-box'
+  };
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+      <div>
+        <Mono style={{ display: 'block', marginBottom: 6 }}>{t.mbwayPhone}</Mono>
+        <div style={{
+          display: 'flex', alignItems: 'center',
+          background: 'rgba(244,242,233,0.04)',
+          border: `1px solid ${PAL.line2}`, borderRadius: 14,
+          padding: '0 14px'
+        }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, paddingRight: 10, borderRight: `1px solid ${PAL.line2}`, marginRight: 10 }}>
+            <FlagPT size={14} />
+            <span style={{
+              fontFamily: '"Space Grotesk", system-ui', fontSize: 15,
+              color: PAL.bone, letterSpacing: '-0.005em'
+            }}>+351</span>
+          </div>
+          <input style={inputStyle}
+          value={mb.phone} onChange={(e) => mb.setPhone(e.target.value)}
+          placeholder="912 345 678" inputMode="tel" maxLength={11} />
+        </div>
+      </div>
+
+      <div style={{
+        padding: '12px 14px', borderRadius: 14,
+        background: 'rgba(212,255,61,0.05)',
+        border: `1px solid ${accent}33`,
+        display: 'flex', gap: 10, alignItems: 'flex-start'
+      }}>
+        <div style={{
+          width: 22, height: 22, borderRadius: 99,
+          background: accent, color: PAL.ink, flexShrink: 0,
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+          fontFamily: '"JetBrains Mono", monospace', fontSize: 11, fontWeight: 600
+        }}>i</div>
+        <span style={{
+          fontFamily: '"Space Grotesk", system-ui', fontSize: 12.5, fontWeight: 400,
+          color: PAL.bone2, lineHeight: 1.45, letterSpacing: '-0.005em'
+        }}>{t.mbwayHint}</span>
+      </div>
+    </div>);
+
+}
+
+function CardForm({ accent, card, t }) {
+  const inputStyle = {
+    width: '100%', background: 'rgba(244,242,233,0.04)',
+    border: `1px solid ${PAL.line2}`, borderRadius: 14,
+    padding: '14px 16px', fontSize: 14, color: PAL.bone, outline: 'none',
+    letterSpacing: '-0.005em', boxSizing: 'border-box'
+  };
+  const lab = { display: 'block', marginBottom: 6 };
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+      <div>
+        <Mono style={lab}>{t.cardNum}</Mono>
+        <div style={{ position: 'relative' }}>
+          <input style={{ ...inputStyle, paddingRight: 60 }}
+          value={card.num} onChange={(e) => card.setNum(e.target.value)}
+          placeholder="1234  5678  9012  3456" inputMode="numeric" />
+          <div style={{
+            position: 'absolute', right: 14, top: '50%', transform: 'translateY(-50%)',
+            display: 'flex'
+          }}>
+            <div style={{ width: 22, height: 14, borderRadius: 3, background: '#EB001B' }} />
+            <div style={{ width: 22, height: 14, borderRadius: 3, background: '#F79E1B', marginLeft: -10 }} />
+          </div>
+        </div>
+      </div>
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+        <div>
+          <Mono style={lab}>{t.expiry}</Mono>
+          <input style={inputStyle} value={card.exp} onChange={(e) => card.setExp(e.target.value)}
+          placeholder="MM/AA" inputMode="numeric" />
+        </div>
+        <div>
+          <Mono style={lab}>{t.cvv}</Mono>
+          <input style={inputStyle} value={card.cvv} onChange={(e) => card.setCvv(e.target.value)}
+          placeholder="•••" inputMode="numeric" type="password" />
+        </div>
+      </div>
+      <div>
+        <Mono style={lab}>{t.cardName}</Mono>
+        <input style={inputStyle} value={card.name} onChange={(e) => card.setName(e.target.value)}
+        placeholder={t.namePlace} />
+      </div>
+    </div>);
+
+}
+
+// ── Screen 4: success ────────────────────────────────────────
+function ScreenSuccess({ accent, restart, onGoToLive, t, lang, demoMode, rental }) {
+  const [showLink, setShowLink] = React.useState(false);
+  const [copied, setCopied] = React.useState(false);
+  let lastQR = '';
+  try { lastQR = localStorage.getItem('goat_last_qr') || ''; } catch (e) {}
+  const sessionLink = window.location.host + '/s/' + lastQR;
+
+  const copy = async () => {
+    try {await navigator.clipboard.writeText('https://' + sessionLink);} catch (e) {}
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1800);
+  };
+
+  // Only say "Desbloqueada" once the Worker confirms the powerbank is out.
+  if (!demoMode && (!rental || rental.state !== 'active')) {
+    return <RentalStatusScreen accent={accent} lang={lang} rental={rental} restart={restart} />;
+  }
+  const leftNow = Math.max(0, 5 - priceFor(rental && rental.startTs ? rental.serverTs - rental.startTs : 0));
+
+  return (
+    <div style={{ position: 'relative', height: '100%' }}>
+      <Screen>
+        <div style={{
+          flex: 1, display: 'flex', flexDirection: 'column',
+          alignItems: 'center', justifyContent: 'center', padding: '0 28px',
+          textAlign: 'center', gap: 22
+        }}>
+          <div style={{
+            width: 96, height: 96, borderRadius: 99,
+            background: accent, color: PAL.ink,
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+            boxShadow: `0 18px 50px ${accent}55`,
+            animation: 'pop 420ms cubic-bezier(.2,.9,.3,1.2)'
+          }}>
+            <svg width="46" height="46" viewBox="0 0 24 24" fill="none">
+              <path d="M5 12 l5 5 l9-11" stroke={PAL.ink} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </div>
+
+          <div>
+            <Display size={36} weight={500}>{t.unlocked}</Display>
+            <div style={{
+              fontFamily: '"Space Grotesk", system-ui', fontSize: 15,
+              color: PAL.bone2, marginTop: 10, letterSpacing: '-0.01em'
+            }}>
+              {t.pickupHint}
+            </div>
+          </div>
+
+          <div style={{
+            width: '100%', background: PAL.ink2, border: `1px solid ${PAL.line}`,
+            borderRadius: 18, padding: 16,
+            display: 'flex', flexDirection: 'column', gap: 10
+          }}>
+            <RowKV k={t.depositLeft} v={lang !== 'en' ? leftNow.toFixed(2).replace('.', ',') + ' €' : '€' + leftNow.toFixed(2)} accent={accent} bold />
+          </div>
+
+          {/* Surprise discount card */}
+          <a href="https://rebuildops.com" target="_blank" rel="noopener noreferrer"
+            style={{
+              display: 'block', textDecoration: 'none', width: '100%',
+              background: `linear-gradient(135deg, ${accent}20 0%, ${accent}08 100%)`,
+              border: `1px solid ${accent}66`,
+              borderRadius: 18, padding: '14px 16px',
+              position: 'relative', overflow: 'hidden',
+              animation: 'pop 520ms cubic-bezier(.2,.9,.3,1.3)',
+              boxShadow: `0 0 0 0 ${accent}40`,
+            }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+              <div style={{
+                width: 38, height: 38, borderRadius: 12,
+                background: accent, color: PAL.ink,
+                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                flexShrink: 0,
+                boxShadow: `0 6px 16px ${accent}40`,
+              }}>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                  <path d="M12 2 L13.5 7.5 L19 9 L13.5 10.5 L12 16 L10.5 10.5 L5 9 L10.5 7.5 Z"
+                    fill={PAL.ink}/>
+                  <circle cx="18.5" cy="18" r="1.4" fill={PAL.ink}/>
+                  <circle cx="5.5" cy="18.5" r="1" fill={PAL.ink}/>
+                </svg>
+              </div>
+              <div style={{ flex: 1, minWidth: 0, textAlign: 'left' }}>
+                <div style={{
+                  fontFamily: '"JetBrains Mono", monospace',
+                  fontSize: 9, fontWeight: 600, letterSpacing: '0.1em',
+                  textTransform: 'uppercase', color: accent,
+                  marginBottom: 4,
+                }}>
+                  {lang === 'es' ? '✦ SORPRESA · SOCIO GOAT SPACES' : lang === 'pt' ? '✦ SURPRESA · PARCEIRO GOAT SPACES' : '✦ SURPRISE · GOAT SPACES PARTNER'}
+                </div>
+                <div style={{
+                  fontFamily: '"Space Grotesk", system-ui',
+                  fontSize: 12, fontWeight: 400, color: PAL.bone2,
+                  lineHeight: 1.4, letterSpacing: '-0.005em',
+                }}>
+                  {lang === 'es' ? <>Por estar en este Goat Space, tienes <strong style={{ color: PAL.bone, fontWeight: 600 }}>un 15% de descuento</strong> en cualquier proyecto en <strong style={{ color: accent, fontWeight: 600 }}>rebuildops.com</strong></> : lang === 'pt'
+                    ? <>Por estares neste Goat Space, tens <strong style={{ color: PAL.bone, fontWeight: 600 }}>15% de desconto</strong> em qualquer projeto na <strong style={{ color: accent, fontWeight: 600 }}>rebuildops.com</strong></>
+                    : <>Because you’re at a Goat Space, you get <strong style={{ color: PAL.bone, fontWeight: 600 }}>15% off</strong> any project at <strong style={{ color: accent, fontWeight: 600 }}>rebuildops.com</strong></>}
+                </div>
+                <div style={{
+                  marginTop: 8,
+                  display: 'inline-flex', alignItems: 'center', gap: 6,
+                  padding: '4px 9px', borderRadius: 6,
+                  background: 'rgba(13,13,11,0.55)',
+                  border: `1px dashed ${accent}77`,
+                }}>
+                  <span style={{
+                    fontFamily: '"JetBrains Mono", monospace',
+                    fontSize: 9, fontWeight: 500, letterSpacing: '0.08em',
+                    color: PAL.bone3, textTransform: 'uppercase',
+                  }}>{lang === 'es' ? 'código' : lang === 'pt' ? 'código' : 'code'}</span>
+                  <span style={{
+                    fontFamily: '"JetBrains Mono", monospace',
+                    fontSize: 11, fontWeight: 700, letterSpacing: '0.14em',
+                    color: accent,
+                    textShadow: `0 0 6px ${accent}66`,
+                  }}>GOATSPACES15</span>
+                </div>
+                <div style={{
+                  marginTop: 8,
+                  fontFamily: '"Space Grotesk", system-ui',
+                  fontSize: 10.5, fontWeight: 400,
+                  color: PAL.bone3, lineHeight: 1.4,
+                  letterSpacing: '0.005em',
+                }}>
+                  {lang === 'es' ? 'No tienes que hacer nada — memoriza el código o apúntalo.' : lang === 'pt'
+                    ? 'Não tens que fazer nada — memoriza o código ou aponta.'
+                    : 'No action needed — memorize the code or write it down.'}
+                </div>
+              </div>
+            </div>
+          </a>
+        </div>
+
+        <Footer>
+          <CTAButton accent={accent} onClick={() => setShowLink(true)} label={t.seeTime} sub="00:00"
+          leadIcon={
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                <circle cx="12" cy="13" r="8" stroke={PAL.ink} strokeWidth="2" />
+                <path d="M12 9 V13 L15 15" stroke={PAL.ink} strokeWidth="2" strokeLinecap="round" />
+              </svg>
+          } />
+          {demoMode && (
+            <div style={{ textAlign: 'center', marginTop: 10 }}>
+              <button onClick={restart} style={{
+                background: 'transparent', border: 0, cursor: 'pointer', padding: 4
+              }}>
+                <Mono>{t.restart}</Mono>
+              </button>
+            </div>
+          )}
+        </Footer>
+      </Screen>
+
+      <SessionLinkSheet
+        open={showLink}
+        onClose={() => setShowLink(false)}
+        accent={accent}
+        link={sessionLink}
+        copy={copy}
+        copied={copied}
+        onGoToLive={onGoToLive}
+        t={t} />
+      
+    </div>);
+
+}
+
+function SessionLinkSheet({ open, onClose, accent, link, copy, copied, onGoToLive, t }) {
+  return (
+    <div style={{
+      position: 'absolute', inset: 0, zIndex: 80,
+      pointerEvents: open ? 'auto' : 'none'
+    }}>
+      {/* scrim */}
+      <div onClick={onClose} style={{
+        position: 'absolute', inset: 0,
+        background: 'rgba(0,0,0,0.55)',
+        backdropFilter: 'blur(10px)',
+        WebkitBackdropFilter: 'blur(10px)',
+        opacity: open ? 1 : 0,
+        transition: 'opacity 280ms ease'
+      }} />
+      {/* sheet */}
+      <div style={{
+        position: 'absolute', left: 0, right: 0, bottom: 0,
+        background: PAL.ink2,
+        borderTopLeftRadius: 32, borderTopRightRadius: 32,
+        padding: '14px 22px 30px',
+        transform: open ? 'translateY(0)' : 'translateY(110%)',
+        transition: 'transform 420ms cubic-bezier(.2,.8,.2,1)',
+        boxShadow: '0 -30px 60px rgba(0,0,0,0.5)',
+        border: `1px solid ${PAL.line}`,
+        borderBottom: 0,
+        color: PAL.bone, fontFamily: '"Space Grotesk", system-ui'
+      }}>
+        {/* grabber */}
+        <div style={{
+          width: 40, height: 4, borderRadius: 99,
+          background: 'rgba(244,242,233,0.2)',
+          margin: '0 auto 18px'
+        }} />
+
+        {/* icon */}
+        <div style={{
+          width: 56, height: 56, borderRadius: 16,
+          background: 'rgba(212,255,61,0.10)',
+          border: `1px solid ${accent}44`,
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+          marginBottom: 14
+        }}>
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+            <path d="M9 15 L15 9" stroke={accent} strokeWidth="2.2" strokeLinecap="round" />
+            <path d="M11.5 5 a4.5 4.5 0 016.4 6.4 l-2 2" stroke={accent} strokeWidth="2.2" strokeLinecap="round" />
+            <path d="M12.5 19 a4.5 4.5 0 01-6.4 -6.4 l2 -2" stroke={accent} strokeWidth="2.2" strokeLinecap="round" />
+          </svg>
+        </div>
+
+        <Display size={26} weight={500} style={{ display: 'block', marginBottom: 8 }}>
+          {t.sessionLinkTitle}
+        </Display>
+        <div style={{
+          fontFamily: '"Space Grotesk", system-ui', fontSize: 13.5, fontWeight: 400,
+          color: PAL.bone2, lineHeight: 1.5, letterSpacing: '-0.005em',
+          marginBottom: 16
+        }}>
+          {t.sessionLinkBody}
+        </div>
+
+        {/* link row */}
+        <div style={{
+          display: 'flex', alignItems: 'center', gap: 10,
+          padding: '12px 14px',
+          background: 'rgba(244,242,233,0.04)',
+          border: `1px solid ${PAL.line2}`,
+          borderRadius: 14, marginBottom: 12
+        }}>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" style={{ flexShrink: 0 }}>
+            <rect x="3" y="6" width="18" height="14" rx="2" stroke={PAL.bone3} strokeWidth="1.8" />
+            <path d="M3 10 H21" stroke={PAL.bone3} strokeWidth="1.8" />
+          </svg>
+          <span style={{
+            flex: 1, fontFamily: '"JetBrains Mono", monospace',
+            fontSize: 12, fontWeight: 500, color: PAL.bone,
+            letterSpacing: '0.01em', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap'
+          }}>{link}</span>
+        </div>
+
+        <Mono style={{ display: 'block', marginBottom: 14, color: PAL.bone3, textTransform: 'none', letterSpacing: '0.02em' }}>
+          {t.sessionLinkHint}
+        </Mono>
+
+        {/* actions */}
+        <button onClick={copy} style={{
+          width: '100%', border: 0, borderRadius: 18,
+          background: copied ? 'rgba(244,242,233,0.10)' : accent,
+          color: copied ? PAL.bone : PAL.ink,
+          padding: '16px 20px', cursor: 'pointer',
+          display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10,
+          fontFamily: '"Space Grotesk", system-ui',
+          fontSize: 15, fontWeight: 600, letterSpacing: '-0.01em',
+          boxShadow: copied ? 'none' : `0 14px 30px ${accent}40`,
+          transition: 'all 220ms'
+        }}>
+          {copied ?
+          <>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                <path d="M5 12 l5 5 l9-11" stroke={PAL.bone} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+              <span>{t.linkCopied}</span>
+            </> :
+
+          <>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                <rect x="8" y="8" width="13" height="13" rx="2.5" stroke={PAL.ink} strokeWidth="2" />
+                <path d="M16 8 V5 a2 2 0 00-2-2 H5 a2 2 0 00-2 2 v9 a2 2 0 002 2 h3" stroke={PAL.ink} strokeWidth="2" />
+              </svg>
+              <span>{t.copyLink}</span>
+            </>
+          }
+        </button>
+
+        {/* Live session shortcut */}
+        {onGoToLive &&
+        <button onClick={onGoToLive} style={{
+          width: '100%', border: `1px solid ${PAL.line2}`, borderRadius: 18,
+          background: 'rgba(244,242,233,0.04)',
+          color: PAL.bone,
+          padding: '13px 20px', cursor: 'pointer',
+          display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10,
+          fontFamily: '"Space Grotesk", system-ui',
+          fontSize: 13.5, fontWeight: 500, letterSpacing: '-0.005em',
+          marginTop: 10, transition: 'all 200ms'
+        }}>
+            <span style={{
+            width: 6, height: 6, borderRadius: 99, background: accent,
+            boxShadow: `0 0 8px ${accent}`,
+            animation: 'pulse 1.4s ease-in-out infinite'
+          }} />
+            <span>{t.goToLiveBtn}</span>
+            <span style={{ opacity: 0.5 }}>→</span>
+          </button>
+        }
+
+        <div style={{ textAlign: 'center', marginTop: 10 }}>
+          <button onClick={onClose} style={{
+            background: 'transparent', border: 0, cursor: 'pointer', padding: 6
+          }}>
+            <Mono>{t.closeBtn}</Mono>
+          </button>
+        </div>
+      </div>
+    </div>);
+
+}
+
+function RowKV({ k, v, accent, bold }) {
+  return (
+    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
+      <Mono>{k}</Mono>
+      <span style={{
+        fontFamily: '"Space Grotesk", system-ui',
+        fontSize: bold ? 18 : 14, fontWeight: bold ? 600 : 500,
+        color: bold && accent ? accent : PAL.bone,
+        letterSpacing: '-0.01em'
+      }}>{v}</span>
+    </div>);
+
+}
+
+// ── Legal info (collapsed by default) ───────────────────────
+function LegalInfo({ accent, lang }) {
+  const [open, setOpen] = React.useState(false);
+  const L = lang === 'es' ? 0 : lang === 'pt' ? 1 : 2;
+  const p = (a) => a[L];
+  const rows = [
+    [p(['Nombre comercial', 'Nome comercial', 'Trade name']), 'GoatCharge'],
+    ['Email', <a key="m" href="mailto:goatenergypartners@gmail.com" style={{ color: PAL.bone, textDecoration: 'none' }}>goatenergypartners@gmail.com</a>],
+    [p(['Dirección', 'Morada', 'Address']), 'Apartado 003517, EC Bonfim, 4300-999 Porto'],
+  ];
+  return (
+    <div style={{ marginTop: 6, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+      <button onClick={() => setOpen((o) => !o)} aria-expanded={open} style={{
+        minHeight: 32, padding: '0 8px', background: 'transparent', border: 0, cursor: 'pointer',
+        color: 'rgba(244,242,233,0.32)', fontFamily: '"Space Grotesk", system-ui', fontSize: 10.5,
+        textDecoration: 'underline', textUnderlineOffset: 3, textDecorationColor: 'rgba(244,242,233,0.18)'
+      }}>
+        {p(['Información legal', 'Informação legal', 'Legal information'])}
+      </button>
+      {open &&
+      <div style={{ alignSelf: 'stretch', marginTop: 2, padding: '12px 14px', borderRadius: 12, border: `1px solid ${PAL.line2}`, background: 'rgba(244,242,233,0.03)', display: 'flex', flexDirection: 'column', gap: 8 }}>
+        {rows.map(([k, v]) => (
+          <div key={k} style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', fontFamily: '"Space Grotesk", system-ui', fontSize: 13 }}>
+            <span style={{ color: PAL.bone3 }}>{k}</span>
+            <span style={{ color: PAL.bone, textAlign: 'right', minWidth: 0, overflowWrap: 'anywhere' }}>{v}</span>
+          </div>
+        ))}
+        <div style={{ display: 'flex', gap: 8, marginTop: 6, paddingTop: 10, borderTop: `1px solid ${PAL.line}` }}>
+          {[['/legal#termos', p(['Términos y condiciones', 'Termos e Condições', 'Terms & Conditions'])], ['/legal?p=privacidade#privacidade', p(['Política de privacidad', 'Política de Privacidade', 'Privacy Policy'])]].map(([href, label]) => (
+            <a key={href} href={href} style={{ flex: 1, minHeight: 40, display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center', padding: '0 8px', borderRadius: 10, border: `1px solid ${PAL.line2}`, color: PAL.bone, textDecoration: 'none', fontFamily: '"Space Grotesk", system-ui', fontSize: 12.5, fontWeight: 500 }}>{label}</a>
+          ))}
+        </div>
+      </div>}
+    </div>
+  );
+}
+
+// ── Screen 0: QR landing / intro ─────────────────────────────
+function TypewriterManifesto({ accent, lang }) {
+  const prefix = lang === 'es' ? 'De goat a goat' : lang === 'pt' ? 'De goat para goat' : 'From goat to goat';
+  const rest = lang === 'es' ? ' — vive este día como si fuera el último. Carga batería para fotos llenas de recuerdos, haz nuevos amigos y disfruta de la alegría de este espacio.' : lang === 'pt'
+    ? ' — vive este dia como se fosse o último. Mete bateria para fotos com memórias, faz novas amizades, e desfruta da alegria neste nosso espaço.'
+    : ' — live today like it’s your last. Charge up for photos worth remembering, make new friends, and enjoy the joy of this space.';
+
+  const full = prefix + rest;
+  const [open, setOpen] = React.useState(false);
+  const [count, setCount] = React.useState(0);
+
+  // Restart whenever language changes or the phrase is reopened
+  React.useEffect(() => { setCount(0); }, [lang, open]);
+
+  // Typewriter tick — pause briefly before starting; vary speed slightly
+  React.useEffect(() => {
+    if (!open || count >= full.length) return;
+    const ch = full[count] || '';
+    // Slow down a little on commas/periods to feel human
+    const delay = /[.,—]/.test(ch) ? 220 : (28 + Math.random() * 28);
+    const id = setTimeout(() => setCount(c => c + 1), delay);
+    return () => clearTimeout(id);
+  }, [count, full, open]);
+
+  // Split typed chars between accent prefix and rest
+  const typedPrefix = full.slice(0, Math.min(count, prefix.length));
+  const typedRest = count > prefix.length ? full.slice(prefix.length, count) : '';
+  const done = count >= full.length;
+
+  const label = lang === 'es' ? 'Frase del día Goat' : lang === 'pt' ? 'Frase do dia da Goat' : 'Goat quote of the day';
+  return (
+    <div style={{ marginTop: 26, maxWidth: 380 }}>
+      <button onClick={() => setOpen((o) => !o)} aria-expanded={open} style={{
+        display: 'flex', alignItems: 'center', gap: 10, width: '100%', minHeight: 44,
+        padding: '10px 14px', borderRadius: 14, cursor: 'pointer',
+        background: open ? 'rgba(212,255,61,0.08)' : 'rgba(244,242,233,0.04)',
+        border: `1px solid ${open ? accent + '55' : PAL.line2}`,
+        color: PAL.bone, textAlign: 'left',
+        fontFamily: '"Space Grotesk", system-ui', fontSize: 14, fontWeight: 600, letterSpacing: '-0.01em'
+      }}>
+        <span style={{ color: accent, fontSize: 14 }}>✦</span>
+        <span style={{ flex: 1 }}>{label}</span>
+        <span style={{ fontFamily: '"JetBrains Mono", monospace', fontSize: 14, color: accent, transition: 'transform 220ms', transform: open ? 'rotate(45deg)' : 'none' }}>+</span>
+      </button>
+      {open &&
+      <div style={{ marginTop: 14, paddingLeft: 14, borderLeft: `2px solid ${accent}` }}>
+      <div style={{
+        fontFamily: '"Space Grotesk", system-ui',
+        fontStyle: 'italic',
+        fontSize: 18,
+        fontWeight: 400,
+        lineHeight: 1.45,
+        letterSpacing: '-0.015em',
+        color: PAL.bone,
+      }}>
+        <span style={{ color: accent, fontWeight: 600 }}>{typedPrefix}</span>
+        <span>{typedRest}</span>
+        <span style={{
+          display: 'inline-block',
+          width: 2, height: '0.95em',
+          marginLeft: 2,
+          background: accent,
+          verticalAlign: '-2px',
+          opacity: done ? 0 : 1,
+          animation: 'caretBlink 0.9s steps(2, start) infinite',
+        }} />
+      </div>
+      </div>}
+    </div>
+  );
+}
+
+// ── Screen 0: QR landing / intro ─────────────────────────────
+function ScreenIntro({ accent, next, t, lang, setLang, cabinet, demoMode, cabStatus }) {
+  // Live availability badge — only when a real QR is in the URL.
+  const showStatus = !demoMode && cabStatus;
+  const isLoading  = showStatus && cabStatus.loading;
+  const isOnline   = showStatus && cabStatus.online === true;
+  const isOffline  = showStatus && cabStatus.online === false;
+  const statusColor = isOnline ? '#7AD86E' : isOffline ? '#FF8A6B' : '#F4F2E9';
+  const statusLabel = isLoading
+    ? (lang === 'es' ? 'Comprobando disponibilidad…' : lang === 'pt' ? 'A verificar disponibilidade…' : 'Checking availability…')
+    : isOnline
+    ? (lang === 'es' ? 'Estación online' : lang === 'pt' ? 'Cabine online' : 'Cabinet online')
+    : (lang === 'es' ? 'Estación temporalmente no disponible' : lang === 'pt' ? 'Cabine temporariamente indisponível' : 'Cabinet temporarily unavailable');
+  return (
+    <div className="intro-bg" style={{
+      height: '100%', display: 'flex', flexDirection: 'column',
+      color: PAL.bone, fontFamily: '"Space Grotesk", system-ui'
+    }}>
+      <div style={{ flex: 1, overflowY: 'auto', padding: '22px 24px 20px', display: 'flex', flexDirection: 'column' }}>
+        <div style={{
+          display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+          gap: 8, marginBottom: 18
+        }}>
+          <Mono>{t.introOverline}</Mono>
+          <LangSwitcher lang={lang} setLang={setLang} />
+        </div>
+
+        {/* Cabinet badge — only shown when a real QR routed us here */}
+        {cabinet && (
+          <div style={{
+            display: 'inline-flex', alignItems: 'center', gap: 8,
+            padding: '6px 11px 6px 8px', borderRadius: 99,
+            background: 'rgba(212,255,61,0.06)',
+            border: `1px solid ${accent}33`,
+            marginBottom: 22,
+          }}>
+            <span style={{
+              width: 6, height: 6, borderRadius: 99,
+              background: accent,
+              boxShadow: `0 0 8px ${accent}`,
+              animation: 'pulse 1.6s ease-in-out infinite',
+            }} />
+            <span style={{
+              fontFamily: '"JetBrains Mono", monospace',
+              fontSize: 10, fontWeight: 600, letterSpacing: '0.08em',
+              color: PAL.bone, textTransform: 'uppercase',
+            }}>
+              {cabinet.id} · {cabinet.slots} slots
+            </span>
+          </div>
+        )}
+
+        {/* Brand text */}
+        <div style={{ marginBottom: 28 }}>
+          <div style={{
+            fontFamily: '"JetBrains Mono", monospace',
+            fontSize: 10, fontWeight: 500,
+            color: PAL.bone3, letterSpacing: '0.18em',
+            textTransform: 'uppercase',
+            marginBottom: 8,
+            display: 'flex', alignItems: 'center', gap: 8,
+          }}>
+            <span style={{
+              display: 'inline-block', width: 4, height: 4, borderRadius: 99,
+              background: accent, boxShadow: `0 0 6px ${accent}`,
+            }} />
+            <span>GoatCharge {lang === 'es' ? 'presenta' : lang === 'pt' ? 'apresenta' : 'presents'}</span>
+          </div>
+          <div style={{
+            fontFamily: '"Space Grotesk", system-ui',
+            fontSize: 26, fontWeight: 600, color: PAL.bone,
+            letterSpacing: '-0.03em', lineHeight: 1
+          }}>Goat Spaces</div>
+          <Mono style={{ marginTop: 6, color: PAL.bone3 }}>powerbanks · 24/7</Mono>
+        </div>
+
+        {/* Hero title */}
+        <Display size={36} weight={500} style={{ display: 'block', lineHeight: 1.05, marginBottom: 14 }}>
+          {t.introTitle[0]}<br />{t.introTitle[1]}
+        </Display>
+
+        {/* Typewriter manifesto — fills the empty space below the signature */}
+        <TypewriterManifesto accent={accent} lang={lang} />
+        <div style={{ marginTop: 18, textAlign: 'center', display: 'flex', flexDirection: 'column', gap: 4 }}>
+          <Mono style={{ color: PAL.bone3, fontSize: 9.5 }}>{lang === 'es' ? 'Contacto · Facturas' : lang === 'pt' ? 'Contacto · Faturas' : 'Contact · Invoices'}</Mono>
+          <a href="mailto:goatenergypartners@gmail.com" style={{ color: PAL.bone2, textDecoration: 'none', fontFamily: '"Space Grotesk", system-ui', fontSize: 13, letterSpacing: '-0.005em' }}>goatenergypartners@gmail.com</a>
+        </div>
+
+        {/* Partners — link to the partners page */}
+        <a href="/parceiros" onClick={(e) => {
+          if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+          e.preventDefault();
+          const href = e.currentTarget.href;
+          const o = document.createElement('div');
+          o.className = 'goat-fade';
+          o.style.cssText = 'position:fixed;inset:0;z-index:9999;background:#0d0d0b;opacity:0;transition:opacity 420ms ease';
+          document.body.appendChild(o);
+          requestAnimationFrame(() => { o.style.opacity = '1'; });
+          setTimeout(() => { window.location.href = href; }, 440);
+        }} className="partner-cta" style={{
+          marginTop: 22, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 14,
+          padding: '14px 16px', borderRadius: 16, textDecoration: 'none', color: PAL.bone,
+          position: 'relative', overflow: 'hidden',
+          border: `1px solid ${accent}55`,
+          background: `linear-gradient(135deg, ${accent}14, rgba(244,242,233,0.02) 60%)`
+        }}>
+          <span style={{ display: 'flex', flexDirection: 'column', gap: 3, minWidth: 0, position: 'relative', zIndex: 1 }}>
+            <span style={{ fontFamily: '"JetBrains Mono", monospace', fontSize: 9.5, fontWeight: 600, letterSpacing: '0.14em', textTransform: 'uppercase', color: accent }}>
+              {lang === 'es' ? 'Para negocios' : lang === 'pt' ? 'Para negócios' : 'For businesses'}
+            </span>
+            <span style={{ fontFamily: '"Space Grotesk", system-ui', fontSize: 16, fontWeight: 600, letterSpacing: '-0.02em', lineHeight: 1.25, textWrap: 'pretty' }}>
+              {lang === 'es' ? '¿Quieres un Goat Space en tu negocio?' : lang === 'pt' ? 'Queres uma Goat Space no teu negócio?' : 'Want a Goat Space at your venue?'}
+            </span>
+          </span>
+          <span className="partner-cta-arrow" style={{
+            width: 36, height: 36, borderRadius: 99, flexShrink: 0, position: 'relative', zIndex: 1,
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+            background: accent, color: '#0d0d0b', fontFamily: '"JetBrains Mono", monospace', fontSize: 16, fontWeight: 600
+          }}>→</span>
+        </a>
+
+        {/* Open space so the car in the background shows between the partners card and Start */}
+        <div aria-hidden="true" style={{ flex: 1, minHeight: 220 }}></div>
+      </div>
+
+      <div style={{ padding: '10px 22px 30px', flexShrink: 0 }}>
+        <CTAButton
+          accent={accent}
+          onClick={isOffline ? null : next}
+          disabled={isOffline}
+          label={isOffline ? L3(lang, 'Cabine indisponível', 'Estación no disponible', 'Cabinet unavailable') : t.introStart}
+          sub={null}
+          leadIcon={
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <path d="M5 12h14M13 6l6 6-6 6" stroke={PAL.ink} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          } />
+        {isOffline && (
+          <div style={{ textAlign: 'center', marginTop: 10 }}>
+            <button onClick={() => window.location.reload()} style={{ background: 'transparent', border: 0, cursor: 'pointer', padding: 4 }}>
+              <Mono>{L3(lang, 'Verificar outra vez', 'Comprobar de nuevo', 'Check again')}</Mono>
+            </button>
+          </div>
+        )}
+        <LegalInfo accent={accent} lang={lang} />
+        
+      </div>
+    </div>);
+
+}
+
+// ── Screen 5: live session ──────────────────────────────────
+function ScreenLive({ accent, t, lang, onReturn, onBack, sessionStartMs, demoMode, rental }) {
+  const RATE_PER_HOUR = 2.00;
+  const DEPOSIT = 5.0;
+  const [now, setNow] = React.useState(Date.now());
+
+  React.useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, []);
+
+  const elapsedMs = Math.max(0, now - sessionStartMs);
+  const totalSec = Math.floor(elapsedMs / 1000);
+  const h = Math.floor(totalSec / 3600);
+  const m = Math.floor(totalSec % 3600 / 60);
+  const s = totalSec % 60;
+  const pad = (n) => String(n).padStart(2, '0');
+  const clock = `${pad(h)}:${pad(m)}:${pad(s)}`;
+
+  // Billing (same rule as the Worker): 2 € per started hour, min. 1 h, max.
+  // 20 €. The 5 € deposit covers the first 2 h; from the 3rd hour each hour
+  // is charged to the card. The bar goes from 0 to the 20 € cap.
+  const cappedCost = priceFor(totalSec);
+  const depositLeft = Math.max(0, DEPOSIT - cappedCost);
+  const pct = Math.min(100, cappedCost / 20 * 100);
+
+  const fmt = (n) => lang !== 'en' ?
+  n.toFixed(2).replace('.', ',') + ' €' :
+  '€' + n.toFixed(2);
+
+  return (
+    <div style={{
+      height: '100%', display: 'flex', flexDirection: 'column',
+      color: PAL.bone, fontFamily: '"Space Grotesk", system-ui'
+    }}>
+      <div style={{ flex: 1, overflowY: 'auto', padding: '0 24px 16px' }}>
+        {/* Live indicator */}
+        <div style={{
+          display: 'inline-flex', alignItems: 'center', gap: 8,
+          padding: '6px 12px 6px 10px', borderRadius: 99,
+          background: 'rgba(212,255,61,0.08)',
+          border: `1px solid ${accent}44`, marginBottom: 18
+        }}>
+          <span style={{
+            width: 7, height: 7, borderRadius: 99, background: accent,
+            boxShadow: `0 0 10px ${accent}, 0 0 0 3px ${accent}22`,
+            animation: 'pulse 1.2s ease-in-out infinite'
+          }} />
+          <span style={{
+            fontFamily: '"JetBrains Mono", monospace',
+            fontSize: 10, fontWeight: 600, letterSpacing: '0.1em',
+            textTransform: 'uppercase', color: PAL.bone
+          }}>{t.sessionLiveLabel}</span>
+        </div>
+
+        {/* Big clock */}
+        <Mono style={{ display: 'block', marginBottom: 6 }}>{t.elapsed}</Mono>
+        <div style={{
+          fontFamily: '"JetBrains Mono", monospace',
+          fontSize: 56, fontWeight: 500, color: PAL.bone,
+          letterSpacing: '-0.02em', lineHeight: 1, marginBottom: 22,
+          fontVariantNumeric: 'tabular-nums'
+        }}>{clock}</div>
+
+        {/* Deposit progress */}
+        <div style={{
+          background: PAL.ink2, border: `1px solid ${PAL.line}`,
+          borderRadius: 22, padding: '16px 18px 18px', marginBottom: 14
+        }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: 12 }}>
+            <div>
+              <Mono style={{ display: 'block', marginBottom: 4 }}>{t.depositRemaining}</Mono>
+              <span style={{
+                fontFamily: '"Space Grotesk", system-ui', fontSize: 28, fontWeight: 600,
+                color: accent, letterSpacing: '-0.025em'
+              }}>{fmt(depositLeft)}</span>
+            </div>
+            <div style={{ textAlign: 'right' }}>
+              <Mono style={{ display: 'block', marginBottom: 4 }}>{t.costSoFar}</Mono>
+              <span style={{
+                fontFamily: '"Space Grotesk", system-ui', fontSize: 18, fontWeight: 500,
+                color: PAL.bone, letterSpacing: '-0.015em'
+              }}>{fmt(cappedCost)}</span>
+            </div>
+          </div>
+
+          {/* Progress bar */}
+          <div style={{
+            position: 'relative', height: 6, borderRadius: 99,
+            background: 'rgba(244,242,233,0.08)', overflow: 'hidden'
+          }}>
+            <div style={{
+              position: 'absolute', left: 0, top: 0, bottom: 0,
+              width: `${pct}%`,
+              background: accent, borderRadius: 99,
+              boxShadow: `0 0 12px ${accent}`,
+              transition: 'width 600ms ease'
+            }} />
+          </div>
+          <div style={{
+            display: 'flex', justifyContent: 'space-between',
+            marginTop: 8
+          }}>
+            <Mono style={{ fontSize: 9 }}>{lang !== 'en' ? '0,00 €' : '€0.00'}</Mono>
+            <Mono style={{ fontSize: 9 }}>{fmt(20)}</Mono>
+          </div>
+        </div>
+
+        {rental && rental.paymentProblem && (
+          <div style={{
+            marginBottom: 16, padding: '12px 14px', borderRadius: 14,
+            background: 'rgba(255,138,107,0.08)', border: '1px solid rgba(255,138,107,0.4)',
+            color: '#FFB29A', fontSize: 13, lineHeight: 1.4
+          }}>
+            {L3(lang,
+              'O último pagamento por hora foi recusado pelo banco. Devolve a powerbank ou verifica o teu cartão.',
+              'El último cobro por hora fue rechazado por el banco. Devuelve la powerbank o revisa tu tarjeta.',
+              'The last hourly payment was declined by your bank. Return the powerbank or check your card.')}
+          </div>
+        )}
+
+        {/* How to return */}
+        <Mono style={{ display: 'block', marginBottom: 10 }}>{t.howToReturnTitle}</Mono>
+        <div style={{ marginBottom: 18 }}>
+          <ReturnStep n={1} accent={accent} body={t.howToReturn1} />
+          <ReturnStep n={2} accent={accent} body={t.howToReturn2} />
+          <ReturnStep n={3} accent={accent} body={t.howToReturn3} />
+        </div>
+
+        {/* Secondary actions */}
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginBottom: 14 }}>
+          <button style={smallActionBtn}>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+              <path d="M12 21 s-7-7.5-7-12 a7 7 0 0114 0 c0 4.5-7 12-7 12 Z" stroke="currentColor" strokeWidth="1.8" fill="none" />
+              <circle cx="12" cy="9" r="2.4" stroke="currentColor" strokeWidth="1.8" fill="none" />
+            </svg>
+            <span>{t.findStation}</span>
+          </button>
+          <button style={smallActionBtn}>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.8" fill="none" />
+              <path d="M9 9 a3 3 0 116 0 c0 1.5-1.5 2-3 3 M12 17 v0.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+            </svg>
+            <span>{t.needHelp}</span>
+          </button>
+        </div>
+      </div>
+
+      <div style={{ padding: '10px 22px 30px', flexShrink: 0 }}>
+        {demoMode ? (
+          <CTAButton
+            accent={accent}
+            onClick={onReturn}
+            label={t.simulateReturn}
+            sub={null}
+            leadIcon={
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                <path d="M5 12 l5 5 l9-11" stroke={PAL.ink} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            } />
+        ) : (
+          <div style={{
+            padding: '14px 16px',
+            borderRadius: 14,
+            background: 'rgba(244,242,233,0.03)',
+            border: `1px solid ${PAL.line2}`,
+            display: 'flex', gap: 10, alignItems: 'center',
+          }}>
+            <div style={{
+              width: 8, height: 8, borderRadius: 99, background: accent,
+              animation: 'pulse 1.6s ease-in-out infinite', flexShrink: 0,
+            }} />
+            <Mono style={{ fontSize: 10, color: PAL.bone2, textTransform: 'none', letterSpacing: '0.01em', lineHeight: 1.4 }}>
+              {lang === 'es' ? 'Devuelve la powerbank en cualquier estación Goat Space. Lo detectamos automáticamente y solo cobramos el tiempo usado.' : lang === 'pt'
+                ? 'Devolve a powerbank em qualquer cabine Goat Space. Detetamos automaticamente e cobramos apenas o tempo usado.'
+                : 'Return the powerbank at any Goat Space cabinet. We detect it automatically and charge only for the time used.'}
+            </Mono>
+          </div>
+        )}
+      </div>
+    </div>);
+
+}
+
+const smallActionBtn = {
+  display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
+  padding: '12px 10px', borderRadius: 12,
+  background: 'rgba(244,242,233,0.04)',
+  border: `1px solid ${PAL.line2}`,
+  color: PAL.bone2, cursor: 'pointer',
+  fontFamily: '"Space Grotesk", system-ui',
+  fontSize: 12, fontWeight: 500, letterSpacing: '-0.005em',
+  whiteSpace: 'nowrap'
+};
+
+function ReturnStep({ n, accent, body }) {
+  return (
+    <div style={{ display: 'flex', gap: 12, padding: '8px 0', alignItems: 'flex-start' }}>
+      <div style={{
+        flexShrink: 0, width: 22, height: 22, borderRadius: 99,
+        background: accent, color: PAL.ink,
+        display: 'flex', alignItems: 'center', justifyContent: 'center',
+        fontFamily: '"JetBrains Mono", monospace',
+        fontSize: 11, fontWeight: 700, marginTop: 1
+      }}>{n}</div>
+      <span style={{
+        fontFamily: '"Space Grotesk", system-ui', fontSize: 13, fontWeight: 400,
+        color: PAL.bone, lineHeight: 1.45, letterSpacing: '-0.005em'
+      }}>{body}</span>
+    </div>);
+
+}
+
+// ── Screen 6: returned + invoice ────────────────────────────
+function ScreenFinal({ accent, t, lang, sessionStartMs, sessionEndMs, restart, rental }) {
+  const RATE_PER_HOUR = 2.00;
+  const DEPOSIT = 5.0;
+  const elapsedMs = Math.max(0, (sessionEndMs || Date.now()) - sessionStartMs);
+  const totalSec = Math.floor(elapsedMs / 1000);
+  const h = Math.floor(totalSec / 3600);
+  const m = Math.floor(totalSec % 3600 / 60);
+
+  // Same billing rule as the live screen: any time started counts as a full
+  // hour, then +2.00 € per additional hour crossed.
+  // Use what the Worker really charged / refunded; fall back to the same rule.
+  const ended = rental && rental.state === 'ended';
+  const totalCost = ended && rental.priceCents != null ? rental.priceCents / 100 : priceFor(totalSec);
+  // From hour 3 the card is charged 2 € per hour on top of the 5 € deposit;
+  // what was taken too much is refunded. So: deposit + extra − refund = total.
+  const extraCharged = ended
+    ? Math.max(0, totalCost + (rental.refundCents || 0) / 100 - DEPOSIT)
+    : (totalCost > DEPOSIT ? Math.min(totalCost - 4, 15) : 0);
+  const refund = ended ? (rental.refundCents || 0) / 100 : Math.max(0, DEPOSIT + extraCharged - totalCost);
+
+  const fmt = (n) => lang !== 'en' ?
+  n.toFixed(2).replace('.', ',') + ' €' :
+  '€' + n.toFixed(2);
+
+  const timeStr = lang === 'pt' ?
+  `${h}h ${pad2(m)}m` :
+  `${h}h ${pad2(m)}m`;
+
+  function pad2(n) {return String(n).padStart(2, '0');}
+
+  const [rating, setRating] = React.useState(0);
+  const [hoverRating, setHoverRating] = React.useState(0);
+
+  return (
+    <div style={{
+      height: '100%', display: 'flex', flexDirection: 'column',
+      color: PAL.bone, fontFamily: '"Space Grotesk", system-ui'
+    }}>
+      <div style={{ flex: 1, overflowY: 'auto', padding: '0 24px 16px' }}>
+        {/* Header */}
+        <div style={{
+          display: 'flex', alignItems: 'center', gap: 14, marginBottom: 18
+        }}>
+          <div style={{
+            width: 48, height: 48, borderRadius: 99,
+            background: accent, color: PAL.ink,
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+            boxShadow: `0 10px 24px ${accent}40`,
+            animation: 'pop 380ms cubic-bezier(.2,.9,.3,1.2)'
+          }}>
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+              <path d="M5 12 l5 5 l9-11" stroke={PAL.ink} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </div>
+          <div>
+            <Display size={22} weight={500} style={{ display: 'block', letterSpacing: '-0.02em' }}>
+              {t.finalTitle}
+            </Display>
+            <Mono style={{ marginTop: 2 }}>{t.finalSubtitle}</Mono>
+          </div>
+        </div>
+
+        {/* Receipt */}
+        <div style={{
+          background: PAL.ink2, border: `1px solid ${PAL.line}`,
+          borderRadius: 22, padding: '16px 18px 18px', marginBottom: 14
+        }}>
+          <div style={{
+            display: 'flex', justifyContent: 'space-between', alignItems: 'baseline',
+            paddingBottom: 12, borderBottom: `1px solid ${PAL.line}`, marginBottom: 12
+          }}>
+            <Mono>{t.receiptHeader}</Mono>
+          </div>
+          <ReceiptRow k={t.totalTime} v={timeStr} />
+          <ReceiptRow k={t.ratePerHour} v={lang !== 'en' ? '2,00 € / h' : '€2.00 / h'} />
+          <ReceiptRow k={t.totalCost} v={fmt(totalCost)} />
+          <div style={{ height: 1, background: PAL.line, margin: '12px 0' }} />
+          <ReceiptRow k={t.depositPaid} v={fmt(DEPOSIT)} muted />
+          {extraCharged > 0 && (
+            <ReceiptRow k={L3(lang, 'Cobrado à parte (a partir da 3.ª hora)', 'Cobrado aparte (desde la 3.ª hora)', 'Charged separately (from hour 3)')} v={fmt(extraCharged)} muted />
+          )}
+          <div style={{
+            display: 'flex', justifyContent: 'space-between', alignItems: 'baseline',
+            marginTop: 8
+          }}>
+            <Mono style={{ color: PAL.bone, fontSize: 11 }}>{t.refunded}</Mono>
+            <span style={{
+              fontFamily: '"Space Grotesk", system-ui', fontSize: 22, fontWeight: 600,
+              color: accent, letterSpacing: '-0.02em'
+            }}>{fmt(refund)}</span>
+          </div>
+          <Mono style={{
+            display: 'block', marginTop: 10, color: PAL.bone3,
+            textTransform: 'none', letterSpacing: '0.01em', lineHeight: 1.4, fontSize: 9.5
+          }}>{t.refundedHint}</Mono>
+        </div>
+
+        {/* Rating */}
+        <div style={{
+          padding: '14px 16px', borderRadius: 18,
+          background: 'rgba(244,242,233,0.04)',
+          border: `1px solid ${PAL.line}`,
+          marginBottom: 12
+        }}>
+          <Mono style={{ display: 'block', marginBottom: 10 }}>{t.rateService}</Mono>
+          <div style={{ display: 'flex', gap: 6 }}>
+            {[1, 2, 3, 4, 5].map((i) => {
+              const filled = i <= (hoverRating || rating);
+              return (
+                <button key={i}
+                onClick={() => setRating(i)}
+                onMouseEnter={() => setHoverRating(i)}
+                onMouseLeave={() => setHoverRating(0)}
+                style={{
+                  background: 'transparent', border: 0, padding: 4,
+                  cursor: 'pointer', color: filled ? accent : PAL.bone3,
+                  transition: 'all 160ms'
+                }}>
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill={filled ? 'currentColor' : 'none'}>
+                    <path d="M12 3 L14.5 9 L21 9.5 L16 14 L17.5 20.5 L12 17 L6.5 20.5 L8 14 L3 9.5 L9.5 9 Z"
+                    stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+                  </svg>
+                </button>);
+
+            })}
+          </div>
+        </div>
+
+        {/* Email receipt */}
+        <button style={{
+          width: '100%', padding: '13px 16px', borderRadius: 14,
+          background: 'rgba(244,242,233,0.04)',
+          border: `1px solid ${PAL.line2}`,
+          color: PAL.bone, cursor: 'pointer',
+          fontFamily: '"Space Grotesk", system-ui',
+          fontSize: 13.5, fontWeight: 500, letterSpacing: '-0.005em',
+          display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10
+        }}>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+            <rect x="3" y="5" width="18" height="14" rx="2" stroke="currentColor" strokeWidth="1.8" />
+            <path d="M3 7 L12 13 L21 7" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+          </svg>
+          {t.emailReceipt}
+        </button>
+        <div style={{ marginTop: 12, textAlign: 'center', fontFamily: '"Space Grotesk", system-ui', fontSize: 12.5, lineHeight: 1.45, color: PAL.bone2, textWrap: 'pretty' }}>
+          {t.invoiceNote}{' '}
+          <a href="mailto:goatenergypartners@gmail.com" style={{ color: accent, textDecoration: 'none', fontWeight: 500 }}>goatenergypartners@gmail.com</a>
+        </div>
+      </div>
+
+      <div style={{ padding: '10px 22px 30px', flexShrink: 0 }}>
+        <CTAButton
+          accent={accent}
+          onClick={restart}
+          label={t.finalDone}
+          sub={null} />
+        
+      </div>
+    </div>);
+
+}
+
+function ReceiptRow({ k, v, muted }) {
+  return (
+    <div style={{
+      display: 'flex', justifyContent: 'space-between', alignItems: 'baseline',
+      padding: '4px 0'
+    }}>
+      <Mono style={{ color: muted ? PAL.bone3 : PAL.bone2 }}>{k}</Mono>
+      <span style={{
+        fontFamily: '"Space Grotesk", system-ui',
+        fontSize: 13.5, fontWeight: 500,
+        color: muted ? PAL.bone3 : PAL.bone,
+        letterSpacing: '-0.005em'
+      }}>{v}</span>
+    </div>);
+
+}
+
+// ── helpers ─────────────────────────────────────────────────
+function Screen({ children }) {
+  return <div style={{
+    height: '100%', display: 'flex', flexDirection: 'column',
+    color: PAL.bone, fontFamily: '"Space Grotesk", system-ui'
+  }}>{children}</div>;
+}
+
+function Footer({ children }) {
+  return (
+    <>
+      <div style={{ flex: 1, minHeight: 12 }} />
+      <div style={{ padding: '8px 22px 36px' }}>{children}</div>
+    </>);
+
+}
+
+function Stat({ label, value, hint }) {
+  return (
+    <div style={{
+      background: PAL.ink2, border: `1px solid ${PAL.line}`,
+      borderRadius: 18, padding: '14px 16px',
+      display: 'flex', flexDirection: 'column', gap: hint ? 10 : 0
+    }}>
+      <div>
+        <Mono style={{ display: 'block', marginBottom: 4 }}>{label}</Mono>
+        <span style={{
+          fontFamily: '"Space Grotesk", system-ui', fontSize: 20, fontWeight: 500,
+          color: PAL.bone, letterSpacing: '-0.025em'
+        }}>{value}</span>
+      </div>
+      {hint &&
+      <div style={{
+        paddingTop: 10,
+        borderTop: `1px solid ${PAL.line}`,
+        fontFamily: '"Space Grotesk", system-ui',
+        fontSize: 11.5, fontWeight: 400,
+        color: PAL.bone2, lineHeight: 1.45,
+        letterSpacing: '-0.005em'
+      }}>
+        {hint}
+      </div>
+      }
+    </div>);
+
+}
+
+function MiniStat({ label, value }) {
+  return (
+    <div style={{
+      background: 'rgba(244,242,233,0.04)', border: `1px solid ${PAL.line}`,
+      borderRadius: 14, padding: '10px 14px'
+    }}>
+      <Mono style={{ display: 'block', marginBottom: 2, fontSize: 9 }}>{label}</Mono>
+      <span style={{
+        fontFamily: '"Space Grotesk", system-ui', fontSize: 14, fontWeight: 500,
+        color: PAL.bone, letterSpacing: '-0.01em'
+      }}>{value}</span>
+    </div>);
+
+}
+
+function PlanCard({ active, onClick, accent, label, desc, price, unit, badge }) {
+  return (
+    <button onClick={onClick} style={{
+      position: 'relative', textAlign: 'left',
+      padding: '14px 14px 14px',
+      borderRadius: 18, cursor: 'pointer',
+      background: active ? 'rgba(212,255,61,0.08)' : 'rgba(244,242,233,0.03)',
+      border: `1.5px solid ${active ? accent : PAL.line2}`,
+      color: PAL.bone, transition: 'all 180ms ease',
+      display: 'flex', flexDirection: 'column', gap: 8,
+      fontFamily: '"Space Grotesk", system-ui',
+      boxShadow: active ? `0 8px 26px ${accent}22` : 'none'
+    }}>
+      {/* selection indicator */}
+      <div style={{
+        position: 'absolute', top: 12, right: 12,
+        width: 18, height: 18, borderRadius: 99,
+        background: active ? accent : 'transparent',
+        border: `1.5px solid ${active ? accent : PAL.line2}`,
+        display: 'flex', alignItems: 'center', justifyContent: 'center',
+        transition: 'all 180ms'
+      }}>
+        {active &&
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="none">
+            <path d="M5 12 l5 5 l9-11" stroke={PAL.ink} strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        }
+      </div>
+
+      {badge &&
+      <div style={{
+        position: 'absolute', top: -8, left: 12,
+        padding: '3px 7px', borderRadius: 99,
+        background: accent, color: PAL.ink,
+        fontFamily: '"JetBrains Mono", monospace',
+        fontSize: 8.5, fontWeight: 700, letterSpacing: '0.08em',
+        textTransform: 'uppercase'
+      }}>{badge}</div>
+      }
+
+      <div>
+        <div style={{ fontSize: 13, fontWeight: 600, letterSpacing: '-0.01em', color: PAL.bone, paddingRight: 24 }}>
+          {label}
+        </div>
+        <Mono style={{ fontSize: 9, marginTop: 1, color: PAL.bone3 }}>{desc}</Mono>
+      </div>
+
+      <div style={{ display: 'flex', alignItems: 'flex-end', gap: 4 }}>
+        <span style={{
+          fontSize: 30, fontWeight: 500, letterSpacing: '-0.035em',
+          lineHeight: 1, color: active ? PAL.bone : PAL.bone
+        }}>{price}</span>
+        <span style={{
+          fontSize: 14, fontWeight: 400, color: PAL.bone2,
+          letterSpacing: '-0.02em', paddingBottom: 2
+        }}>€</span>
+      </div>
+
+      <Mono style={{ fontSize: 9, color: PAL.bone3 }}>{unit}</Mono>
+    </button>);
+
+}
+
+// ── App ──────────────────────────────────────────────────────
+function App() {
+  // Local state (no Tweaks, no persistence)
+  const accent = '#D4FF3D';
+  const [lang, setLang] = React.useState(
+    (() => { const n = (navigator.language || 'pt').toLowerCase(); return n.startsWith('pt') ? 'pt' : n.startsWith('es') ? 'es' : 'en'; })()
+  );
+  const t = STRINGS[lang];
+
+  // Resolve the cabinet from the URL exactly once on mount.
+  const [route] = React.useState(() => parseCabinetFromURL());
+  const cabinet = route.qr ? MY_CABINETS[route.qr] : null;
+  const validQR = !!cabinet;
+  // Production: every rental needs a real station QR.
+  const demoMode = false;
+  // No QR screen: use the scanned station, else the last one used on this phone, else the first station.
+  const payQR = React.useMemo(() => {
+    let saved = null;
+    try { saved = localStorage.getItem('goat_last_qr'); } catch (e) {}
+    if (validQR) { try { localStorage.setItem('goat_last_qr', route.qr); } catch (e) {} return route.qr; }
+    if (saved && MY_CABINETS[saved]) return saved;
+    return Object.keys(MY_CABINETS)[0];
+  }, [route.qr, validQR]);
+  const showNotFound = !!route.qr && !validQR;
+
+  // ── Live cabinet status (Worker → Bajie) ─────────────────────────────
+  // Calls the GOAT Spaces Worker to confirm the cabinet is actually online
+  // and has batteries. Fails silently in demo mode / when offline.
+  const [cabStatus, setCabStatus] = React.useState({ loading: !demoMode, online: null, slots: cabinet?.slots || 0 });
+  React.useEffect(() => {
+    if (demoMode || !route.qr) return;
+    let alive = true;
+    fetch(`${API_BASE}/cabinet/${encodeURIComponent(route.qr)}`)
+      .then(r => r.json())
+      .then(d => {
+        if (!alive) return;
+        setCabStatus({
+          loading: false,
+          online:  !!d.ok,
+          status:  d.status || (d.ok ? 'online' : 'offline'),
+          slots:   d.data?.slots?.length ?? (cabinet?.slots || 0),
+          message: d.bajieMsg || null,
+          raw:     d,
+        });
+      })
+      .catch(() => alive && setCabStatus(s => ({ ...s, loading: false, online: false, error: 'network' })));
+    return () => { alive = false; };
+  }, [route.qr, demoMode]);
+
+  // Paid order stored on this phone (restored after reload / bank redirect).
+  const [order, setOrder] = React.useState(() => {
+    const o = loadOrder();
+    if (!o) return null;
+    if (route.paid && route.paid !== 'succeeded') { clearOrder(); return null; }
+    if (route.paid === 'succeeded' && !o.paid) { const p = { ...o, paid: true }; saveOrder(p); return p; }
+    return o.paid ? o : null;
+  });
+  const [rental, setRental] = React.useState(null);
+  const restoredRef = React.useRef(!!order && !route.paid);
+
+  const [step, setStep] = React.useState(() => order ? 4 : route.paid ? 3 : 0);
+  const [agreed, setAgreed] = React.useState(false);
+  const [plan, setPlan] = React.useState('hourly');
+  const [notif, setNotif] = React.useState({ time: false, balance: false, ret: false, live: false });
+  const [livePhone, setLivePhone] = React.useState('');
+  const [cardNum, setCardNum] = React.useState('');
+  const [cardExp, setCardExp] = React.useState('');
+  const [cardCvv, setCardCvv] = React.useState('');
+  const [cardName, setCardName] = React.useState('');
+  const [method, setMethod] = React.useState('card');
+  const [mbPhone, setMbPhone] = React.useState('');
+  const [paying, setPaying] = React.useState(false);
+  const [stripeFlow, setStripeFlow] = React.useState(null);
+  const [stripeError, setStripeError] = React.useState(null);
+
+  // Poll the Worker for the real rental state. Every 4 s while the powerbank
+  // is being released, every 15 s while in use; stops when ended / failed.
+  React.useEffect(() => {
+    if (!order || !order.orderId) return;
+    let alive = true, timer = null;
+    const poll = async () => {
+      let wait = 4000;
+      try {
+        const r = await fetch(`${API_BASE}/rental/${encodeURIComponent(order.orderId)}`, { cache: 'no-store' });
+        const d = await r.json();
+        if (!alive) return;
+        if (d && d.state) {
+          setRental(d);
+          // Convert server times to this phone's clock (phones can be minutes off).
+          const off = d.serverTs ? d.serverTs * 1000 - Date.now() : 0;
+          if (d.state === 'active') {
+            if (d.startTs) setSessionStartMs(d.startTs * 1000 - off);
+            if (restoredRef.current) { restoredRef.current = false; setStep(5); }
+            wait = 15000;
+          }
+          if (d.state === 'ended') {
+            setSessionStartMs(d.startTs * 1000 - off);
+            setSessionEndMs(d.endTs * 1000 - off);
+            setStep(6);
+            return;
+          }
+          if (d.state === 'failed') return;
+        }
+      } catch (e) { wait = 8000; }
+      if (alive) timer = setTimeout(poll, wait);
+    };
+    poll();
+    return () => { alive = false; clearTimeout(timer); };
+  }, [order && order.orderId]);
+
+  const [sessionStartMs, setSessionStartMs] = React.useState(() => route.paid === 'succeeded' ? Date.now() : null);
+  // After a payment redirect, clean the URL so a refresh doesn't replay it.
+  React.useEffect(() => {
+    if (!route.paid) return;
+    if (route.paid !== 'succeeded') setStripeError('payment_failed');
+    try { window.history.replaceState(null, '', window.location.pathname + (route.qr ? '?s=' + route.qr : '')); } catch (e) {}
+  }, []);
+  const [sessionEndMs, setSessionEndMs] = React.useState(null);
+
+  const fmtCard = (v) => v.replace(/\\D/g, '').slice(0, 16).replace(/(\\d{4})(?=\\d)/g, '$1  ');
+  const fmtExp = (v) => {
+    const d = v.replace(/\\D/g, '').slice(0, 4);
+    return d.length > 2 ? d.slice(0, 2) + '/' + d.slice(2) : d;
+  };
+
+  const goto = (i) => setStep(i);
+  const [speedo, setSpeedo] = React.useState(null);
+  const SPEEDS = [0, 98, 196, 294];
+  const next = () => {
+    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    goto(Math.min(step + 1, 6));
+  };
+  const back = step > 0 && !order ? () => goto(step - 1) : null;
+
+  // Prepare the Stripe payment in the background while the customer reads the
+  // terms (step 2), so the card form opens instantly when they tap "Pay".
+  const prefetchRef = React.useRef(null);
+  const startCheckout = () => fetch(API_BASE + '/checkout', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ qr: payQR, plan: plan === 'daily' ? '24h' : '1h', lang }),
+  }).then(async (r) => ({ ok: r.ok, data: await r.json() }));
+  React.useEffect(() => {
+    if (step === 2 && !prefetchRef.current) {
+      prefetchRef.current = startCheckout().catch(() => null);
+      try { if (typeof window.Stripe === 'function' && !window.__goatStripe) window.__goatStripe = window.Stripe(STRIPE_PUBLISHABLE_KEY); } catch (e) {}
+    }
+  }, [step]);
+
+  const goPay = async () => {
+    setPaying(true);
+    setStripeError(null);
+    try {
+      let res = prefetchRef.current ? await prefetchRef.current : null;
+      prefetchRef.current = null;
+      if (!res || !res.ok || !res.data?.clientSecret) res = await startCheckout();
+      const data = res.data;
+      if (!res.ok || !data.clientSecret) {
+        setStripeError(data.error || 'checkout_failed');
+        setPaying(false);
+        return;
+      }
+      // Remember the order BEFORE paying: bank / MB WAY redirects reload the page.
+      saveOrder({ orderId: data.orderId, qr: payQR, ts: Date.now(), paid: false });
+      setStripeFlow(data);
+    } catch (e) {
+      setStripeError('network: ' + e.message);
+      setPaying(false);
+    }
+  };
+
+  const onStripeSuccess = () => {
+    const o = { ...(loadOrder() || {}), paid: true };
+    saveOrder(o);
+    setRental(null);
+    setOrder(o);
+    setStripeFlow(null);
+    setPaying(false);
+    setSessionStartMs(Date.now());
+    goto(4);
+  };
+
+  const onStripeCancel = () => {
+    setStripeFlow(null);
+    setPaying(false);
+  };
+
+  const goToLiveSession = () => {
+    if (!sessionStartMs) setSessionStartMs(Date.now());
+    goto(5);
+  };
+  const simulateReturn = () => {
+    setSessionEndMs(Date.now());
+    goto(6);
+  };
+  const restart = () => {
+    clearOrder(); setOrder(null); setRental(null); restoredRef.current = false;
+    setAgreed(false); setPaying(false);
+    setSessionStartMs(null); setSessionEndMs(null);
+    goto(0);
+  };
+
+  // Phone screen surface — responsive. On mobile: full viewport. On desktop:
+  // a centered card with a comfortable max-width so it doesn't stretch absurdly.
+  return (
+    <div style={{
+      minHeight: '100vh', minHeight: '100dvh',
+      background: '#0d0d0b',
+      display: 'flex', justifyContent: 'center',
+      fontFamily: '"Space Grotesk", system-ui',
+      color: PAL.bone,
+    }}>
+      <div className="goat-shell" style={{
+        width: '100%', maxWidth: 480,
+        minHeight: '100vh', minHeight: '100dvh',
+        background: PAL.ink,
+        display: 'flex', flexDirection: 'column',
+        position: 'relative',
+        boxShadow: '0 0 80px rgba(0,0,0,0.4)',
+      }}>
+        {showNotFound ? (
+          <NoCabinetScreen accent={accent} qr={route.qr} lang={lang} setLang={setLang} />
+        ) : (
+        <>
+        <div style={{ paddingTop: 'env(safe-area-inset-top, 18px)' }}>
+          {step !== 0 && (
+            <div style={{ paddingTop: 18 }}>
+              <TopBar accent={accent} step={step} onBack={back} lang={lang} />
+            </div>
+          )}
+        </div>
+
+        {/* Sliding screens */}
+        <div style={{ flex: 1, position: 'relative', overflow: 'hidden' }}>
+          <SlidingTrack step={step} count={7}>
+            <PanelWrap><ScreenIntro accent={accent} next={next} t={t} lang={lang} setLang={setLang} cabinet={cabinet} demoMode={demoMode} cabStatus={cabStatus} /></PanelWrap>
+            <PanelWrap><ScreenScan accent={accent} next={next} t={t} lang={lang} setLang={setLang} plan={plan} setPlan={setPlan} light={false} toggleTheme={() => {}} /></PanelWrap>
+            <PanelWrap>
+              <ScreenTerms accent={accent} next={next} t={t} lang={lang}
+                agreed={agreed} setAgreed={setAgreed}
+                notif={notif} setNotif={setNotif}
+                livePhone={livePhone} setLivePhone={setLivePhone} />
+            </PanelWrap>
+            <PanelWrap>
+              <ScreenPay accent={accent} next={paying ? null : goPay} t={t} lang={lang}
+                demoMode={demoMode}
+                method={method} setMethod={setMethod}
+                mb={{ phone: mbPhone, setPhone: (v) => setMbPhone(v.replace(/[^\\d ]/g, '').slice(0, 11)) }}
+                card={{
+                  num: cardNum, setNum: (v) => setCardNum(fmtCard(v)),
+                  exp: cardExp, setExp: (v) => setCardExp(fmtExp(v)),
+                  cvv: cardCvv, setCvv: (v) => setCardCvv(v.replace(/\\D/g, '').slice(0, 3)),
+                  name: cardName, setName: setCardName
+                }} />
+              {paying && !stripeFlow && <PayingOverlay accent={accent} t={t} />}
+              {stripeFlow && (
+                <StripePayOverlay
+                  accent={accent}
+                  t={t}
+                  lang={lang}
+                  flow={stripeFlow}
+                  onSuccess={onStripeSuccess}
+                  onCancel={onStripeCancel}
+                />
+              )}
+              {stripeError && !stripeFlow && (
+                <StripeErrorBanner
+                  message={stripeError}
+                  lang={lang}
+                  onDismiss={() => setStripeError(null)}
+                />
+              )}
+            </PanelWrap>
+            <PanelWrap><ScreenSuccess accent={accent} restart={restart} onGoToLive={goToLiveSession} t={t} lang={lang} demoMode={demoMode} rental={rental} /></PanelWrap>
+            <PanelWrap>
+              <ScreenLive accent={accent} t={t} lang={lang}
+                demoMode={demoMode}
+                rental={rental}
+                onReturn={simulateReturn}
+                sessionStartMs={sessionStartMs || Date.now()} />
+            </PanelWrap>
+            <PanelWrap>
+              <ScreenFinal accent={accent} t={t} lang={lang}
+                sessionStartMs={sessionStartMs || Date.now()}
+                sessionEndMs={sessionEndMs || Date.now()}
+                rental={rental}
+                restart={restart} />
+            </PanelWrap>
+          </SlidingTrack>
+        </div>
+        </>)}
+      </div>
+    </div>
+  );
+}
+
+
+// ── Speedometer burst: plays on each forward step (Start → Deposit → Payment) ──
+const SPEEDO_MAX = 300;
+function Speedometer({ from, to, accent, onDone }) {
+  const [v, setV] = React.useState(from);
+  const [out, setOut] = React.useState(false);
+  React.useEffect(() => {
+    let raf, t0;
+    const dur = 950;
+    const tick = (ts) => {
+      if (!t0) t0 = ts;
+      const p = Math.min(1, (ts - t0) / dur);
+      const e = 1 - Math.pow(1 - p, 3);
+      setV(from + (to - from) * e);
+      if (p < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    try { navigator.vibrate && navigator.vibrate([18, 40, 18]); } catch (e) {}
+    const a = setTimeout(() => setOut(true), 1150);
+    const b = setTimeout(() => onDone && onDone(), 1500);
+    return () => { cancelAnimationFrame(raf); clearTimeout(a); clearTimeout(b); };
+  }, []);
+  const R = 96, C = 2 * Math.PI * R, ARC = C * (2 / 3);
+  const frac = Math.max(0, Math.min(1, v / SPEEDO_MAX));
+  const ang = -120 + frac * 240;
+  const ticks = [];
+  for (let s = 0; s <= SPEEDO_MAX; s += 15) {
+    const a = (-120 + (s / SPEEDO_MAX) * 240) * Math.PI / 180;
+    const major = s % 60 === 0;
+    const r1 = major ? 76 : 81, r2 = 87;
+    ticks.push(
+      <line key={s} x1={120 + r1 * Math.sin(a)} y1={120 - r1 * Math.cos(a)} x2={120 + r2 * Math.sin(a)} y2={120 - r2 * Math.cos(a)}
+        stroke={s >= 260 ? '#FF5B2E' : s <= v ? accent : 'rgba(244,242,233,0.35)'} strokeWidth={major ? 2.4 : 1.2} strokeLinecap="round" />
+    );
+    if (major) ticks.push(
+      <text key={'l' + s} x={120 + 64 * Math.sin(a)} y={120 - 64 * Math.cos(a) + 3.5} textAnchor="middle"
+        style={{ fontFamily: '"JetBrains Mono", monospace', fontSize: 9, fill: 'rgba(244,242,233,0.55)' }}>{s}</text>
+    );
+  }
+  return (
+    <div aria-hidden="true" style={{
+      position: 'absolute', inset: 0, zIndex: 50, pointerEvents: 'none',
+      display: 'flex', alignItems: 'center', justifyContent: 'center',
+      background: 'radial-gradient(circle at 50% 50%, rgba(13,13,11,0.78), rgba(13,13,11,0.55) 70%)',
+      backdropFilter: 'blur(3px)', WebkitBackdropFilter: 'blur(3px)',
+      opacity: out ? 0 : 1, transition: 'opacity 340ms ease',
+      animation: 'speedoIn 220ms ease-out both'
+    }}>
+      <div style={{ position: 'relative', width: 240, height: 240, transform: out ? 'scale(1.08)' : 'scale(1)', transition: 'transform 340ms ease' }}>
+        <svg width="240" height="240" viewBox="0 0 240 240" style={{ display: 'block', overflow: 'visible' }}>
+          <circle cx="120" cy="120" r={R} fill="none" stroke="rgba(244,242,233,0.10)" strokeWidth="7"
+            strokeDasharray={`${ARC} ${C}`} transform="rotate(150 120 120)" strokeLinecap="round" />
+          <circle cx="120" cy="120" r={R} fill="none" stroke={accent} strokeWidth="7"
+            strokeDasharray={`${ARC * frac} ${C}`} transform="rotate(150 120 120)" strokeLinecap="round"
+            style={{ filter: `drop-shadow(0 0 8px ${accent})` }} />
+          {ticks}
+          <g transform={`rotate(${ang} 120 120)`}>
+            <line x1="120" y1="132" x2="120" y2="44" stroke="#FF5B2E" strokeWidth="3" strokeLinecap="round" style={{ filter: 'drop-shadow(0 0 6px rgba(255,91,46,0.8))' }} />
+          </g>
+          <circle cx="120" cy="120" r="8" fill="#0d0d0b" stroke="#FF5B2E" strokeWidth="2.5" />
+        </svg>
+        <div style={{ position: 'absolute', left: 0, right: 0, top: 150, textAlign: 'center' }}>
+          <div style={{ fontFamily: '"JetBrains Mono", monospace', fontSize: 40, fontWeight: 600, lineHeight: 1, color: PAL.bone, letterSpacing: '-0.04em', fontVariantNumeric: 'tabular-nums', textShadow: `0 0 18px ${accent}66` }}>{Math.round(v)}</div>
+          <div style={{ fontFamily: '"JetBrains Mono", monospace', fontSize: 10, letterSpacing: '0.2em', color: accent, marginTop: 4 }}>KM/H</div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── Not-found / no-QR screen ────────────────────────────────
+function NoCabinetScreen({ accent, qr, lang, setLang }) {
+  const isPT = lang === 'pt'; const isES = lang === 'es';
+  return (
+    <div style={{
+      flex: 1, display: 'flex', flexDirection: 'column',
+      color: PAL.bone, fontFamily: '"Space Grotesk", system-ui',
+      paddingTop: 'env(safe-area-inset-top, 18px)',
+    }}>
+      <div style={{
+        display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+        gap: 8, padding: '22px 24px 0',
+      }}>
+        <Mono style={{ color: PAL.bone3 }}>
+          {!qr ? 'Goat Spaces' : isES ? 'Goat Spaces · error' : isPT ? 'Goat Spaces · erro' : 'Goat Spaces · error'}
+        </Mono>
+        <LangSwitcher lang={lang} setLang={setLang} />
+      </div>
+
+      <div style={{
+        flex: 1, display: 'flex', flexDirection: 'column',
+        justifyContent: 'center', alignItems: 'flex-start',
+        padding: '0 28px',
+      }}>
+        <div style={{
+          width: 56, height: 56, borderRadius: 18,
+          background: 'rgba(255,91,46,0.10)',
+          border: '1px solid rgba(255,91,46,0.35)',
+          color: '#FF5B2E',
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+          marginBottom: 22,
+        }}>
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+            <path d="M12 8v5" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"/>
+            <circle cx="12" cy="16.5" r="1.2" fill="currentColor"/>
+            <path d="M12 3 L22 20 H2 Z" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" fill="none"/>
+          </svg>
+        </div>
+
+        <div style={{
+          fontFamily: '"Space Grotesk", system-ui',
+          fontSize: 30, fontWeight: 600, letterSpacing: '-0.025em',
+          lineHeight: 1.1, marginBottom: 14,
+        }}>
+          {!qr ? (isES ? 'Escanea el código QR de la estación.' : isPT ? 'Lê o QR code da estação.' : 'Scan the station QR code.') : isES ? 'Estación no reconocida.' : isPT ? 'Estação não reconhecida.' : 'Station not recognised.'}
+        </div>
+        <div style={{
+          fontSize: 14, color: PAL.bone2, lineHeight: 1.5,
+          letterSpacing: '-0.005em', marginBottom: 18,
+          maxWidth: 360,
+        }}>
+          {!qr ? (isES ? 'Para alquilar una powerbank, apunta la cámara del móvil al código QR de una estación Goat Spaces.' : isPT ? 'Para alugar uma powerbank, aponta a câmara do telemóvel para o QR code numa estação Goat Spaces.' : 'To rent a powerbank, point your phone camera at the QR code on a Goat Spaces station.') : isES ? 'El código QR que has leído no corresponde a ninguna estación Goat Spaces activa. Comprueba que estás usando una de nuestras estaciones.' : isPT
+            ? 'O QR code que leste não corresponde a nenhuma das estações Goat Spaces ativas. Verifica se estás a usar uma das nossas estações.'
+            : 'The QR code you scanned doesn’t match any active Goat Spaces station. Make sure you scanned a code on one of our stations.'}
+        </div>
+
+        {qr && <div style={{
+          padding: '10px 14px', borderRadius: 12,
+          background: 'rgba(244,242,233,0.04)',
+          border: `1px solid ${PAL.line2}`,
+          fontFamily: '"JetBrains Mono", monospace',
+          fontSize: 11, color: PAL.bone3,
+          letterSpacing: '0.04em',
+        }}>
+          {isES || isPT ? 'Código:' : 'Code:'} <span style={{ color: PAL.bone }}>{qr}</span>
+        </div>}
+      </div>
+
+      <div style={{ padding: '18px 22px 30px', flexShrink: 0 }}>
+        <a href="https://goatcharge.com" style={{
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+          padding: '16px 18px', borderRadius: 22,
+          background: accent, color: PAL.ink, textDecoration: 'none',
+          fontFamily: '"Space Grotesk", system-ui',
+          fontSize: 15, fontWeight: 600, letterSpacing: '-0.01em',
+        }}>
+          {isES ? 'Ir a goatcharge.com' : isPT ? 'Ir para goatcharge.com' : 'Go to goatcharge.com'}
+        </a>
+      </div>
+    </div>
+  );
+}
+
+// SlidingTrack — shows only the active panel. (CSS transitions cause computed
+// styles to never settle in this sandbox iframe, so we render abrupt switches
+// rather than animated ones — content composition still feels fine.)
+function SlidingTrack({ step, count, children }) {
+  return (
+    <div style={{ position: 'absolute', inset: 0, overflow: 'hidden' }}>
+      {React.Children.map(children, (child, i) => {
+        const active = i === step;
+        return (
+          <div key={i} style={{
+            position: 'absolute', inset: 0,
+            display: active ? 'block' : 'none'
+          }}>
+            {child}
+          </div>);
+
+      })}
+    </div>);
+
+}
+
+function PanelWrap({ children }) {
+  return (
+    <div style={{ width: '100%', height: '100%', flexShrink: 0, position: 'relative' }}>
+      {children}
+    </div>);
+
+}
+
+function PayingOverlay({ accent, t }) {
+  return (
+    <div style={{
+      position: 'absolute', inset: 0, background: 'rgba(13,13,11,0.85)',
+      backdropFilter: 'blur(6px)', display: 'flex', flexDirection: 'column',
+      alignItems: 'center', justifyContent: 'center', gap: 16
+    }}>
+      <Spinner color={accent} size={36} />
+      <Mono style={{ fontSize: 11, color: PAL.bone2 }}>{t.confirming}</Mono>
+    </div>);
+
+}
+
+// ── Stripe Payment Element overlay ──────────────────────────
+// Mounts the Stripe Payment Element with the clientSecret returned by
+// /checkout. The customer enters their card (or MBWay / Apple Pay,
+// auto-detected) and confirms. On success → onSuccess(); on cancel → onCancel().
+function StripePayOverlay({ accent, t, lang, flow, onSuccess, onCancel }) {
+  const mountRef = React.useRef(null);
+  const stripeRef = React.useRef(null);
+  const elementsRef = React.useRef(null);
+  const [loading, setLoading] = React.useState(true);
+  const [submitting, setSubmitting] = React.useState(false);
+  const [error, setError] = React.useState(null);
+
+  // Stripe.js loads live from js.stripe.com; wait for it (up to 15s) before mounting.
+  const [stripeReady, setStripeReady] = React.useState(typeof window.Stripe === 'function');
+  React.useEffect(() => {
+    if (stripeReady) return;
+    const t0 = Date.now();
+    const iv = setInterval(() => {
+      if (typeof window.Stripe === 'function') { clearInterval(iv); setStripeReady(true); }
+      else if (Date.now() - t0 > 15000) {
+        clearInterval(iv); setLoading(false);
+        setError(lang === 'es' ? 'No se pudo cargar el pago. Comprueba tu conexión y vuelve a intentarlo.' : lang === 'pt' ? 'Não foi possível carregar o pagamento. Verifica a tua ligação à internet e tenta outra vez.' : 'Could not load the payment. Check your connection and try again.');
+      }
+    }, 200);
+    return () => clearInterval(iv);
+  }, [stripeReady]);
+
+  React.useEffect(() => {
+    if (!stripeReady) return;
+    const stripe = window.__goatStripe || (window.__goatStripe = window.Stripe(STRIPE_PUBLISHABLE_KEY));
+    stripeRef.current = stripe;
+    const elements = stripe.elements({
+      clientSecret: flow.clientSecret,
+      appearance: {
+        theme: 'night',
+        variables: {
+          colorPrimary:      '#D4FF3D',
+          colorBackground:   '#161614',
+          colorText:         '#F4F2E9',
+          colorTextSecondary:'#B8B5A7',
+          colorDanger:       '#FF8A6B',
+          fontFamily:        '"Space Grotesk", system-ui, sans-serif',
+          fontSizeBase:      '15px',
+          spacingUnit:       '4px',
+          borderRadius:      '12px',
+        },
+        rules: {
+          '.Input': {
+            backgroundColor: 'rgba(244,242,233,0.04)',
+            border:          '1px solid rgba(244,242,233,0.10)',
+            color:           '#F4F2E9',
+          },
+          '.Input:focus': {
+            borderColor: '#D4FF3D',
+            boxShadow:   '0 0 0 1px #D4FF3D',
+          },
+          '.Label': {
+            color:         '#B8B5A7',
+            fontSize:      '11px',
+            textTransform: 'uppercase',
+            letterSpacing: '0.08em',
+            fontWeight:    '500',
+          },
+        },
+      },
+    });
+    elementsRef.current = elements;
+    const paymentElement = elements.create('payment', {
+      layout: 'tabs',
+      wallets: { applePay: 'never', googlePay: 'never' },
+      fields: { billingDetails: { email: 'never' } },
+    });
+    let ready = false;
+    paymentElement.on('ready', () => { ready = true; setLoading(false); });
+    paymentElement.on('loaderror', e => {
+      setError(e.error?.message || 'Failed to load payment form');
+      setLoading(false);
+    });
+    paymentElement.mount(mountRef.current);
+    // If the form never shows up (weak network, blocked Stripe), stop the spinner and say so.
+    const to = setTimeout(() => {
+      if (ready) return;
+      setLoading(false);
+      setError(lang === 'es' ? 'El formulario de pago está tardando demasiado. Comprueba tu conexión y vuelve a intentarlo.' : lang === 'pt' ? 'O formulário de pagamento está a demorar demasiado. Verifica a tua ligação à internet e tenta outra vez.' : 'The payment form is taking too long. Check your connection and try again.');
+    }, 15000);
+    return () => { clearTimeout(to); try { paymentElement.unmount(); } catch {} };
+  }, [flow.clientSecret, stripeReady]);
+
+  const submit = async () => {
+    if (submitting) return;
+    setSubmitting(true);
+    setError(null);
+    const stripe = stripeRef.current;
+    const elements = elementsRef.current;
+    if (!stripe || !elements) {
+      setSubmitting(false);
+      setError('Stripe not ready');
+      return;
+    }
+    const result = await stripe.confirmPayment({
+      elements,
+      confirmParams: {
+        return_url: window.location.origin + window.location.pathname + '?s=' + encodeURIComponent((new URL(window.location.href)).searchParams.get('s') || flow.qr || localStorage.getItem('goat_last_qr') || ''),
+        payment_method_data: { billing_details: { email: null } },
+      },
+      redirect: 'if_required',
+    });
+    if (result.error) {
+      setError(result.error.message || 'Payment failed');
+      setSubmitting(false);
+      return;
+    }
+    // PaymentIntent is now requires_capture (deposit on hold). The Worker's
+    // /webhook/stripe will call Bajie /rent to release the powerbank.
+    onSuccess(result.paymentIntent);
+  };
+
+  const priceLabel = flow.plan?.label || (lang === 'es' ? 'Pago' : lang === 'pt' ? 'Pagamento' : 'Payment');
+  const depositLabel = lang === 'es' ? `Depósito reembolsable de ${(flow.deposit / 100).toFixed(2).replace('.', ',')} €` : lang === 'pt'
+    ? `Depósito reembolsável de ${(flow.deposit / 100).toFixed(2).replace('.', ',')} €`
+    : `Refundable deposit of €${(flow.deposit / 100).toFixed(2)}`;
+
+  return (
+    <div style={{
+      position: 'absolute', inset: 0, background: 'rgba(13,13,11,0.95)',
+      backdropFilter: 'blur(10px)', display: 'flex', flexDirection: 'column',
+      zIndex: 50, animation: 'pop 220ms ease',
+    }}>
+      {/* Header */}
+      <div style={{
+        display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+        padding: '18px 22px 12px', borderBottom: '1px solid rgba(244,242,233,0.08)',
+      }}>
+        <div>
+          <Mono style={{ display: 'block', marginBottom: 4 }}>
+            {lang === 'es' ? 'Pago' : lang === 'pt' ? 'Pagamento' : 'Payment'}
+          </Mono>
+          <div style={{
+            fontFamily: '"Space Grotesk", system-ui', fontSize: 18, fontWeight: 500,
+            color: PAL.bone, letterSpacing: '-0.02em',
+          }}>{priceLabel}</div>
+        </div>
+        <button onClick={onCancel} disabled={submitting} style={{
+          background: 'transparent', border: 0, padding: 8, cursor: 'pointer',
+          color: PAL.bone2, opacity: submitting ? 0.4 : 1,
+        }} aria-label="Close">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M6 6 L18 18 M6 18 L18 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
+          </svg>
+        </button>
+      </div>
+
+      {/* Stripe Element mount + loading */}
+      <div style={{
+        flex: 1, overflowY: 'auto', padding: '18px 22px',
+        WebkitOverflowScrolling: 'touch',
+      }}>
+        {loading && (
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, padding: '40px 0' }}>
+            <Spinner color={accent} size={32} />
+            <Mono style={{ color: PAL.bone3 }}>
+              {lang === 'es' ? 'Cargando formulario seguro…' : lang === 'pt' ? 'A carregar formulário seguro…' : 'Loading secure form…'}
+            </Mono>
+          </div>
+        )}
+        <div ref={mountRef} style={{ display: loading ? 'none' : 'block' }} />
+
+        {error && (
+          <div style={{
+            marginTop: 14, padding: '12px 14px', borderRadius: 12,
+            background: 'rgba(255,138,107,0.08)',
+            border: '1px solid rgba(255,138,107,0.35)',
+            color: '#FFB29A', fontSize: 13,
+          }}>{error}</div>
+        )}
+
+        <Mono style={{
+          display: 'block', marginTop: 16, fontSize: 9, color: PAL.bone3,
+          textTransform: 'none', letterSpacing: '0.02em', lineHeight: 1.5,
+        }}>
+          {depositLabel}
+        </Mono>
+      </div>
+
+      {/* CTA */}
+      <div style={{ padding: '10px 22px 30px', flexShrink: 0 }}>
+        <button onClick={submit} disabled={submitting || loading} style={{
+          width: '100%', padding: '16px 18px', borderRadius: 16,
+          background: (submitting || loading) ? 'rgba(212,255,61,0.4)' : accent,
+          color: PAL.ink, border: 0, cursor: (submitting || loading) ? 'wait' : 'pointer',
+          fontFamily: '"Space Grotesk", system-ui', fontSize: 16, fontWeight: 600,
+          letterSpacing: '-0.01em', display: 'flex', alignItems: 'center',
+          justifyContent: 'center', gap: 10, transition: 'all 180ms',
+        }}>
+          {submitting ? (
+            <>
+              <Spinner color={PAL.ink} size={16} />
+              <span>{lang === 'es' ? 'Confirmando…' : lang === 'pt' ? 'A confirmar…' : 'Confirming…'}</span>
+            </>
+          ) : (
+            <>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                <rect x="5" y="11" width="14" height="10" rx="2" stroke={PAL.ink} strokeWidth="2"/>
+                <path d="M8 11 V8 a4 4 0 018-0" stroke={PAL.ink} strokeWidth="2"/>
+              </svg>
+              <span>
+                {lang === 'es' ? 'Pagar' : lang === 'pt' ? 'Pagar' : 'Pay'} {(flow.deposit / 100).toFixed(2).replace('.', ',')} €
+              </span>
+            </>
+          )}
+        </button>
+        <div style={{
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+          gap: 8, marginTop: 12,
+        }}>
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none">
+            <rect x="5" y="11" width="14" height="10" rx="2" stroke={PAL.bone3} strokeWidth="2"/>
+            <path d="M8 11 V8 a4 4 0 018-0" stroke={PAL.bone3} strokeWidth="2"/>
+          </svg>
+          <Mono style={{ fontSize: 9 }}>
+            {lang === 'es' ? 'Pago seguro · Stripe' : lang === 'pt' ? 'Pagamento seguro · Stripe' : 'Secured by Stripe'}
+          </Mono>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function StripeErrorBanner({ message, lang, onDismiss }) {
+  return (
+    <div style={{
+      position: 'absolute', left: 18, right: 18, bottom: 110,
+      padding: '14px 16px', borderRadius: 14,
+      background: 'rgba(255,138,107,0.08)',
+      border: '1px solid rgba(255,138,107,0.4)',
+      backdropFilter: 'blur(6px)', display: 'flex', gap: 10, alignItems: 'flex-start',
+      animation: 'pop 220ms ease',
+    }}>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" style={{ flexShrink: 0, marginTop: 1 }}>
+        <circle cx="12" cy="12" r="9" stroke="#FFB29A" strokeWidth="2"/>
+        <path d="M12 8 V13 M12 16 V17" stroke="#FFB29A" strokeWidth="2" strokeLinecap="round"/>
+      </svg>
+      <div style={{ flex: 1 }}>
+        <div style={{
+          fontFamily: '"Space Grotesk", system-ui', fontSize: 13, color: '#FFB29A',
+          letterSpacing: '-0.005em', lineHeight: 1.4, fontWeight: 500,
+        }}>
+          {friendlyError(message, lang)}
+        </div>
+        <Mono style={{ marginTop: 4, color: PAL.bone3, fontSize: 9 }}>{String(message)}</Mono>
+      </div>
+      <button onClick={onDismiss} style={{
+        background: 'transparent', border: 0, padding: 4, cursor: 'pointer', color: '#FFB29A',
+      }} aria-label="Dismiss">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+          <path d="M6 6 L18 18 M6 18 L18 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
+        </svg>
+      </button>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
