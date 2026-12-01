@@ -1,6 +1,22 @@
 /**
- * GOAT Spaces — Cloudflare Worker (v5.1)
+ * GOAT Spaces — Cloudflare Worker (v5.2)
  * Backend for goatcharge.com — Bajie/ChargeNow OpenAPI + Stripe
+ *
+ * v5.2 changes (audit fixes, kept deliberately simple):
+ *   - Stripe webhook: signature is mandatory, the PaymentIntent is re-read from
+ *     Stripe (body is never trusted) and each order is ejected at most once
+ *     (KV lock eject:<orderId>), so Stripe retries can't release 2 powerbanks.
+ *   - Bajie timeout on eject no longer cancels the payment blindly: the order
+ *     stays "pending" and the cron resolves it (or cancels after 15 min + alert).
+ *   - Bajie rent callback is signed (&k=HMAC) so nobody can fake a
+ *     "failed"/"returned" callback to get a refund or end a rental early.
+ *   - Every off-session charge uses a Stripe Idempotency-Key, so the cron and
+ *     the Bajie event running at the same time can't double-bill an hour.
+ *   - Failed refunds / failed final charges / stuck orders are written to KV
+ *     (alert:*) and visible at GET /admin/alerts.
+ *   - New public GET /rental/:orderId so the app shows the real server state
+ *     (a ejetar / ativa / devolvida / falhou) and survives a page reload.
+ *   - /admin/rental/end now closes the rental properly (bill + refund).
  *
  * v5.1 changes:
  *   - POST /checkout now verifies the machine is online (Bajie query) BEFORE
@@ -150,10 +166,37 @@ async function findPIByOrderId(env, orderId) {
   return r.data?.data?.[0] || null;
 }
 
+// The orderId is also the "key" the app uses to read its own rental status,
+// so it must be unguessable (crypto random, not Math.random).
 function newOrderId(qr) {
   const ts = Date.now().toString(36);
-  const rand = Math.random().toString(36).slice(2, 8);
+  const rand = [...crypto.getRandomValues(new Uint8Array(8))].map(b => b.toString(16).padStart(2, "0")).join("");
   return `GS-${qr}-${ts}-${rand}`.toUpperCase();
+}
+
+const nowSec = () => Math.floor(Date.now() / 1000);
+
+async function hmacHex(secret, text) {
+  const key = await crypto.subtle.importKey(
+    "raw", new TextEncoder().encode(secret),
+    { name: "HMAC", hash: "SHA-256" }, false, ["sign"],
+  );
+  const sig = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(text));
+  return [...new Uint8Array(sig)].map(b => b.toString(16).padStart(2, "0")).join("");
+}
+
+// Token put in the Bajie rent callback URL, so the callback can't be faked.
+async function callbackToken(env, orderId) {
+  return (await hmacHex(env.STRIPE_WEBHOOK_SECRET || env.ADMIN_TOKEN || "goat", "cb:" + orderId)).slice(0, 32);
+}
+
+// Anything that needs a human (money not refunded, debt not collected,
+// order stuck) is stored here and listed at GET /admin/alerts.
+async function alert(env, kind, data = {}) {
+  console.error("ALERT", kind, JSON.stringify(data));
+  if (!env.RENTALS) return;
+  const id = `alert:${Date.now()}-${kind}-${data.orderId || ""}`;
+  await env.RENTALS.put(id, JSON.stringify({ kind, ts: nowSec(), ...data }), { expirationTtl: 30 * 86400 });
 }
 
 // ─── Machine status cache (KV) ────────────────────────────────────────────
@@ -189,7 +232,9 @@ async function checkMachineOnline(env, deviceId) {
   // Slow path: ask Bajie directly.
   const r = await bajieCall(env, `/rent/cabinet/query?deviceId=${encodeURIComponent(deviceId)}`);
   const online = r.data?.code === 0 || r.data?.code === "0";
-  await setCachedStatus(env, deviceId, online, "query");
+  // Don't cache a network failure on OUR side: it would block rentals for
+  // 2 min even if the machine is fine. Only cache a real Bajie answer.
+  if (r.status !== 504) await setCachedStatus(env, deviceId, online, "query");
   return { online, fromCache: false, bajieCode: r.data?.code, bajieMsg: r.data?.msg };
 }
 
@@ -235,17 +280,26 @@ async function listHistory(env) {
 }
 
 // Create an off-session PaymentIntent for one billed hour.
-async function chargeOffSession(env, rental, amount, label) {
+// idemKey: same key = Stripe creates the charge only once, even if the cron and
+// a Bajie event both try to bill the same hour at the same moment.
+async function chargeOffSession(env, rental, amount, label, idemKey = null) {
   // Absolute safety net: total taken from a rental can never exceed 20€.
   amount = Math.min(amount, DAILY_MAX_CENTS - (rental.chargedCents || 0) - (rental.holdOpen ? (rental.holdCents || 0) : 0));
   if (amount <= 0) { console.log("charge skipped (20€ cap) →", rental.orderId); return { ok: false, capped: true }; }
+  // A declined attempt is cached by Stripe under its key, so each retry after a
+  // failure gets a new key (failCount), while concurrent duplicates share one.
+  const key = idemKey ? `${idemKey}-a${rental.failCount || 0}` : null;
   const pi = await stripeCall(env, "/payment_intents", {
     amount, currency: "eur", customer: rental.customerId, payment_method: rental.paymentMethodId,
     off_session: "true", confirm: "true",
     description: `GoatCharge ${label} · ${rental.deviceId}`, statement_descriptor_suffix: "GOATCHARGE",
     metadata: { parentOrderId: rental.orderId, deviceId: rental.deviceId || "", hourlyBill: "1" },
-  });
+  }, "POST", key);
   const ok = pi.status < 400 && pi.data?.status === "succeeded";
+  if (ok && rental.lastPi === pi.data.id) {
+    // Same PI returned by the idempotency key → already counted, don't add twice.
+    return { ok: true, duplicate: true };
+  }
   if (ok) {
     rental.chargedCents += amount;
     rental.lastChargeTs = Math.floor(Date.now() / 1000);
@@ -253,7 +307,9 @@ async function chargeOffSession(env, rental, amount, label) {
     rental.lastFailTs = null;
   } else {
     rental.lastFailTs = Math.floor(Date.now() / 1000);
+    rental.failCount = (rental.failCount || 0) + 1;
     rental.lastFailReason = pi.data?.error?.decline_code || pi.data?.error?.code || pi.data?.status || "unknown";
+    await alert(env, "charge_failed", { orderId: rental.orderId, label, amount, reason: rental.lastFailReason });
   }
   await saveRental(env, rental);
   console.log("charge →", rental.orderId, label, amount, ok ? "OK" : "FAIL", pi.data?.status || pi.data);
@@ -293,7 +349,11 @@ async function startRental(env, orderId, tradeNo, borrowTime, piObj) {
   const holdCents = pi.amount_capturable || pi.amount || DEPOSIT_CENTS;
   const cap = await stripeCall(env, `/payment_intents/${pi.id}/capture`, { amount_to_capture: holdCents });
   console.log("Stripe capture deposit →", pi.id, holdCents, cap.status);
-  if (cap.status >= 400) return;
+  if (cap.status >= 400) {
+    // Powerbank is (probably) out but we couldn't take the deposit.
+    await alert(env, "deposit_capture_failed", { orderId, piId: pi.id, error: cap.data?.error?.code || cap.status });
+    return;
+  }
   await saveRental(env, {
     orderId, piId: pi.id, customerId: pi.customer, paymentMethodId: pi.payment_method,
     deviceId: pi.metadata?.deviceId || null, tradeNo: tradeNo || null,
@@ -304,12 +364,33 @@ async function startRental(env, orderId, tradeNo, borrowTime, piObj) {
   console.log("Rental started →", orderId, tradeNo);
 }
 
-async function failRental(env, orderId) {
-  const pi = await findPIByOrderId(env, orderId);
-  if (pi && pi.status === "requires_capture") await stripeCall(env, `/payment_intents/${pi.id}/cancel`, {});
-  else if (pi && pi.status === "succeeded") await stripeCall(env, "/refunds", { payment_intent: pi.id });
-  if (env.RENTALS) { await deleteRental(env, orderId); await env.RENTALS.delete(`pending:${orderId}`); }
-  console.log("Rental failed / hold released →", orderId);
+// The powerbank never left the machine → give all the money back.
+// `reason` is shown to the customer by GET /rental/:orderId.
+async function failRental(env, orderId, reason = "eject_failed", piObj = null, extra = {}) {
+  // Already closed (ended or failed) → never refund twice / refund a finished rental.
+  if (env.RENTALS && await env.RENTALS.get(`history:${orderId}`)) { console.log("failRental skipped, already closed →", orderId); return; }
+  const r = env.RENTALS ? await loadRental(env, orderId) : null;
+  const pi = piObj?.id ? piObj : (r?.piId ? (await stripeGet(env, `/payment_intents/${r.piId}`)).data : await findPIByOrderId(env, orderId));
+  let refundOk = true;
+  if (pi && pi.status === "requires_capture") {
+    const c = await stripeCall(env, `/payment_intents/${pi.id}/cancel`, {});
+    refundOk = c.status < 400;
+  } else if (pi && pi.status === "succeeded") {
+    // Idempotency key: never two full refunds for the same order.
+    const rf = await stripeCall(env, "/refunds", { payment_intent: pi.id }, "POST", `fail-${orderId}`);
+    refundOk = rf.status < 400 || rf.data?.error?.code === "charge_already_refunded";
+  }
+  if (!refundOk) await alert(env, "fail_refund_failed", { orderId, piId: pi?.id });
+  if (env.RENTALS) {
+    await saveHistory(env, {
+      orderId, status: "failed", reason, deviceId: r?.deviceId || pi?.metadata?.deviceId || null,
+      tradeNo: r?.tradeNo || null, startTs: r?.startTs || null, endTs: nowSec(),
+      priceCents: 0, chargedCents: refundOk ? 0 : (r?.chargedCents || 0), refundOk, ...extra,
+    });
+    await deleteRental(env, orderId);
+    await env.RENTALS.delete(`pending:${orderId}`);
+  }
+  console.log("Rental failed / money released →", orderId, reason);
 }
 
 // Bajie returns "YYYY-MM-DD HH:mm:ss" in China time (UTC+8) with no timezone.
@@ -378,14 +459,18 @@ async function endRental(env, orderId, info = {}) {
     const rf = await stripeCall(env, "/refunds", { payment_intent: r.piId, amount: diff, reason: "requested_by_customer" }, "POST", `refund-${orderId}`);
     const ok = rf.status < 400;
     console.log("refund →", orderId, diff, ok ? "OK" : "FAIL", rf.data?.error?.code || "");
-    if (ok) r.chargedCents -= diff;
+    if (ok) { r.chargedCents -= diff; r.refundCents = diff; }
+    else await alert(env, "refund_failed", { orderId, piId: r.piId, amount: diff, error: rf.data?.error?.code || rf.status });
   }
   if (r.chargedCents < due && r.customerId && r.paymentMethodId) {
-    await chargeOffSession(env, r, due - r.chargedCents, "final");
+    await chargeOffSession(env, r, due - r.chargedCents, "final", `final-${orderId}`);
   }
+  const unpaid = Math.max(0, due - r.chargedCents);
+  if (unpaid > 0) await alert(env, "unpaid_balance", { orderId, unpaidCents: unpaid });
   await saveHistory(env, {
-    orderId, deviceId: r.deviceId, tradeNo: r.tradeNo || info.tradeNo || null,
+    orderId, status: "ended", deviceId: r.deviceId, tradeNo: r.tradeNo || info.tradeNo || null,
     startTs: r.startTs, endTs, priceCents: due, chargedCents: r.chargedCents,
+    depositCents: r.depositCents || DEPOSIT_CENTS, refundCents: r.refundCents || 0, unpaidCents: unpaid,
     bajieOrderAmount: info.orderAmount ?? null, returnCabinet: info.returnCabinnetId || null,
   });
   if (r.piId) {
@@ -401,18 +486,20 @@ async function endRental(env, orderId, info = {}) {
 // ─── Stripe webhook signature verification ────────────────────────────────
 
 async function verifyStripeSig(rawBody, sigHeader, secret) {
-  if (!secret) return true;
-  if (!sigHeader) return false;
-  const parts = Object.fromEntries(sigHeader.split(",").map(p => p.split("=")));
-  if (!parts.t || !parts.v1) return false;
-  const signed = `${parts.t}.${rawBody}`;
-  const key = await crypto.subtle.importKey(
-    "raw", new TextEncoder().encode(secret),
-    { name: "HMAC", hash: "SHA-256" }, false, ["sign"],
-  );
-  const sig = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(signed));
-  const hex = [...new Uint8Array(sig)].map(b => b.toString(16).padStart(2, "0")).join("");
-  return hex === parts.v1;
+  // No secret configured = refuse everything (before, it accepted ANY request,
+  // so anyone could fake a "paid" event and get a powerbank).
+  if (!secret || !sigHeader) return false;
+  let t = null; const v1 = [];
+  for (const part of sigHeader.split(",")) {
+    const [k, v] = part.split("=");
+    if (k === "t") t = v;
+    if (k === "v1") v1.push(v);
+  }
+  if (!t || !v1.length) return false;
+  // Reject old events (replays). Stripe's own tolerance is 5 minutes.
+  if (Math.abs(nowSec() - Number(t)) > 300) return false;
+  const hex = await hmacHex(secret, `${t}.${rawBody}`);
+  return v1.includes(hex);
 }
 
 // ─── Cron handler ─────────────────────────────────────────────────────────
@@ -420,32 +507,51 @@ async function verifyStripeSig(rawBody, sigHeader, secret) {
 async function tick(env) {
   if (!env.RENTALS) { console.log("no RENTALS KV bound"); return; }
   const rentals = await listRentals(env);
-  const now = Math.floor(Date.now() / 1000);
+  const now = nowSec();
   const summary = { active: rentals.length, started: 0, ended: 0, charged: 0, failed: 0 };
 
+  // Orders where the eject answer from Bajie was lost (timeout) or not confirmed yet.
   for (const pnd of await listPending(env)) {
-    if (!pnd.tradeNo) continue;
-    const d = await orderDetail(env, pnd.tradeNo);
-    if (d?.borrowTime) { await startRental(env, pnd.orderId, pnd.tradeNo, d.borrowTime); summary.started++; }
-    else if (now - pnd.createdTs > 600) { await failRental(env, pnd.orderId); }
+    if (await loadRental(env, pnd.orderId)) { await env.RENTALS.delete(`pending:${pnd.orderId}`); continue; }
+    const d = pnd.tradeNo ? await orderDetail(env, pnd.tradeNo) : null;
+    if (d?.borrowTime) { await startRental(env, pnd.orderId, pnd.tradeNo, d.borrowTime); summary.started++; continue; }
+    // Nothing confirmed after 15 min → give the money back and tell a human to check the machine.
+    if (now - pnd.createdTs > 900) {
+      await alert(env, "eject_unconfirmed", { orderId: pnd.orderId, tradeNo: pnd.tradeNo || null, deviceId: pnd.deviceId || null });
+      await failRental(env, pnd.orderId, "eject_timeout");
+    }
   }
 
   for (const r of rentals) {
     // Never bill without confirming with Bajie that the powerbank is still out.
-    if (!r.tradeNo) { console.log("no tradeNo, skip billing →", r.orderId); continue; }
+    if (!r.tradeNo) {
+      console.log("no tradeNo, skip billing →", r.orderId);
+      if (now - r.startTs > 3600 && !r.alertedNoTrade) {
+        r.alertedNoTrade = true; await saveRental(env, r);
+        await alert(env, "rental_without_tradeNo", { orderId: r.orderId, deviceId: r.deviceId });
+      }
+      continue;
+    }
     const d = await orderDetail(env, r.tradeNo);
     if (!d) { console.log("Bajie unreachable, skip billing →", r.orderId); continue; }
     if (d.returnTime) { await endRental(env, r.orderId, d); summary.ended++; continue; }
     // Powerbank never left the cabinet → cancel and refund.
-    if (!d.borrowTime && now - r.startTs > 600) { await failRental(env, r.orderId); summary.ended++; continue; }
+    if (!d.borrowTime && now - r.startTs > 600) { await failRental(env, r.orderId, "not_taken"); summary.ended++; continue; }
     // Card holds expire after ~7 days: capture it before that.
     if (r.holdOpen && now - r.startTs > 6 * 86400) await captureHold(env, r, r.holdCents);
+    // Reached the 20€ cap and still out after 2 days → probably lost/stolen.
+    if (coveredCents(r) >= DAILY_MAX_CENTS && now - r.startTs > 2 * 86400 && !r.alertedLost) {
+      r.alertedLost = true; await saveRental(env, r);
+      await alert(env, "powerbank_maybe_lost", { orderId: r.orderId, deviceId: r.deviceId, tradeNo: r.tradeNo });
+    }
     // Still in use: bill 2€ per started hour beyond what the hold covers.
     // After a decline, wait an hour before retrying (avoids spamming the bank).
     const due = rentalPrice(r.startTs, now);
     if (r.lastFailTs && now - r.lastFailTs < 3600) continue;
     if (coveredCents(r) < due) {
-      const res = await chargeOffSession(env, r, RATE_CENTS_PER_HOUR, "hourly");
+      // Key = order + amount already covered: 2 runs at the same time (cron +
+      // Bajie event) see the same value and bill this step only once.
+      const res = await chargeOffSession(env, r, RATE_CENTS_PER_HOUR, "hourly", `hourly-${r.orderId}-${coveredCents(r)}`);
       res.ok ? summary.charged++ : summary.failed++;
     }
   }
@@ -467,7 +573,7 @@ export default {
     if (p === "") p = "/";
 
     if (p === "/" && req.method === "GET")
-      return json({ ok: true, name: "goatcharge-api", version: "5.1" });
+      return json({ ok: true, name: "goatcharge-api", version: "5.2" });
 
     if (p === "/status" && req.method === "GET")
       return json({
@@ -479,6 +585,7 @@ export default {
           STRIPE_SECRET_KEY:     !!env.STRIPE_SECRET_KEY,
           STRIPE_WEBHOOK_SECRET: !!env.STRIPE_WEBHOOK_SECRET,
           ADMIN_TOKEN:           !!env.ADMIN_TOKEN,
+          BAJIE_PUSH_TOKEN:      !!env.BAJIE_PUSH_TOKEN,
           RENTALS_KV:            !!env.RENTALS,
         },
         pricing: {
@@ -494,7 +601,8 @@ export default {
                         p.startsWith("/admin/bajie");
     const needsStripe = p === "/checkout" || p === "/webhook/stripe" ||
                         p === "/webhook/bajie" || p === "/webhook/bajie-rent" ||
-                        p === "/admin/capture" || p === "/admin/tick";
+                        p === "/admin/capture" || p === "/admin/tick" ||
+                        p === "/admin/rental/end";
 
     if (needsBajie && (!env.BAJIE_ACCOUNT || !env.BAJIE_PASSWORD))
       return json({ error: "Bajie credentials not set. See /status." }, 503);
@@ -523,6 +631,27 @@ export default {
           bajieMsg:  bajieMsg || null,
           bajieCode: bajieCode ?? null,
         });
+      }
+
+      // ── GET /rental/:orderId ─────────────────────────────────────────
+      // Public, read-only status for the app (orderId is a random secret).
+      // state: waiting_payment | ejecting | active | ended | failed
+      if ((m = p.match(/^\/rental\/([A-Za-z0-9-]{10,80})$/)) && req.method === "GET") {
+        if (!env.RENTALS) return json({ error: "RENTALS KV not bound" }, 503);
+        const orderId = m[1].toUpperCase();
+        const base = { ok: true, orderId, serverTs: nowSec(), rateCents: RATE_CENTS_PER_HOUR, depositCents: DEPOSIT_CENTS, capCents: DAILY_MAX_CENTS };
+        const h = await env.RENTALS.get(`history:${orderId}`, "json");
+        if (h) return json({ ...base, state: h.status === "failed" ? "failed" : "ended",
+          reason: h.reason || null, startTs: h.startTs, endTs: h.endTs, priceCents: h.priceCents,
+          chargedCents: h.chargedCents, refundCents: h.refundCents || 0, unpaidCents: h.unpaidCents || 0,
+          deviceId: h.deviceId, returnCabinet: h.returnCabinet || null });
+        const r = await loadRental(env, orderId);
+        if (r) return json({ ...base, state: "active", startTs: r.startTs, deviceId: r.deviceId,
+          priceCents: rentalPrice(r.startTs, nowSec()), chargedCents: coveredCents(r),
+          paymentProblem: !!r.lastFailTs });
+        const pnd = await env.RENTALS.get(`pending:${orderId}`, "json");
+        if (pnd) return json({ ...base, state: "ejecting", sinceTs: pnd.createdTs, deviceId: pnd.deviceId });
+        return json({ ...base, state: "waiting_payment" });
       }
 
       // ── POST /checkout ───────────────────────────────────────────────
@@ -599,21 +728,43 @@ export default {
         let evt;
         try { evt = JSON.parse(raw); } catch { return json({ error: "bad_json" }, 400); }
 
-        if (evt.type === "payment_intent.amount_capturable_updated") {
-          const pi = evt.data?.object || {};
-          const md = pi.metadata || {};
-          if (md.deviceId && md.orderId) {
-            const cb  = `${new URL(req.url).origin}/webhook/bajie-rent?orderId=${encodeURIComponent(md.orderId)}`;
-            const qs = `deviceId=${encodeURIComponent(md.deviceId)}` +
-                       `&callbackURL=${encodeURIComponent(cb)}`;
+        if (evt.type === "payment_intent.amount_capturable_updated" && env.RENTALS) {
+          // Re-read the PaymentIntent from Stripe: never trust the event body.
+          const piId = evt.data?.object?.id;
+          const pi = piId ? (await stripeGet(env, `/payment_intents/${piId}`)).data : null;
+          const md = pi?.metadata || {};
+          if (pi?.status === "requires_capture" && md.deviceId && md.orderId) {
+            const orderId = md.orderId;
+            // Eject ONCE per order. Stripe re-sends events (retries, timeouts);
+            // without this lock a retry could release a second powerbank.
+            const lockKey = `eject:${orderId}`;
+            const already = (await env.RENTALS.get(lockKey)) || (await loadRental(env, orderId)) ||
+                            (await env.RENTALS.get(`history:${orderId}`));
+            if (already) {
+              console.log("duplicate Stripe event, eject skipped →", orderId);
+              return json({ received: true, duplicate: true });
+            }
+            await env.RENTALS.put(lockKey, "1", { expirationTtl: 7 * 86400 });
+            await savePending(env, { orderId, deviceId: md.deviceId, tradeNo: null, createdTs: nowSec() });
+
+            const k  = await callbackToken(env, orderId);
+            const cb = `${url.origin}/webhook/bajie-rent?orderId=${encodeURIComponent(orderId)}&k=${k}`;
+            const qs = `deviceId=${encodeURIComponent(md.deviceId)}&callbackURL=${encodeURIComponent(cb)}`;
             const r = await bajieCall(env, `/rent/order/create?${qs}`, { method: "POST" });
-            console.log("Bajie rent →", md.orderId, JSON.stringify(r.data));
+            console.log("Bajie rent →", orderId, r.status, JSON.stringify(r.data));
+            const code = r.data?.code;
             const tradeNo = r.data?.data?.tradeNo || null;
-            if (r.data?.code === 0) {
-              // Bajie accepted the rental → bill hour 1 right away and start the clock.
-              await startRental(env, md.orderId, tradeNo, null, pi);
+            if (code === 0 || code === "0") {
+              // Bajie accepted → take the deposit and start the clock.
+              await savePending(env, { orderId, deviceId: md.deviceId, tradeNo, createdTs: nowSec() });
+              await startRental(env, orderId, tradeNo, null, pi);
+            } else if (r.status < 500 && code != null) {
+              // Clear "no" from Bajie (offline, no battery, slot error…) → full refund.
+              await failRental(env, orderId, "eject_failed", pi, { bajieCode: code, bajieMsg: r.data?.msg || null });
             } else {
-              await failRental(env, md.orderId);
+              // Timeout / Bajie down: we DON'T know if the powerbank came out.
+              // Keep it pending; the callback or the cron (max 15 min) decides.
+              await alert(env, "eject_no_answer", { orderId, deviceId: md.deviceId, httpStatus: r.status });
             }
           }
         }
@@ -622,20 +773,34 @@ export default {
 
       // ── POST /webhook/bajie-rent ─────────────────────────────────────
       // Rent order callback from Bajie. Params: status (0/1/2), tradeNo.
+      // Only accepted with the HMAC token we put in the callback URL.
       if (p === "/webhook/bajie-rent" && (req.method === "POST" || req.method === "GET")) {
         const orderId = url.searchParams.get("orderId");
+        if (!orderId || url.searchParams.get("k") !== await callbackToken(env, orderId)) {
+          console.log("Bajie rent callback rejected (bad token) →", orderId);
+          return json({ error: "unauthorized" }, 401);
+        }
         let form = {};
         if (req.method === "POST") {
           const text = await req.text();
-          form = Object.fromEntries(new URLSearchParams(text));
+          try { form = JSON.parse(text); } catch { form = Object.fromEntries(new URLSearchParams(text)); }
         }
-        const status  = form.status  || url.searchParams.get("status");
+        const status  = String(form.status ?? url.searchParams.get("status") ?? "");
         const tradeNo = form.tradeNo || url.searchParams.get("tradeNo");
         console.log("Bajie rent callback →", { orderId, status, tradeNo });
 
-        if (status === "1" && orderId) await startRental(env, orderId, tradeNo);
-        if (status === "0" && orderId) await failRental(env, orderId);
-        if (status === "2" && orderId) {
+        if (status === "1") {
+          if (tradeNo) {
+            const pnd = await env.RENTALS.get(`pending:${orderId}`, "json");
+            if (pnd && !pnd.tradeNo) await savePending(env, { ...pnd, tradeNo });
+          }
+          await startRental(env, orderId, tradeNo);
+          // Rental may have started without a tradeNo (timeout path) → store it now.
+          const r = await loadRental(env, orderId);
+          if (r && !r.tradeNo && tradeNo) { r.tradeNo = tradeNo; await saveRental(env, r); }
+        }
+        if (status === "0") await failRental(env, orderId, "eject_failed");
+        if (status === "2") {
           const d = tradeNo ? await orderDetail(env, tradeNo) : null;
           await endRental(env, orderId, { ...(d || {}), tradeNo });
         }
@@ -645,10 +810,11 @@ export default {
 
       // ── POST /webhook/bajie ──────────────────────────────────────────
       // Broad event push (BATTERY_IN, CABINET_OFFLINE, etc).
-      // v5.1: CABINET_ONLINE/OFFLINE now updates the KV status cache so that
-      // GET /cabinet/:qr and POST /checkout can answer immediately without an
-      // extra Bajie round-trip.
+      // If BAJIE_PUSH_TOKEN is set, the push URL must carry ?k=<token>
+      // (POST /admin/bajie/register adds it automatically).
       if (p === "/webhook/bajie" && req.method === "POST") {
+        if (env.BAJIE_PUSH_TOKEN && url.searchParams.get("k") !== env.BAJIE_PUSH_TOKEN)
+          return json({ error: "unauthorized" }, 401);
         const body = await req.json().catch(() => ({}));
         const eventData = body.eventData || {};
         console.log("Bajie event →", body.event, JSON.stringify(eventData));
@@ -662,9 +828,13 @@ export default {
           console.log("machine marked online in KV →", eventData.cabinetId);
         }
 
-        // A powerbank went back in (or out): sync rentals right away instead of waiting for the cron.
+        // A powerbank went back in (or out): sync rentals right away instead of
+        // waiting for the cron. At most once a minute (event bursts).
         if ((body.event === "BATTERY_IN" || body.event === "BATTERY_BORROW_OUT") && env.RENTALS) {
-          ctx.waitUntil(tick(env));
+          if (!(await env.RENTALS.get("tick:lock"))) {
+            await env.RENTALS.put("tick:lock", "1", { expirationTtl: 60 });
+            ctx.waitUntil(tick(env));
+          }
         }
         return json({ received: true, event: body.event });
       }
@@ -672,7 +842,8 @@ export default {
       // ── Admin: register the Bajie webhook ────────────────────────────
       if (p === "/admin/bajie/register" && req.method === "POST") {
         const b = await req.json().catch(() => ({}));
-        const pushUrl = b.pushUrl || `${url.origin}/webhook/bajie`;
+        const pushUrl = b.pushUrl || `${url.origin}/webhook/bajie` +
+          (env.BAJIE_PUSH_TOKEN ? `?k=${encodeURIComponent(env.BAJIE_PUSH_TOKEN)}` : "");
         const payload = {
           pushUrl,
           eventSubscriptions: ALL_EVENTS.map(e => ({ event: e, pushUrl: "", enable: true })),
@@ -786,8 +957,30 @@ export default {
       if (p === "/admin/rental/end" && req.method === "POST") {
         const b = await req.json().catch(() => ({}));
         if (!b.orderId) return json({ error: "orderId required" }, 400);
-        if (env.RENTALS) await deleteRental(env, b.orderId);
-        return json({ ok: true, ended: b.orderId });
+        if (!env.RENTALS) return json({ error: "RENTALS KV not bound" }, 503);
+        // Close it like a real return (bill the time used, refund the rest).
+        // Use {"fail": true} instead if the powerbank never came out (full refund).
+        if (b.fail) await failRental(env, b.orderId, "admin_cancelled");
+        else await endRental(env, b.orderId, { returnTime: b.returnTime || null });
+        return json({ ok: true, ended: b.orderId, history: await env.RENTALS.get(`history:${b.orderId}`, "json") });
+      }
+
+      // ── Admin: alerts (things that need a human) ─────────────────────
+      if (p === "/admin/alerts" && req.method === "GET") {
+        if (!env.RENTALS) return json({ error: "RENTALS KV not bound" }, 503);
+        const out = [];
+        const list = await env.RENTALS.list({ prefix: "alert:" });
+        for (const key of list.keys) {
+          const v = await env.RENTALS.get(key.name, "json");
+          if (v) out.push({ id: key.name, at: new Date(v.ts * 1000).toISOString(), ...v });
+        }
+        out.sort((a, b) => b.ts - a.ts);
+        return json({ ok: true, count: out.length, alerts: out });
+      }
+      if (p === "/admin/alerts/clear" && req.method === "POST") {
+        const b = await req.json().catch(() => ({}));
+        if (b.id && b.id.startsWith("alert:")) await env.RENTALS.delete(b.id);
+        return json({ ok: true });
       }
 
       // ── Admin: machine status cache (diagnostic) ─────────────────────
