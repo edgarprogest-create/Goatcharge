@@ -88,6 +88,15 @@ const RATE_CENTS_PER_HOUR = 200;    // 2,00€ per started hour
 const DAILY_MAX_CENTS     = 2000;   // 20,00€ safety cap per rental
 // Returned within this time = free (failed / not-taken ejection, or changed mind).
 const FREE_SECONDS        = 8 * 60;
+// PROMO until Fri 4 Dec 2026 (inclusive): 2€ flat per rental, any duration,
+// with a 10€ hold as guarantee (8€ released at return). Applies to rentals
+// STARTED before Sat 5 Dec 00:00 Lisbon (= UTC in winter). Ends by itself,
+// no redeploy needed. Set PROMO_UNTIL to 0 to disable.
+const PROMO_UNTIL         = Date.UTC(2026, 11, 5, 0, 0, 0) / 1000;
+const PROMO_PRICE_CENTS   = 200;    // flat price per rental during the promo
+const PROMO_DEPOSIT_CENTS = 1000;   // hold during the promo
+const promoAt = (ts) => ts < PROMO_UNTIL;
+const depositNow = () => (promoAt(nowSec()) ? PROMO_DEPOSIT_CENTS : DEPOSIT_CENTS);
 // Card holds expire after 7 days: close unreturned rentals before that.
 const LOST_AFTER_SEC      = 6 * 86400;
 
@@ -447,6 +456,7 @@ function rentalPrice(startTs, endTs) {
 // What the customer pays for a rental that ran from startTs to endTs.
 function finalPrice(startTs, endTs) {
   if (endTs - startTs <= FREE_SECONDS) return 0;
+  if (promoAt(startTs)) return PROMO_PRICE_CENTS;
   return rentalPrice(startTs, endTs);
 }
 
@@ -463,7 +473,9 @@ async function endRental(env, orderId, info = {}) {
   const nowTs = Math.floor(Date.now() / 1000);
   const rt = parseBajieTime(info.returnTime);
   const endTs = rt ? Math.min(nowTs, Math.max(r.startTs, rt)) : nowTs;
-  const due = finalPrice(r.startTs, endTs);
+  // Lost (not returned in 6 days): 20€ cap, or the 10€ guarantee in the promo.
+  const lostDue = promoAt(r.startTs) ? (r.depositCents || PROMO_DEPOSIT_CENTS) : DAILY_MAX_CENTS;
+  const due = info.lost ? lostDue : finalPrice(r.startTs, endTs);
   console.log("endRental →", orderId, "raw returnTime:", info.returnTime, "minutes:", Math.round((endTs - r.startTs) / 60), "due:", due, "charged:", r.chargedCents);
   // Take what's due from the hold (the rest of the hold is released), then
   // bill any remainder above 5€ off-session.
@@ -590,7 +602,7 @@ export default {
     if (p === "") p = "/";
 
     if (p === "/" && req.method === "GET")
-      return json({ ok: true, name: "goatcharge-api", version: "5.3" });
+      return json({ ok: true, name: "goatcharge-api", version: "5.4" });
 
     if (p === "/status" && req.method === "GET")
       return json({
@@ -610,6 +622,9 @@ export default {
           hourly_rate_cents:     RATE_CENTS_PER_HOUR,
           daily_cap_cents:       DAILY_MAX_CENTS,
           free_seconds:          FREE_SECONDS,
+          promo_until:           PROMO_UNTIL ? new Date(PROMO_UNTIL * 1000).toISOString() : null,
+          promo_active:          promoAt(nowSec()),
+          deposit_now_cents:     depositNow(),
           charge_interval_sec:   CHARGE_INTERVAL_SEC,
         },
       });
@@ -662,10 +677,12 @@ export default {
         if (h) return json({ ...base, state: h.status === "failed" ? "failed" : "ended",
           reason: h.reason || null, startTs: h.startTs, endTs: h.endTs, priceCents: h.priceCents,
           chargedCents: h.chargedCents, refundCents: h.refundCents || 0, unpaidCents: h.unpaidCents || 0,
-          deviceId: h.deviceId, returnCabinet: h.returnCabinet || null });
+          deviceId: h.deviceId, returnCabinet: h.returnCabinet || null,
+          depositCents: h.depositCents || DEPOSIT_CENTS });
         const r = await loadRental(env, orderId);
         if (r) return json({ ...base, state: "active", startTs: r.startTs, deviceId: r.deviceId,
-          priceCents: rentalPrice(r.startTs, nowSec()), chargedCents: coveredCents(r),
+          priceCents: finalPrice(r.startTs, nowSec()), chargedCents: coveredCents(r),
+          depositCents: r.depositCents || DEPOSIT_CENTS, promo: promoAt(r.startTs),
           paymentProblem: !!r.lastFailTs });
         const pnd = await env.RENTALS.get(`pending:${orderId}`, "json");
         if (pnd) return json({ ...base, state: "ejecting", sinceTs: pnd.createdTs, deviceId: pnd.deviceId });
@@ -706,7 +723,7 @@ export default {
 
         const orderId = newOrderId(qr);
         const pi = await stripeCall(env, "/payment_intents", {
-          amount:                  DEPOSIT_CENTS,
+          amount:                  depositNow(),
           currency:                "eur",
           capture_method:          "manual",
           customer:                cust.data.id,
@@ -730,7 +747,7 @@ export default {
           clientSecret: pi.data.client_secret,
           paymentIntentId: pi.data.id,
           customerId: cust.data.id,
-          deposit:    DEPOSIT_CENTS,
+          deposit:    depositNow(),
           hourlyRate: RATE_CENTS_PER_HOUR,
           deviceId,
         });
