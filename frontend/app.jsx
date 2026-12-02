@@ -43,9 +43,9 @@ const STRINGS = {
     ratePerHour: 'Tarifa',
     invoiceNote: 'Caso necessite de fatura, envie email para',
     totalCost: 'Custo total',
-    depositPaid: 'Depósito pago',
-    refunded: 'Reembolso',
-    refundedHint: 'Devolvido no mesmo método de pagamento, habitualmente em 5–10 dias úteis.',
+    depositPaid: 'Reservado no cartão',
+    refunded: 'Libertado',
+    refundedHint: 'A parte não usada da reserva é libertada no teu cartão. O banco pode demorar alguns dias a deixar de a mostrar.',
     emailReceipt: 'Enviar fatura por email',
     rateService: 'Avaliar o serviço',
     finalDone: 'Concluir',
@@ -60,16 +60,16 @@ const STRINGS = {
     perHour: 'por hora',
     per24h: 'por 24h',
     bestValue: 'Melhor valor',
-    deposit: 'Depósito mínimo',
-    depositHint: 'A utilização é limitada ao horário do estabelecimento. São cobrados 5 € no início do aluguer. Cada hora iniciada custa 2,00 €. Quando devolveres a powerbank, a diferença é reembolsada automaticamente. A partir da 3.ª hora, cobramos 2,00 € por hora. Nunca pagas mais de 20 € por aluguer.',
+    deposit: 'Reserva no cartão',
+    depositHint: 'A utilização é limitada ao horário do estabelecimento. Ao alugar, reservamos 5 € no teu cartão (não é uma cobrança). Na devolução cobramos só o tempo usado: 2,00 € por hora iniciada, e o resto da reserva é libertado. Devolvida em menos de 8 minutos não pagas nada. Nunca pagas mais de 20 € por aluguer.',
     battery: 'Bateria', cables: 'Cabos',
     continue: 'Continuar depósito', cancel: 'Cancelar',
     step02: 'Passo 02 · condições',
     termsTitle: ['Como funciona o', 'aluguer.'],
     term1Title: 'Apenas no local', term1Body: 'A powerbank deve permanecer dentro do estabelecimento onde foi levantada. Não pode sair do espaço.',
-    term2Title: 'Tempo ilimitado', term2Body: 'Podes usar pelo tempo que quiseres. Pagas 2,00 € por cada hora iniciada: os 5 € pagos no início cobrem as 2 primeiras horas e a diferença é reembolsada. Máximo de 20 € por aluguer.',
+    term2Title: 'Tempo ilimitado', term2Body: 'Podes usar pelo tempo que quiseres. Pagas 2,00 € por cada hora iniciada, cobrados só na devolução: até 5 € saem da reserva feita no início e o resto é libertado. Máximo de 20 € por aluguer.',
     term3Title: 'Responsabilidade', term3Body: 'És responsável por danos ou má utilização do equipamento.',
-    term4Title: 'Devolução obrigatória', term4Body: 'Se a powerbank não for devolvida, continua a ser cobrado 2,00 € por cada hora de uso, até ao máximo de 20 € por aluguer.',
+    term4Title: 'Devolução obrigatória', term4Body: 'Se a powerbank não for devolvida em 6 dias, é cobrado o máximo de 20 € por aluguer.',
     alerts: 'Alertas durante o uso',
     notifTime: 'Aviso aos 45 min', notifBalance: 'Saldo abaixo de 1 €', notifReturn: 'Lembrete de devolução',
     notifLive: 'Tempo de uso em tempo real', notifLiveSub: 'live · opcional',
@@ -79,7 +79,7 @@ const STRINGS = {
     goToPay: 'Ir para pagamento',
     step03: 'Passo 03 · pagamento',
     total: 'Total a pagar',
-    depositRow: 'Depósito (reembolsável)',
+    depositRow: 'Reserva no cartão (não é cobrança)',
     method: 'Método de pagamento',
     methodCard: 'Cartão',
     methodMbway: 'MB WAY',
@@ -137,9 +137,9 @@ const STRINGS = {
     ratePerHour: 'Rate',
     invoiceNote: 'If you need an invoice, please email',
     totalCost: 'Total cost',
-    depositPaid: 'Deposit paid',
-    refunded: 'Refund',
-    refundedHint: 'Refunded to the same payment method, usually within 5–10 business days.',
+    depositPaid: 'Reserved on card',
+    refunded: 'Released',
+    refundedHint: 'The unused part of the hold is released on your card. Your bank may take a few days to stop showing it.',
     emailReceipt: 'Email receipt',
     rateService: 'Rate the service',
     finalDone: 'Done',
@@ -154,16 +154,16 @@ const STRINGS = {
     perHour: 'per hour',
     per24h: 'per 24h',
     bestValue: 'Best value',
-    deposit: 'Minimum deposit',
-    depositHint: 'Use is limited to the venue’s opening hours. €5 is charged at the start of the rental. Each started hour costs €2.00. When you return the powerbank, the difference is refunded automatically. From the 3rd hour, we charge €2.00 per hour. You never pay more than €20 per rental.',
+    deposit: 'Card hold',
+    depositHint: 'Use is limited to the venue’s opening hours. When you rent, we reserve €5 on your card (not a charge). At return we only charge the time used: €2.00 per started hour, and the rest of the hold is released. Returned within 8 minutes, you pay nothing. You never pay more than €20 per rental.',
     battery: 'Battery', cables: 'Cables',
     continue: 'Continue deposit', cancel: 'Cancel',
     step02: 'Step 02 · terms',
     termsTitle: ['How the rental', 'works.'],
     term1Title: 'On-site use only', term1Body: 'The powerbank must stay inside the venue where you picked it up. It cannot leave the premises.',
-    term2Title: 'Unlimited time', term2Body: 'Use it for as long as you want. You pay €2.00 per started hour: the €5 paid at the start covers the first 2 hours and the difference is refunded. Maximum €20 per rental.',
+    term2Title: 'Unlimited time', term2Body: 'Use it for as long as you want. You pay €2.00 per started hour, charged only at return: up to €5 comes from the hold made at the start and the rest is released. Maximum €20 per rental.',
     term3Title: 'Responsibility', term3Body: 'You are responsible for damage or misuse of the device.',
-    term4Title: 'Return required', term4Body: 'If the powerbank is not returned, €2.00 keeps being charged for each hour of use, up to a maximum of €20 per rental.',
+    term4Title: 'Return required', term4Body: 'If the powerbank is not returned within 6 days, the maximum of €20 per rental is charged.',
     alerts: 'Alerts during use',
     notifTime: 'Notice at 45 min', notifBalance: 'Balance below €1', notifReturn: 'Return reminder',
     notifLive: 'Live usage time', notifLiveSub: 'live · optional',
@@ -173,7 +173,7 @@ const STRINGS = {
     goToPay: 'Go to payment',
     step03: 'Step 03 · payment',
     total: 'Total due',
-    depositRow: 'Deposit (refundable)',
+    depositRow: 'Card hold (not a charge)',
     method: 'Payment method',
     methodCard: 'Card',
     methodMbway: 'MB WAY',
@@ -228,9 +228,9 @@ const STRINGS = {
     ratePerHour: 'Tarifa',
     invoiceNote: 'Si necesitas factura, envía un email a',
     totalCost: 'Coste total',
-    depositPaid: 'Depósito pagado',
-    refunded: 'Reembolso',
-    refundedHint: 'Reembolsado al mismo método de pago, normalmente en 5–10 días hábiles.',
+    depositPaid: 'Reservado en la tarjeta',
+    refunded: 'Liberado',
+    refundedHint: 'La parte no usada de la reserva se libera en tu tarjeta. Tu banco puede tardar unos días en dejar de mostrarla.',
     emailReceipt: 'Recibo por email',
     rateService: 'Valorar el servicio',
     finalDone: 'Terminar',
@@ -245,16 +245,16 @@ const STRINGS = {
     perHour: 'por hora',
     per24h: 'por 24h',
     bestValue: 'Mejor precio',
-    deposit: 'Depósito mínimo',
-    depositHint: 'El uso está limitado al horario del local. Se cobran 5 € al inicio del alquiler. Cada hora iniciada cuesta 2,00 €. Al devolver la powerbank, la diferencia se reembolsa automáticamente. A partir de la 3.ª hora, cobramos 2,00 € por hora. Nunca pagas más de 20 € por alquiler.',
+    deposit: 'Reserva en la tarjeta',
+    depositHint: 'El uso está limitado al horario del local. Al alquilar, reservamos 5 € en tu tarjeta (no es un cobro). Al devolver cobramos solo el tiempo usado: 2,00 € por hora iniciada, y el resto de la reserva se libera. Si la devuelves en menos de 8 minutos no pagas nada. Nunca pagas más de 20 € por alquiler.',
     battery: 'Batería', cables: 'Cables',
     continue: 'Continuar depósito', cancel: 'Cancelar',
     step02: 'Paso 02 · condiciones',
     termsTitle: ['Cómo funciona', 'el alquiler.'],
     term1Title: 'Solo en el local', term1Body: 'La powerbank debe quedarse dentro del local donde la recogiste. No puede salir del establecimiento.',
-    term2Title: 'Tiempo ilimitado', term2Body: 'Úsala el tiempo que quieras. Pagas 2,00 € por cada hora iniciada: los 5 € pagados al inicio cubren las 2 primeras horas y la diferencia se reembolsa. Máximo de 20 € por alquiler.',
+    term2Title: 'Tiempo ilimitado', term2Body: 'Úsala el tiempo que quieras. Pagas 2,00 € por cada hora iniciada, cobrados solo al devolverla: hasta 5 € salen de la reserva hecha al inicio y el resto se libera. Máximo de 20 € por alquiler.',
     term3Title: 'Responsabilidad', term3Body: 'Eres responsable de los daños o del mal uso del dispositivo.',
-    term4Title: 'Devolución obligatoria', term4Body: 'Si la powerbank no se devuelve, se siguen cobrando 2,00 € por cada hora de uso, hasta un máximo de 20 € por alquiler.',
+    term4Title: 'Devolución obligatoria', term4Body: 'Si la powerbank no se devuelve en 6 días, se cobra el máximo de 20 € por alquiler.',
     alerts: 'Avisos durante el uso',
     notifTime: 'Aviso a los 45 min', notifBalance: 'Saldo por debajo de 1 €', notifReturn: 'Recordatorio de devolución',
     notifLive: 'Tiempo de uso en directo', notifLiveSub: 'en directo · opcional',
@@ -264,7 +264,7 @@ const STRINGS = {
     goToPay: 'Ir al pago',
     step03: 'Paso 03 · pago',
     total: 'Total a pagar',
-    depositRow: 'Depósito (reembolsable)',
+    depositRow: 'Reserva en la tarjeta (no es un cobro)',
     method: 'Método de pago',
     methodCard: 'Tarjeta',
     methodMbway: 'MB WAY',
@@ -323,8 +323,9 @@ const ORDER_KEY = 'goat_order';
 const loadOrder = () => { try { return JSON.parse(localStorage.getItem(ORDER_KEY) || 'null'); } catch (e) { return null; } };
 const saveOrder = (o) => { try { localStorage.setItem(ORDER_KEY, JSON.stringify(o)); } catch (e) {} };
 const clearOrder = () => { try { localStorage.removeItem(ORDER_KEY); } catch (e) {} };
-// Same price rule as the Worker: 2 € per started hour (min. 1 h), max. 20 €.
-const priceFor = (sec) => Math.min(Math.max(1, Math.ceil(sec / 3600)) * 2, 20);
+// Same price rule as the Worker: free up to 8 min, then 2 € per started
+// hour (min. 1 h), max. 20 €.
+const priceFor = (sec) => sec <= 8 * 60 ? 0 : Math.min(Math.max(1, Math.ceil(sec / 3600)) * 2, 20);
 const L3 = (lang, pt, es, en) => lang === 'es' ? es : lang === 'pt' ? pt : en;
 
 // Error codes from the Worker → message the customer can act on.
@@ -2177,7 +2178,7 @@ function ScreenFinal({ accent, t, lang, sessionStartMs, sessionEndMs, restart, r
   // what was taken too much is refunded. So: deposit + extra − refund = total.
   const extraCharged = ended
     ? Math.max(0, totalCost + (rental.refundCents || 0) / 100 - DEPOSIT)
-    : (totalCost > DEPOSIT ? Math.min(totalCost - 4, 15) : 0);
+    : Math.max(0, totalCost - DEPOSIT);
   const refund = ended ? (rental.refundCents || 0) / 100 : Math.max(0, DEPOSIT + extraCharged - totalCost);
 
   const fmt = (n) => lang !== 'en' ?
@@ -2239,7 +2240,7 @@ function ScreenFinal({ accent, t, lang, sessionStartMs, sessionEndMs, restart, r
           <div style={{ height: 1, background: PAL.line, margin: '12px 0' }} />
           <ReceiptRow k={t.depositPaid} v={fmt(DEPOSIT)} muted />
           {extraCharged > 0 && (
-            <ReceiptRow k={L3(lang, 'Cobrado à parte (a partir da 3.ª hora)', 'Cobrado aparte (desde la 3.ª hora)', 'Charged separately (from hour 3)')} v={fmt(extraCharged)} muted />
+            <ReceiptRow k={L3(lang, 'Cobrado à parte (acima de 5 €)', 'Cobrado aparte (más de 5 €)', 'Charged separately (above €5)')} v={fmt(extraCharged)} muted />
           )}
           <div style={{
             display: 'flex', justifyContent: 'space-between', alignItems: 'baseline',
@@ -3073,9 +3074,9 @@ function StripePayOverlay({ accent, t, lang, flow, onSuccess, onCancel }) {
   };
 
   const priceLabel = flow.plan?.label || (lang === 'es' ? 'Pago' : lang === 'pt' ? 'Pagamento' : 'Payment');
-  const depositLabel = lang === 'es' ? `Depósito reembolsable de ${(flow.deposit / 100).toFixed(2).replace('.', ',')} €` : lang === 'pt'
-    ? `Depósito reembolsável de ${(flow.deposit / 100).toFixed(2).replace('.', ',')} €`
-    : `Refundable deposit of €${(flow.deposit / 100).toFixed(2)}`;
+  const depositLabel = lang === 'es' ? `Reserva de ${(flow.deposit / 100).toFixed(2).replace('.', ',')} €` : lang === 'pt'
+    ? `Reserva (não é cobrança) de ${(flow.deposit / 100).toFixed(2).replace('.', ',')} €`
+    : `Card hold of €${(flow.deposit / 100).toFixed(2)}`;
 
   return (
     <div style={{

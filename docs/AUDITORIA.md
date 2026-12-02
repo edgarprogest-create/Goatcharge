@@ -172,3 +172,16 @@ Testes de UI (Playwright, com o worker simulado) verificaram:
 3. Opcional: definir `BAJIE_PUSH_TOKEN` e chamar `POST /admin/bajie/register`.
 4. Depois do primeiro aluguer real, ver nos logs o `Bajie rent callback →` (confirma a hipótese 2) e consultar `/admin/alerts`.
 5. **Atenção**: o `index.html` é um bundle gerado por uma ferramenta de design. Se o voltares a exportar dessa ferramenta, estas correções perdem-se. O código-fonte corrigido está em `frontend/app.jsx`; reconstrói-se com `python3 tools/bundle.py build`.
+
+---
+
+## 6. Alteração v5.3 (2026-12-02): modelo de cobrança simplificado
+
+Motivo: em produção houve casos de "cobra mas a powerbank não sai". Nos logs, dois alugueres na BJM12614 foram "devolvidos" 5 e 6 min depois do pedido e foram cobrados 2 €.
+
+- Os 5 € ficam **reservados** (o PaymentIntent fica em `requires_capture`) enquanto a powerbank está fora. Nada é cobrado no início.
+- Na devolução: `finalPrice` = 0 se a duração for ≤ `FREE_SECONDS` (8 min); senão é 2 € por hora iniciada, até 20 €. Captura-se até 5 € da reserva e o resto é libertado. Acima de 5 € há uma cobrança off-session única. Deixa de haver reembolsos.
+- Deixa de haver cobranças por hora no cron.
+- Não devolvida ao fim de 6 dias (a reserva expira aos 7): cobra 20 € e fecha (alerta `powerbank_lost`).
+- Atualizados os textos da app e o `legal.html` (secções 3, 5 e 6).
+- Testes: 18/18.

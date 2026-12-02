@@ -1,6 +1,18 @@
 /**
- * GOAT Spaces — Cloudflare Worker (v5.2)
+ * GOAT Spaces — Cloudflare Worker (v5.3)
  * Backend for goatcharge.com — Bajie/ChargeNow OpenAPI + Stripe
+ *
+ * v5.3 — simpler billing (fixes "charged but the powerbank didn't come out"):
+ *   - The 5€ is only RESERVED (card hold) while the powerbank is out. Nothing
+ *     is charged when the rental starts.
+ *   - On return we capture only the time used from the hold; the rest is
+ *     released automatically. No refunds needed.
+ *   - Returned within FREE_SECONDS (8 min) → hold cancelled, customer pays 0.
+ *     Covers "machine tried to eject, nobody could take it, it took it back".
+ *   - Powerbank never taken → hold cancelled, customer pays 0.
+ *   - No hourly charges any more: one extra charge at return if the price is
+ *     above 5€ (max 20€ in total).
+ *   - Not returned after 6 days (hold expires at 7) → charge 20€ and close.
  *
  * v5.2 changes (audit fixes, kept deliberately simple):
  *   - Stripe webhook: signature is mandatory, the PaymentIntent is re-read from
@@ -74,6 +86,10 @@ const QR_TO_DEVICE = {
 const DEPOSIT_CENTS       = 500;    // 5,00€ hold at checkout
 const RATE_CENTS_PER_HOUR = 200;    // 2,00€ per started hour
 const DAILY_MAX_CENTS     = 2000;   // 20,00€ safety cap per rental
+// Returned within this time = free (failed / not-taken ejection, or changed mind).
+const FREE_SECONDS        = 8 * 60;
+// Card holds expire after 7 days: close unreturned rentals before that.
+const LOST_AFTER_SEC      = 6 * 86400;
 
 // Cron: charge again this many seconds after the last charge.
 // (Set to 3600 for real hourly. Keep some slack in case cron drifts.)
@@ -344,21 +360,14 @@ async function startRental(env, orderId, tradeNo, borrowTime, piObj) {
   const nowTs = Math.floor(Date.now() / 1000);
   const bt = parseBajieTime(borrowTime);
   const startTs = bt && bt <= nowTs && nowTs - bt < 3600 ? bt : nowTs;
-  // Capture the full 5€ deposit up front (shows as "Succeeded" in Stripe).
-  // On return, the unused part is refunded automatically.
+  // v5.3: DON'T charge now. The 5€ stays reserved on the card (hold) and we
+  // only capture the time actually used when the powerbank comes back.
   const holdCents = pi.amount_capturable || pi.amount || DEPOSIT_CENTS;
-  const cap = await stripeCall(env, `/payment_intents/${pi.id}/capture`, { amount_to_capture: holdCents });
-  console.log("Stripe capture deposit →", pi.id, holdCents, cap.status);
-  if (cap.status >= 400) {
-    // Powerbank is (probably) out but we couldn't take the deposit.
-    await alert(env, "deposit_capture_failed", { orderId, piId: pi.id, error: cap.data?.error?.code || cap.status });
-    return;
-  }
   await saveRental(env, {
     orderId, piId: pi.id, customerId: pi.customer, paymentMethodId: pi.payment_method,
     deviceId: pi.metadata?.deviceId || null, tradeNo: tradeNo || null,
-    startTs, lastChargeTs: startTs, chargedCents: holdCents, depositCents: holdCents, currency: "eur",
-    holdOpen: false,
+    startTs, lastChargeTs: startTs, chargedCents: 0, depositCents: holdCents, currency: "eur",
+    holdOpen: true, holdCents,
   });
   await env.RENTALS.delete(`pending:${orderId}`);
   console.log("Rental started →", orderId, tradeNo);
@@ -435,6 +444,12 @@ function rentalPrice(startTs, endTs) {
   return Math.min(hours * RATE_CENTS_PER_HOUR, DAILY_MAX_CENTS);
 }
 
+// What the customer pays for a rental that ran from startTs to endTs.
+function finalPrice(startTs, endTs) {
+  if (endTs - startTs <= FREE_SECONDS) return 0;
+  return rentalPrice(startTs, endTs);
+}
+
 async function endRental(env, orderId, info = {}) {
   if (!env.RENTALS) return;
   const r = await loadRental(env, orderId);
@@ -448,10 +463,15 @@ async function endRental(env, orderId, info = {}) {
   const nowTs = Math.floor(Date.now() / 1000);
   const rt = parseBajieTime(info.returnTime);
   const endTs = rt ? Math.min(nowTs, Math.max(r.startTs, rt)) : nowTs;
-  const due = rentalPrice(r.startTs, endTs);
+  const due = finalPrice(r.startTs, endTs);
   console.log("endRental →", orderId, "raw returnTime:", info.returnTime, "minutes:", Math.round((endTs - r.startTs) / 60), "due:", due, "charged:", r.chargedCents);
-  // Take what's due from the hold first (older rentals), then bill any remainder.
-  if (r.holdOpen) await captureHold(env, r, due);
+  // Take what's due from the hold (the rest of the hold is released), then
+  // bill any remainder above 5€ off-session.
+  if (r.holdOpen) {
+    const hold = r.holdCents || 0;
+    const taken = await captureHold(env, r, due);
+    r.refundCents = Math.max(0, hold - taken);   // released, shown to the customer
+  }
   // Paid more than due (e.g. 5€ deposit, 1h used) → refund the difference.
   if (r.chargedCents > due && r.piId) {
     const diff = Math.min(r.chargedCents - due, r.depositCents || DEPOSIT_CENTS);
@@ -459,7 +479,7 @@ async function endRental(env, orderId, info = {}) {
     const rf = await stripeCall(env, "/refunds", { payment_intent: r.piId, amount: diff, reason: "requested_by_customer" }, "POST", `refund-${orderId}`);
     const ok = rf.status < 400;
     console.log("refund →", orderId, diff, ok ? "OK" : "FAIL", rf.data?.error?.code || "");
-    if (ok) { r.chargedCents -= diff; r.refundCents = diff; }
+    if (ok) { r.chargedCents -= diff; r.refundCents = (r.refundCents || 0) + diff; }
     else await alert(env, "refund_failed", { orderId, piId: r.piId, amount: diff, error: rf.data?.error?.code || rf.status });
   }
   if (r.chargedCents < due && r.customerId && r.paymentMethodId) {
@@ -468,7 +488,7 @@ async function endRental(env, orderId, info = {}) {
   const unpaid = Math.max(0, due - r.chargedCents);
   if (unpaid > 0) await alert(env, "unpaid_balance", { orderId, unpaidCents: unpaid });
   await saveHistory(env, {
-    orderId, status: "ended", deviceId: r.deviceId, tradeNo: r.tradeNo || info.tradeNo || null,
+    orderId, status: "ended", lost: !!info.lost, deviceId: r.deviceId, tradeNo: r.tradeNo || info.tradeNo || null,
     startTs: r.startTs, endTs, priceCents: due, chargedCents: r.chargedCents,
     depositCents: r.depositCents || DEPOSIT_CENTS, refundCents: r.refundCents || 0, unpaidCents: unpaid,
     bajieOrderAmount: info.orderAmount ?? null, returnCabinet: info.returnCabinnetId || null,
@@ -537,23 +557,20 @@ async function tick(env) {
     if (d.returnTime) { await endRental(env, r.orderId, d); summary.ended++; continue; }
     // Powerbank never left the cabinet → cancel and refund.
     if (!d.borrowTime && now - r.startTs > 600) { await failRental(env, r.orderId, "not_taken"); summary.ended++; continue; }
-    // Card holds expire after ~7 days: capture it before that.
-    if (r.holdOpen && now - r.startTs > 6 * 86400) await captureHold(env, r, r.holdCents);
-    // Reached the 20€ cap and still out after 2 days → probably lost/stolen.
-    if (coveredCents(r) >= DAILY_MAX_CENTS && now - r.startTs > 2 * 86400 && !r.alertedLost) {
+    // Not returned after 6 days (the card hold expires at 7): charge the 20€
+    // cap and close the rental, flagged as lost.
+    if (now - r.startTs > LOST_AFTER_SEC) {
+      await alert(env, "powerbank_lost", { orderId: r.orderId, deviceId: r.deviceId, tradeNo: r.tradeNo });
+      await endRental(env, r.orderId, { lost: true });
+      summary.ended++;
+      continue;
+    }
+    // Still out after 2 days → tell a human (probably lost/stolen).
+    if (now - r.startTs > 2 * 86400 && !r.alertedLost) {
       r.alertedLost = true; await saveRental(env, r);
       await alert(env, "powerbank_maybe_lost", { orderId: r.orderId, deviceId: r.deviceId, tradeNo: r.tradeNo });
     }
-    // Still in use: bill 2€ per started hour beyond what the hold covers.
-    // After a decline, wait an hour before retrying (avoids spamming the bank).
-    const due = rentalPrice(r.startTs, now);
-    if (r.lastFailTs && now - r.lastFailTs < 3600) continue;
-    if (coveredCents(r) < due) {
-      // Key = order + amount already covered: 2 runs at the same time (cron +
-      // Bajie event) see the same value and bill this step only once.
-      const res = await chargeOffSession(env, r, RATE_CENTS_PER_HOUR, "hourly", `hourly-${r.orderId}-${coveredCents(r)}`);
-      res.ok ? summary.charged++ : summary.failed++;
-    }
+    // v5.3: no hourly charges. Everything is settled once, at return.
   }
   console.log("cron tick →", JSON.stringify(summary));
 }
@@ -573,7 +590,7 @@ export default {
     if (p === "") p = "/";
 
     if (p === "/" && req.method === "GET")
-      return json({ ok: true, name: "goatcharge-api", version: "5.2" });
+      return json({ ok: true, name: "goatcharge-api", version: "5.3" });
 
     if (p === "/status" && req.method === "GET")
       return json({
@@ -592,6 +609,7 @@ export default {
           deposit_cents:         DEPOSIT_CENTS,
           hourly_rate_cents:     RATE_CENTS_PER_HOUR,
           daily_cap_cents:       DAILY_MAX_CENTS,
+          free_seconds:          FREE_SECONDS,
           charge_interval_sec:   CHARGE_INTERVAL_SEC,
         },
       });

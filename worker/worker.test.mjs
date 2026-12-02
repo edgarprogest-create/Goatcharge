@@ -30,7 +30,7 @@ function makeKV() {
 let S; // world state
 function reset({ bajieRent = "ok", declineOffSession = false } = {}) {
   S = {
-    pis: {}, refunds: [], idem: new Map(), offSession: [], bajieRentCalls: 0,
+    pis: {}, refunds: [], captures: 0, idem: new Map(), offSession: [], bajieRentCalls: 0,
     bajieRent, declineOffSession, orders: {}, n: 0,
   };
 }
@@ -69,7 +69,11 @@ function stripe(u, method, b) {
     return { data: Object.values(S.pis).filter(x => x.metadata?.orderId === id) };
   }
   let m;
-  if ((m = p.match(/^\/payment_intents\/(\w+)\/capture$/))) { const pi = S.pis[m[1]]; pi.status = "succeeded"; pi.captured = Number(b.amount_to_capture); return pi; }
+  if ((m = p.match(/^\/payment_intents\/(\w+)\/capture$/))) {
+    const pi = S.pis[m[1]];
+    if (pi.status !== "requires_capture") return { error: { code: "payment_intent_unexpected_state" } };
+    S.captures++; pi.status = "succeeded"; pi.captured = Number(b.amount_to_capture); return pi;
+  }
   if ((m = p.match(/^\/payment_intents\/(\w+)\/cancel$/))) { const pi = S.pis[m[1]]; pi.status = "canceled"; return pi; }
   if ((m = p.match(/^\/payment_intents\/(\w+)$/))) return S.pis[m[1]];
   if (p === "/refunds") { S.refunds.push({ pi: b.payment_intent, amount: b.amount ? Number(b.amount) : "full" }); return { id: "re_" + S.refunds.length }; }
@@ -123,23 +127,102 @@ async function payAndEject(env) {
 const state = async (env, orderId) => (await call(env, `/rental/${orderId}`)).data;
 
 // ── tests ───────────────────────────────────────────────────────────────
-test("happy path: eject once, 30 min use → pays 2€, refund 3€", async () => {
+const tick = (env) => call(env, "/admin/tick?t=adm", { method: "POST" });
+const returnNow = () => { S.orders.T1.returnTime = Math.floor(Date.now() / 1000); };
+
+test("start: nothing is charged, the 5€ stays reserved", async () => {
   reset(); const env = makeEnv();
   const { orderId, piId } = await payAndEject(env);
   assert.equal(S.bajieRentCalls, 1);
-  assert.equal(S.pis[piId].captured, 500);
+  assert.equal(S.pis[piId].status, "requires_capture");
+  assert.equal(S.captures, 0);
   assert.equal((await state(env, orderId)).state, "active");
+});
+
+test("30 min use → captures 2€ from the hold, 3€ released, no refund needed", async () => {
+  reset(); const env = makeEnv();
+  const { orderId, piId } = await payAndEject(env);
   S.orders.T1.borrowTime = "x";
-  advance(30 * 60);
-  S.orders.T1.returnTime = Math.floor(Date.now() / 1000);
-  await worker.scheduled({}, env, { waitUntil: (p) => p });
-  await new Promise(r => setTimeout(r, 0));
-  await worker.fetch(new Request(ORIGIN + "/admin/tick?t=adm", { method: "POST" }), env, ctx);
+  advance(30 * 60); returnNow();
+  await tick(env);
   const st = await state(env, orderId);
   assert.equal(st.state, "ended");
   assert.equal(st.priceCents, 200);
   assert.equal(st.refundCents, 300);
-  assert.deepEqual(S.refunds, [{ pi: piId, amount: 300 }]);
+  assert.equal(S.pis[piId].captured, 200);
+  assert.equal(S.refunds.length, 0);
+  assert.equal(S.offSession.length, 0);
+});
+
+test("returned within 8 min (ejection not taken / pulled back) → pays nothing", async () => {
+  reset(); const env = makeEnv();
+  const { orderId, piId } = await payAndEject(env);
+  S.orders.T1.borrowTime = "x";
+  advance(6 * 60); returnNow();
+  await tick(env);
+  const st = await state(env, orderId);
+  assert.equal(st.state, "ended");
+  assert.equal(st.priceCents, 0);
+  assert.equal(st.refundCents, 500);
+  assert.equal(S.pis[piId].status, "canceled");
+  assert.equal(S.captures, 0);
+});
+
+test("no charges while the powerbank is out (5 h, many cron runs)", async () => {
+  reset(); const env = makeEnv();
+  await payAndEject(env);
+  S.orders.T1.borrowTime = "x";
+  for (let i = 0; i < 60; i++) { advance(5 * 60); await tick(env); }
+  assert.equal(S.offSession.length, 0);
+  assert.equal(S.captures, 0);
+});
+
+test("return at 2h30 → 5€ from the hold + one extra charge of 1€ = 6€", async () => {
+  reset(); const env = makeEnv();
+  const { orderId, piId } = await payAndEject(env);
+  S.orders.T1.borrowTime = "x";
+  advance(2 * 3600 + 30 * 60); returnNow();
+  await tick(env);
+  const st = await state(env, orderId);
+  assert.equal(st.priceCents, 600);
+  assert.equal(st.chargedCents, 600);
+  assert.equal(S.pis[piId].captured, 500);
+  assert.deepEqual(S.offSession, [100]);
+});
+
+test("never more than 20€ (30 h)", async () => {
+  reset(); const env = makeEnv();
+  const { orderId } = await payAndEject(env);
+  S.orders.T1.borrowTime = "x";
+  advance(30 * 3600); returnNow();
+  await tick(env);
+  const st = await state(env, orderId);
+  assert.equal(st.priceCents, 2000);
+  assert.equal(st.chargedCents, 2000);
+});
+
+test("not returned after 6 days → 20€ charged, closed as lost, alert", async () => {
+  reset(); const env = makeEnv();
+  const { orderId, piId } = await payAndEject(env);
+  S.orders.T1.borrowTime = "x";
+  advance(6 * 86400 + 600);
+  await tick(env);
+  const st = await state(env, orderId);
+  assert.equal(st.state, "ended");
+  assert.equal(st.chargedCents, 2000);
+  assert.equal(S.pis[piId].captured, 500);
+  const al = await call(env, "/admin/alerts?t=adm");
+  assert.ok(al.data.alerts.some(a => a.kind === "powerbank_lost"));
+});
+
+test("extra charge declined at return → unpaid alert", async () => {
+  reset({ declineOffSession: true }); const env = makeEnv();
+  await payAndEject(env);
+  S.orders.T1.borrowTime = "x";
+  advance(4 * 3600); returnNow();
+  await tick(env);
+  const al = await call(env, "/admin/alerts?t=adm");
+  assert.ok(al.data.alerts.some(a => a.kind === "unpaid_balance" && a.unpaidCents === 300));
 });
 
 test("Stripe re-sends the event → only ONE powerbank ejected", async () => {
@@ -160,7 +243,7 @@ test("bad / missing signature is rejected", async () => {
   assert.equal(S.bajieRentCalls, 0);
 });
 
-test("Bajie refuses (offline) → full cancel, app sees failed", async () => {
+test("Bajie refuses (offline) → hold cancelled, app sees failed", async () => {
   reset({ bajieRent: "error" }); const env = makeEnv();
   const { orderId, piId } = await payAndEject(env);
   assert.equal(S.pis[piId].status, "canceled");
@@ -169,32 +252,38 @@ test("Bajie refuses (offline) → full cancel, app sees failed", async () => {
   assert.equal(st.reason, "eject_failed");
 });
 
-test("Bajie timeout → NOT refunded immediately; cron cancels after 15 min with alert", async () => {
+test("powerbank never taken (no borrowTime after 10 min) → hold cancelled", async () => {
+  reset(); const env = makeEnv();
+  const { orderId, piId } = await payAndEject(env);
+  advance(11 * 60);
+  await tick(env);
+  assert.equal((await state(env, orderId)).state, "failed");
+  assert.equal(S.pis[piId].status, "canceled");
+  assert.equal(S.refunds.length, 0);
+});
+
+test("Bajie timeout → kept pending; cron cancels after 15 min with alert", async () => {
   reset({ bajieRent: "timeout" }); const env = makeEnv();
   const { orderId, piId } = await payAndEject(env);
-  assert.equal(S.pis[piId].status, "requires_capture");
   assert.equal((await state(env, orderId)).state, "ejecting");
-  advance(5 * 60);
-  await call(env, "/admin/tick?t=adm", { method: "POST" });
+  advance(5 * 60); await tick(env);
   assert.equal((await state(env, orderId)).state, "ejecting");
-  advance(11 * 60);
-  await call(env, "/admin/tick?t=adm", { method: "POST" });
+  advance(11 * 60); await tick(env);
   assert.equal((await state(env, orderId)).state, "failed");
   assert.equal(S.pis[piId].status, "canceled");
   const al = await call(env, "/admin/alerts?t=adm");
   assert.ok(al.data.alerts.some(a => a.kind === "eject_unconfirmed"));
 });
 
-test("Bajie timeout but callback status=1 arrives → rental starts normally", async () => {
+test("Bajie timeout but callback status=1 arrives → rental starts", async () => {
   reset({ bajieRent: "timeout" }); const env = makeEnv();
   const { orderId, piId } = await payAndEject(env);
   S.orders.T9 = { borrowTime: "x", returnTime: null };
   const cb = new URL(S.lastCallback);
   const r = await call(env, cb.pathname + cb.search + "&status=1&tradeNo=T9");
   assert.equal(r.status, 200);
-  const st = await state(env, orderId);
-  assert.equal(st.state, "active");
-  assert.equal(S.pis[piId].captured, 500);
+  assert.equal((await state(env, orderId)).state, "active");
+  assert.equal(S.pis[piId].status, "requires_capture");
 });
 
 test("callback works even if Bajie appends params with a second '?'", async () => {
@@ -207,96 +296,42 @@ test("callback works even if Bajie appends params with a second '?'", async () =
   assert.equal((await state(env, orderId)).state, "active");
 });
 
-test("forged Bajie callback without token is rejected (no free refund)", async () => {
+test("forged Bajie callback without token is rejected", async () => {
   reset(); const env = makeEnv();
   const { orderId, piId } = await payAndEject(env);
   const r = await call(env, `/webhook/bajie-rent?orderId=${orderId}&status=0`);
   assert.equal(r.status, 401);
   assert.equal((await state(env, orderId)).state, "active");
-  assert.equal(S.refunds.length, 0);
-  assert.equal(S.pis[piId].status, "succeeded");
+  assert.equal(S.pis[piId].status, "requires_capture");
 });
 
-test("hourly billing: 2 ticks at the same time bill the hour only once; return at 2h30 → 6€", async () => {
-  reset(); const env = makeEnv();
-  const { orderId, piId } = await payAndEject(env);
-  S.orders.T1.borrowTime = "x";
-  advance(2 * 3600 + 60); // hour 3 started → due 6€, covered 5€
-  await Promise.all([
-    call(env, "/admin/tick?t=adm", { method: "POST" }),
-    call(env, "/admin/tick?t=adm", { method: "POST" }),
-  ]);
-  assert.deepEqual(S.offSession, [200]);
-  const st = await state(env, orderId);
-  assert.equal(st.chargedCents, 700);
-  advance(25 * 60);
-  S.orders.T1.returnTime = Math.floor(Date.now() / 1000);
-  await call(env, "/admin/tick?t=adm", { method: "POST" });
-  const end = await state(env, orderId);
-  assert.equal(end.state, "ended");
-  assert.equal(end.priceCents, 600);
-  assert.equal(end.chargedCents, 600);
-  assert.deepEqual(S.refunds, [{ pi: piId, amount: 100 }]);
-});
-
-test("missed cron hours are caught up (one 2€ step per run, never stuck)", async () => {
-  reset(); const env = makeEnv();
-  await payAndEject(env);
-  S.orders.T1.borrowTime = "x";
-  advance(5 * 3600 + 60); // due 12€
-  for (let i = 0; i < 6; i++) await call(env, "/admin/tick?t=adm", { method: "POST" });
-  assert.equal(S.offSession.reduce((a, b) => a + b, 0), 800); // 5 + 8 = 13 ≥ 12, then stops
-});
-
-test("never more than 20€ in total", async () => {
+test("return detected twice (callback + cron) + late status=0 → settled once", async () => {
   reset(); const env = makeEnv();
   const { orderId } = await payAndEject(env);
   S.orders.T1.borrowTime = "x";
-  advance(30 * 3600);
-  for (let i = 0; i < 20; i++) await call(env, "/admin/tick?t=adm", { method: "POST" });
-  assert.equal((await state(env, orderId)).chargedCents, 2000);
-});
-
-test("card declined → retry waits 1h, alert raised", async () => {
-  reset({ declineOffSession: true }); const env = makeEnv();
-  await payAndEject(env);
-  S.orders.T1.borrowTime = "x";
-  advance(2 * 3600 + 60);
-  await call(env, "/admin/tick?t=adm", { method: "POST" });
-  await call(env, "/admin/tick?t=adm", { method: "POST" });
-  const al = await call(env, "/admin/alerts?t=adm");
-  assert.equal(al.data.alerts.filter(a => a.kind === "charge_failed").length, 1);
-});
-
-test("return detected twice (callback + cron) → one refund only", async () => {
-  reset(); const env = makeEnv();
-  const { orderId } = await payAndEject(env);
-  S.orders.T1.borrowTime = "x";
-  advance(20 * 60);
-  S.orders.T1.returnTime = Math.floor(Date.now() / 1000);
+  advance(20 * 60); returnNow();
   const cb = new URL(S.lastCallback);
   await Promise.all([
     call(env, cb.pathname + cb.search + "&status=2&tradeNo=T1"),
-    call(env, "/admin/tick?t=adm", { method: "POST" }),
+    tick(env),
   ]);
   await call(env, cb.pathname + cb.search + "&status=2&tradeNo=T1");
-  assert.equal(S.refunds.length, 1);
-  // late "failed" callback after return must not refund everything
   await call(env, cb.pathname + cb.search + "&status=0");
-  assert.equal(S.refunds.length, 1);
-  assert.equal((await state(env, orderId)).state, "ended");
+  assert.equal(S.captures, 1);
+  assert.equal(S.refunds.length, 0);
+  const st = await state(env, orderId);
+  assert.equal(st.state, "ended");
+  assert.equal(st.priceCents, 200);
 });
 
-test("Bajie times are China time (UTC+8)", async () => {
+test("Bajie times are China time (UTC+8), also in ISO 'T' format", async () => {
   reset(); const env = makeEnv();
   const { orderId } = await payAndEject(env);
   S.orders.T1.borrowTime = "x";
   advance(90 * 60);
-  // returnTime 40 min after start, written as Beijing local time
   const startMs = clock - 90 * 60 * 1000;
-  const ret = new Date(startMs + 40 * 60 * 1000 + 8 * 3600 * 1000).toISOString().slice(0, 19).replace("T", " ");
-  S.orders.T1.returnTime = ret;
-  await call(env, "/admin/tick?t=adm", { method: "POST" });
+  S.orders.T1.returnTime = new Date(startMs + 40 * 60 * 1000 + 8 * 3600 * 1000).toISOString().slice(0, 19);
+  await tick(env);
   const st = await state(env, orderId);
   assert.equal(Math.round((st.endTs - st.startTs) / 60), 40);
   assert.equal(st.priceCents, 200);
