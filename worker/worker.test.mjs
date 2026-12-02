@@ -9,7 +9,7 @@ const WHSEC = "whsec_test";
 const ORIGIN = "https://worker.goatcharge.com";
 
 // ── fake clock ──────────────────────────────────────────────────────────
-let clock = 1_800_000_000_000;
+let clock = 1_800_000_000_000; // Jan 2027, after the promo
 const realNow = Date.now;
 Date.now = () => clock;
 const advance = (sec) => { clock += sec * 1000; };
@@ -118,7 +118,7 @@ async function payAndEject(env) {
   const co = await call(env, "/checkout", { method: "POST", body: JSON.stringify({ qr: "1644825217" }) });
   assert.equal(co.status, 200, JSON.stringify(co.data));
   S.pis[co.data.paymentIntentId].status = "requires_capture";
-  S.pis[co.data.paymentIntentId].amount_capturable = 500;
+  S.pis[co.data.paymentIntentId].amount_capturable = S.pis[co.data.paymentIntentId].amount;
   S.pis[co.data.paymentIntentId].payment_method = "pm_1";
   const evt = { type: "payment_intent.amount_capturable_updated", data: { object: { id: co.data.paymentIntentId } } };
   const wh = await call(env, "/webhook/stripe", signed(evt));
@@ -335,6 +335,56 @@ test("Bajie times are China time (UTC+8), also in ISO 'T' format", async () => {
   const st = await state(env, orderId);
   assert.equal(Math.round((st.endTs - st.startTs) / 60), 40);
   assert.equal(st.priceCents, 200);
+});
+
+test("promo: 2€ flat for any duration, 10€ hold, 8€ released", async () => {
+  const saved = clock; clock = Date.UTC(2026, 11, 4, 18, 0, 0);
+  try {
+    reset(); const env = makeEnv();
+    const { orderId, piId } = await payAndEject(env);
+    assert.equal(S.pis[piId].amount, 1000);
+    S.orders.T1.borrowTime = "x";
+    advance(9 * 3600); returnNow();
+    await tick(env);
+    const st = await state(env, orderId);
+    assert.equal(st.priceCents, 200);
+    assert.equal(st.refundCents, 800);
+    assert.equal(S.pis[piId].captured, 200);
+    assert.equal(S.offSession.length, 0);
+  } finally { clock = saved; }
+});
+
+test("promo: returned within 8 min (failed ejection) still free", async () => {
+  const saved = clock; clock = Date.UTC(2026, 11, 3, 12, 0, 0);
+  try {
+    reset(); const env = makeEnv();
+    const { orderId, piId } = await payAndEject(env);
+    S.orders.T1.borrowTime = "x";
+    advance(5 * 60); returnNow();
+    await tick(env);
+    assert.equal((await state(env, orderId)).priceCents, 0);
+    assert.equal(S.pis[piId].status, "canceled");
+  } finally { clock = saved; }
+});
+
+test("promo: not returned in 6 days keeps the 10€ guarantee", async () => {
+  const saved = clock; clock = Date.UTC(2026, 11, 3, 12, 0, 0);
+  try {
+    reset(); const env = makeEnv();
+    const { orderId, piId } = await payAndEject(env);
+    S.orders.T1.borrowTime = "x";
+    advance(6 * 86400 + 600);
+    await tick(env);
+    assert.equal((await state(env, orderId)).chargedCents, 1000);
+    assert.equal(S.pis[piId].captured, 1000);
+    assert.equal(S.offSession.length, 0);
+  } finally { clock = saved; }
+});
+
+test("after the promo: back to 5€ hold and 2€/hour", async () => {
+  reset(); const env = makeEnv();
+  const { piId } = await payAndEject(env);
+  assert.equal(S.pis[piId].amount, 500);
 });
 
 test.after(() => { Date.now = realNow; });

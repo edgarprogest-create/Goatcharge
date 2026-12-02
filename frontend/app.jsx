@@ -323,9 +323,46 @@ const ORDER_KEY = 'goat_order';
 const loadOrder = () => { try { return JSON.parse(localStorage.getItem(ORDER_KEY) || 'null'); } catch (e) { return null; } };
 const saveOrder = (o) => { try { localStorage.setItem(ORDER_KEY, JSON.stringify(o)); } catch (e) {} };
 const clearOrder = () => { try { localStorage.removeItem(ORDER_KEY); } catch (e) {} };
+// ── PROMO until Fri 4 Dec 2026 (must match the Worker's PROMO_UNTIL) ──
+// 2 € flat per rental, any duration, 10 € hold as guarantee. Switches back
+// to normal prices by itself on Saturday.
+const PROMO_UNTIL_MS = Date.UTC(2026, 11, 5);
+const PROMO = Date.now() < PROMO_UNTIL_MS;
+const DEPOSIT_EUR = PROMO ? 10 : 5;
+const depStr = (lang) => lang !== 'en' ? DEPOSIT_EUR.toFixed(2).replace('.', ',') + ' €' : '€' + DEPOSIT_EUR.toFixed(2);
+if (PROMO) {
+  Object.assign(STRINGS.pt, {
+    perHour: 'por aluguer',
+    after: 'Preço fixo até sexta · usa o tempo que quiseres',
+    deposit: 'Garantia no cartão',
+    depositHint: 'Campanha até sexta, 4 de dezembro: 2,00 € por aluguer, usa o tempo que quiseres. Ao alugar reservamos 10 € no teu cartão como garantia (não é uma cobrança). Na devolução cobramos 2 € e libertamos 8 €. Devolvida em menos de 8 minutos, não pagas nada. Se não for devolvida em 6 dias, ficamos com os 10 €.',
+    term2Body: 'Campanha até sexta, 4 de dezembro: 2,00 € por aluguer, sem limite de tempo, cobrados só na devolução.',
+    term4Body: 'Se a powerbank não for devolvida em 6 dias, ficamos com a garantia de 10 €.',
+    depositRow: 'Garantia no cartão (não é cobrança)',
+  });
+  Object.assign(STRINGS.en, {
+    perHour: 'per rental',
+    after: 'Fixed price until Friday · use it as long as you want',
+    deposit: 'Card guarantee',
+    depositHint: 'Offer until Friday 4 December: €2.00 per rental, use it as long as you want. When you rent we reserve €10 on your card as a guarantee (not a charge). At return we charge €2 and release €8. Returned within 8 minutes, you pay nothing. If not returned within 6 days, we keep the €10.',
+    term2Body: 'Offer until Friday 4 December: €2.00 per rental, no time limit, charged only at return.',
+    term4Body: 'If the powerbank is not returned within 6 days, we keep the €10 guarantee.',
+    depositRow: 'Card guarantee (not a charge)',
+  });
+  Object.assign(STRINGS.es, {
+    perHour: 'por alquiler',
+    after: 'Precio fijo hasta el viernes · úsala el tiempo que quieras',
+    deposit: 'Garantía en la tarjeta',
+    depositHint: 'Promoción hasta el viernes 4 de diciembre: 2,00 € por alquiler, úsala el tiempo que quieras. Al alquilar reservamos 10 € en tu tarjeta como garantía (no es un cobro). Al devolverla cobramos 2 € y liberamos 8 €. Si la devuelves en menos de 8 minutos, no pagas nada. Si no se devuelve en 6 días, nos quedamos con los 10 €.',
+    term2Body: 'Promoción hasta el viernes 4 de diciembre: 2,00 € por alquiler, sin límite de tiempo, cobrados solo al devolverla.',
+    term4Body: 'Si la powerbank no se devuelve en 6 días, nos quedamos con la garantía de 10 €.',
+    depositRow: 'Garantía en la tarjeta (no es un cobro)',
+  });
+}
+
 // Same price rule as the Worker: free up to 8 min, then 2 € per started
-// hour (min. 1 h), max. 20 €.
-const priceFor = (sec) => sec <= 8 * 60 ? 0 : Math.min(Math.max(1, Math.ceil(sec / 3600)) * 2, 20);
+// hour (min. 1 h), max. 20 € (promo: 2 € flat).
+const priceFor = (sec) => sec <= 8 * 60 ? 0 : PROMO ? 2 : Math.min(Math.max(1, Math.ceil(sec / 3600)) * 2, 20);
 const L3 = (lang, pt, es, en) => lang === 'es' ? es : lang === 'pt' ? pt : en;
 
 // Error codes from the Worker → message the customer can act on.
@@ -889,7 +926,7 @@ function ScreenScan({ accent, next, t, lang, setLang, plan, setPlan, light, togg
 
         <Stat
           label={t.deposit}
-          value={lang !== 'en' ? '5,00 €' : '€5.00'}
+          value={depStr(lang)}
           hint={t.depositHint} />
         
 
@@ -941,7 +978,7 @@ function ScreenScan({ accent, next, t, lang, setLang, plan, setPlan, light, togg
           accent={accent}
           onClick={next}
           label={t.continue}
-          sub={lang !== 'en' ? '5,00 €' : '€5.00'}
+          sub={depStr(lang)}
           leadIcon={
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
               <path d="M5 12h14M13 6l6 6-6 6" stroke={PAL.ink} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
@@ -1056,7 +1093,7 @@ function ScreenTerms({ accent, next, agreed, setAgreed, notif, setNotif, livePho
           onClick={next}
           disabled={!agreed}
           label={t.goToPay}
-          sub={lang !== 'en' ? '5,00 €' : '€5.00'} />
+          sub={depStr(lang)} />
         
       </div>
     </div>);
@@ -1101,7 +1138,7 @@ function NotifRow({ label, sub, on, onChange, accent }) {
 
 // ── Screen 3: payment ────────────────────────────────────────
 function ScreenPay({ accent, next, card, mb, method, setMethod, t, lang, demoMode }) {
-  const priceStr = lang !== 'en' ? '5,00 €' : '€5.00';
+  const priceStr = depStr(lang);
   return (
     <Screen>
       <div style={{ padding: '0 24px' }}>
@@ -1372,7 +1409,7 @@ function ScreenSuccess({ accent, restart, onGoToLive, t, lang, demoMode, rental 
   if (!demoMode && (!rental || rental.state !== 'active')) {
     return <RentalStatusScreen accent={accent} lang={lang} rental={rental} restart={restart} />;
   }
-  const leftNow = Math.max(0, 5 - priceFor(rental && rental.startTs ? rental.serverTs - rental.startTs : 0));
+  const leftNow = Math.max(0, (rental && rental.depositCents ? rental.depositCents / 100 : DEPOSIT_EUR) - priceFor(rental && rental.startTs ? rental.serverTs - rental.startTs : 0));
 
   return (
     <div style={{ position: 'relative', height: '100%' }}>
@@ -1950,7 +1987,8 @@ function ScreenIntro({ accent, next, t, lang, setLang, cabinet, demoMode, cabSta
 // ── Screen 5: live session ──────────────────────────────────
 function ScreenLive({ accent, t, lang, onReturn, onBack, sessionStartMs, demoMode, rental }) {
   const RATE_PER_HOUR = 2.00;
-  const DEPOSIT = 5.0;
+  const DEPOSIT = rental && rental.depositCents ? rental.depositCents / 100 : DEPOSIT_EUR;
+  const BAR_MAX = PROMO ? 2 : 20;
   const [now, setNow] = React.useState(Date.now());
 
   React.useEffect(() => {
@@ -1971,7 +2009,7 @@ function ScreenLive({ accent, t, lang, onReturn, onBack, sessionStartMs, demoMod
   // is charged to the card. The bar goes from 0 to the 20 € cap.
   const cappedCost = priceFor(totalSec);
   const depositLeft = Math.max(0, DEPOSIT - cappedCost);
-  const pct = Math.min(100, cappedCost / 20 * 100);
+  const pct = Math.min(100, cappedCost / BAR_MAX * 100);
 
   const fmt = (n) => lang !== 'en' ?
   n.toFixed(2).replace('.', ',') + ' €' :
@@ -2051,7 +2089,7 @@ function ScreenLive({ accent, t, lang, onReturn, onBack, sessionStartMs, demoMod
             marginTop: 8
           }}>
             <Mono style={{ fontSize: 9 }}>{lang !== 'en' ? '0,00 €' : '€0.00'}</Mono>
-            <Mono style={{ fontSize: 9 }}>{fmt(20)}</Mono>
+            <Mono style={{ fontSize: 9 }}>{fmt(BAR_MAX)}</Mono>
           </div>
         </div>
 
@@ -2163,7 +2201,7 @@ function ReturnStep({ n, accent, body }) {
 // ── Screen 6: returned + invoice ────────────────────────────
 function ScreenFinal({ accent, t, lang, sessionStartMs, sessionEndMs, restart, rental }) {
   const RATE_PER_HOUR = 2.00;
-  const DEPOSIT = 5.0;
+  const DEPOSIT = rental && rental.depositCents ? rental.depositCents / 100 : DEPOSIT_EUR;
   const elapsedMs = Math.max(0, (sessionEndMs || Date.now()) - sessionStartMs);
   const totalSec = Math.floor(elapsedMs / 1000);
   const h = Math.floor(totalSec / 3600);
@@ -2235,7 +2273,7 @@ function ScreenFinal({ accent, t, lang, sessionStartMs, sessionEndMs, restart, r
             <Mono>{t.receiptHeader}</Mono>
           </div>
           <ReceiptRow k={t.totalTime} v={timeStr} />
-          <ReceiptRow k={t.ratePerHour} v={lang !== 'en' ? '2,00 € / h' : '€2.00 / h'} />
+          <ReceiptRow k={t.ratePerHour} v={PROMO ? (lang !== 'en' ? '2,00 € / aluguer' : '€2.00 / rental') : (lang !== 'en' ? '2,00 € / h' : '€2.00 / h')} />
           <ReceiptRow k={t.totalCost} v={fmt(totalCost)} />
           <div style={{ height: 1, background: PAL.line, margin: '12px 0' }} />
           <ReceiptRow k={t.depositPaid} v={fmt(DEPOSIT)} muted />
