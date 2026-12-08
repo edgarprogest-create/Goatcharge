@@ -150,7 +150,7 @@ td.strong span{background:var(--navy);color:#fff;border-radius:999px;padding:4px
     <div id="recent"></div>
   </div>
 
-  <p class="note">Valores em euros, com IVA, tal como cobrados aos clientes. Alugueres devolvidos em menos de 8 minutos são gratuitos e não contam. Os dados atualizam sozinhos a cada 30 segundos. Este link é pessoal: não o partilhe.</p>
+  <p class="note">Os seus ganhos são <span id="share2">30%</span> do valor de cada aluguer e são pagos por inteiro, sem descontos (ex.: aluguer de 2,00 € → recebe <span id="ex2">0,60 €</span>). Alugueres devolvidos em menos de 8 minutos são gratuitos e não contam. Os dados atualizam sozinhos a cada 30 segundos. Este link é pessoal: não o partilhe.</p>
 </template>
 
 <script>
@@ -347,6 +347,8 @@ td.strong span{background:var(--navy);color:#fff;border-radius:999px;padding:4px
     document.title = `${data.name} · GoatCharge Partners`;
     $("name").textContent = data.name;
     $("share").textContent = `${data.sharePct}%`;
+    $("share2").textContent = `${data.sharePct}%`;
+    $("ex2").textContent = fmt(Math.round(200 * data.sharePct / 100));
     $("active").textContent = data.activeNow;
     renderPeriod(); renderPayout(); renderMachines(); renderChart(); renderRecent();
   }
