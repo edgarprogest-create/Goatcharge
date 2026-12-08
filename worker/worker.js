@@ -111,7 +111,7 @@ const STATUS_CACHE_TTL_SEC = 120;
 const CORS = {
   "Access-Control-Allow-Origin":  "*",
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type, Authorization, Stripe-Signature",
+  "Access-Control-Allow-Headers": "Content-Type, Authorization, Stripe-Signature, X-Pin",
 };
 
 // ─── Helpers ──────────────────────────────────────────────────────────────
@@ -444,6 +444,28 @@ async function sendEmail(env, to, subject, text) {
 const eurTxt = (c) => (c / 100).toFixed(2).replace(".", ",") + " €";
 const lisbonTime = (ts) => new Date(ts * 1000).toLocaleString("pt-PT", { timeZone: TZ });
 
+// ─── Partner access: private link + 6-digit PIN ──────────────────────────
+// The PIN is sent in the X-Pin header. 10 wrong tries → locked 15 min.
+const PIN_MAX_TRIES = 10;
+const newPin = () => String(crypto.getRandomValues(new Uint32Array(1))[0] % 1000000).padStart(6, "0");
+async function partnerAuth(env, url, req) {
+  const k = url.searchParams.get("k") || "";
+  const partner = /^[A-Za-z0-9]{16,64}$/.test(k) ? await env.RENTALS.get(`partner:${k}`, "json") : null;
+  if (!partner) return { res: json({ ok: false, error: "invalid_link" }, 404) };
+  if (!partner.pin) return { k, partner };            // old link without PIN: still open
+  const failKey = `pinfail:${k}`;
+  const fails = Number(await env.RENTALS.get(failKey)) || 0;
+  if (fails >= PIN_MAX_TRIES) return { res: json({ ok: false, error: "pin_locked" }, 429) };
+  const pin = req.headers.get("x-pin") || "";
+  if (!pin) return { res: json({ ok: false, error: "pin_required" }, 401) };
+  if (pin !== partner.pin) {
+    await env.RENTALS.put(failKey, String(fails + 1), { expirationTtl: 900 });
+    return { res: json({ ok: false, error: "pin_wrong", triesLeft: PIN_MAX_TRIES - fails - 1 }, 401) };
+  }
+  if (fails) await env.RENTALS.delete(failKey);
+  return { k, partner };
+}
+
 // Partner asks to be paid. One open request at a time; you close it with
 // POST /admin/partner/paid once the money is sent.
 async function requestPayout(env, k, partner) {
@@ -774,7 +796,7 @@ export default {
     if (p === "") p = "/";
 
     if (p === "/" && req.method === "GET")
-      return json({ ok: true, name: "goatcharge-api", version: "5.6" });
+      return json({ ok: true, name: "goatcharge-api", version: "5.7" });
 
     if (p === "/status" && req.method === "GET")
       return json({
@@ -827,10 +849,9 @@ export default {
       // ── GET /partner?k=TOKEN — partner dashboard data (read-only) ────
       if (p === "/partner" && req.method === "GET") {
         if (!env.RENTALS) return json({ error: "RENTALS KV not bound" }, 503);
-        const k = url.searchParams.get("k") || "";
-        const partner = /^[A-Za-z0-9]{16,64}$/.test(k) ? await env.RENTALS.get(`partner:${k}`, "json") : null;
-        if (!partner) return json({ ok: false, error: "invalid_link" }, 404);
-        const r = json(await partnerData(env, partner));
+        const a = await partnerAuth(env, url, req);
+        if (a.res) return a.res;
+        const r = json(await partnerData(env, a.partner));
         r.headers.set("Cache-Control", "no-store");
         return r;
       }
@@ -838,10 +859,9 @@ export default {
       // ── POST /partner/payout?k=TOKEN — partner asks to be paid ───────
       if (p === "/partner/payout" && req.method === "POST") {
         if (!env.RENTALS) return json({ error: "RENTALS KV not bound" }, 503);
-        const k = url.searchParams.get("k") || "";
-        const partner = /^[A-Za-z0-9]{16,64}$/.test(k) ? await env.RENTALS.get(`partner:${k}`, "json") : null;
-        if (!partner) return json({ ok: false, error: "invalid_link" }, 404);
-        const out = await requestPayout(env, k, partner);
+        const a = await partnerAuth(env, url, req);
+        if (a.res) return a.res;
+        const out = await requestPayout(env, a.k, a.partner);
         return json(out, out.ok ? 200 : 400);
       }
 
@@ -1220,7 +1240,9 @@ export default {
           k = Array.from(bytes, x => "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789"[x % 56]).join("");
         }
         const prev = b.k ? await env.RENTALS.get(`partner:${k}`, "json") : null;
+        if (b.pin != null && !/^\d{6}$/.test(String(b.pin))) return json({ error: "pin must be 6 digits" }, 400);
         const rec = { ...(prev || {}), name: String(b.name), devices, sharePct, createdTs: prev?.createdTs || nowSec() };
+        rec.pin = b.pin != null ? String(b.pin) : (prev?.pin || newPin());
         await env.RENTALS.put(`partner:${k}`, JSON.stringify(rec));
         return json({ ok: true, k, ...rec, link: `https://goatcharge.com/painel?k=${k}` });
       }
@@ -1240,6 +1262,17 @@ export default {
         if (!b.k) return json({ error: "k required" }, 400);
         await env.RENTALS.delete(`partner:${b.k}`);
         return json({ ok: true, deleted: b.k });
+      }
+      // Set / change a partner's PIN: {"k":"...","pin":"123456"} (omit pin → random).
+      if (p === "/admin/partner/pin" && req.method === "POST") {
+        const b = await req.json().catch(() => ({}));
+        const partner = b.k ? await env.RENTALS.get(`partner:${b.k}`, "json") : null;
+        if (!partner) return json({ error: "partner not found" }, 404);
+        if (b.pin != null && !/^\d{6}$/.test(String(b.pin))) return json({ error: "pin must be 6 digits" }, 400);
+        partner.pin = b.pin != null ? String(b.pin) : newPin();
+        await env.RENTALS.put(`partner:${b.k}`, JSON.stringify(partner));
+        await env.RENTALS.delete(`pinfail:${b.k}`);
+        return json({ ok: true, name: partner.name, pin: partner.pin, link: `https://goatcharge.com/painel?k=${b.k}` });
       }
       // Mark a payout as done: {"k":"...","cents":1234}. Adds to paidCents and
       // closes the open request (the partner can ask again later).
