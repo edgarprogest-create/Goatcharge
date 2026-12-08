@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Painel do parceiro · GoatCharge</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<style>
+:root{--ink:#0d0d0b;--ink2:#161614;--bone:#F4F2E9;--bone2:rgba(244,242,233,0.72);--bone3:rgba(244,242,233,0.5);--line:rgba(244,242,233,0.08);--line2:rgba(244,242,233,0.14);--acc:#D4FF3D;--bar:#87A800;--ok:#5BD18B;--bad:#FF6B5B}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--ink);color:var(--bone);font-family:'Space Grotesk',system-ui,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh}
+.mono{font-family:'JetBrains Mono',monospace}
+.num{font-variant-numeric:tabular-nums}
+.wrap{max-width:960px;margin:0 auto;padding:28px 20px 60px}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:28px}
+.brand{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--acc)}
+h1{font-size:28px;font-weight:600;letter-spacing:-.02em;margin-top:6px}
+.live{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--bone3);display:flex;align-items:center;gap:8px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 0 rgba(212,255,61,.5);animation:pulse 2s infinite}
+.dot.off{background:var(--bone3);animation:none}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(212,255,61,.45)}70%{box-shadow:0 0 0 8px rgba(212,255,61,0)}100%{box-shadow:0 0 0 0 rgba(212,255,61,0)}}
+.card{background:var(--ink2);border:1px solid var(--line);border-radius:16px;padding:20px}
+.label{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--bone3)}
+.hero{display:grid;grid-template-columns:1.3fr 1fr;gap:16px;margin-bottom:16px}
+.hero .big{font-size:56px;font-weight:600;letter-spacing:-.03em;line-height:1;margin:14px 0 8px}
+.hero .sub{color:var(--bone2);font-size:14px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.tabs button{font:inherit;font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--bone2);background:transparent;border:1px solid var(--line2);border-radius:999px;padding:7px 14px;cursor:pointer}
+.tabs button[aria-pressed="true"]{background:var(--bone);color:var(--ink);border-color:var(--bone)}
+.tabs button:focus-visible,.bar:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:16px}
+.stat .v{font-size:28px;font-weight:600;margin-top:10px;letter-spacing:-.02em}
+.machines{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.machine{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px}
+.pill{font-family:'JetBrains Mono',monospace;font-size:11px;padding:4px 10px;border-radius:999px;border:1px solid var(--line2);white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.pill i{width:7px;height:7px;border-radius:50%;display:inline-block}
+.chart-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:16px;gap:12px;flex-wrap:wrap}
+.chart-head button{font:inherit;font-family:'JetBrains Mono',monospace;font-size:11px;background:none;border:none;color:var(--bone2);text-decoration:underline;cursor:pointer}
+.chart{position:relative;height:200px;display:flex;align-items:flex-end;gap:6px;border-bottom:1px solid var(--line2);padding-top:10px}
+.grid{position:absolute;left:0;right:0;border-top:1px solid var(--line);pointer-events:none}
+.grid span{position:absolute;right:0;top:-16px;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--bone3)}
+.col{flex:1;height:100%;display:flex;align-items:flex-end;justify-content:center;position:relative;cursor:default}
+.bar{width:100%;max-width:24px;background:var(--bar);border-radius:4px 4px 0 0;min-height:0;outline:none}
+.col:hover .bar,.bar:focus{filter:brightness(1.18)}
+.xl{display:flex;gap:6px;margin-top:8px}
+.xl span{flex:1;text-align:center;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--bone3)}
+.tip{position:absolute;pointer-events:none;background:var(--bone);color:var(--ink);border-radius:8px;padding:8px 10px;font-size:12px;line-height:1.45;white-space:nowrap;transform:translate(-50%,-100%);margin-top:-8px;opacity:0;transition:opacity .12s;z-index:2}
+.tip b{font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--bone3);font-weight:500;text-align:left;padding:8px 8px 10px;border-bottom:1px solid var(--line2)}
+td{padding:10px 8px;border-bottom:1px solid var(--line);color:var(--bone2)}
+td.r,th.r{text-align:right}
+td.num{white-space:nowrap}
+td.strong{color:var(--bone);font-weight:600}
+.tag{font-family:'JetBrains Mono',monospace;font-size:10px;padding:2px 7px;border-radius:999px;border:1px solid var(--line2);color:var(--bone)}
+.section{margin-top:16px}
+.empty{color:var(--bone3);font-size:14px;padding:18px 0}
+.note{color:var(--bone3);font-size:12px;margin-top:22px;line-height:1.6}
+.err{max-width:440px;margin:18vh auto 0;text-align:center}
+.err h2{font-size:22px;margin:12px 0 8px}
+.err p{color:var(--bone2);font-size:14px;line-height:1.6}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (max-width:720px){.hero{grid-template-columns:1fr}.hero .big{font-size:44px}.stats{grid-template-columns:1fr 1fr}.stats .stat:last-child{grid-column:span 2}.hide-sm{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+  <p class="live" style="margin-top:30vh;justify-content:center">A carregar…</p>
+</div>
+
+<template id="tpl">
+  <header>
+    <div>
+      <div class="brand">GoatCharge · Painel do parceiro</div>
+      <h1 id="name"></h1>
+    </div>
+    <div class="live"><span class="dot" id="dot"></span><span id="updated">—</span></div>
+  </header>
+
+  <div class="tabs" role="group" aria-label="Período">
+    <button data-p="today" aria-pressed="false">Hoje</button>
+    <button data-p="week" aria-pressed="false">7 dias</button>
+    <button data-p="month" aria-pressed="true">Este mês</button>
+    <button data-p="all" aria-pressed="false">Total</button>
+  </div>
+
+  <div class="hero">
+    <div class="card">
+      <div class="label">Os seus ganhos · <span id="plabel"></span></div>
+      <div class="big num" id="earn">—</div>
+      <div class="sub"><span id="share"></span> de toda a faturação das suas máquinas</div>
+    </div>
+    <div class="card">
+      <div class="label">Máquinas</div>
+      <div class="machines" id="machines"></div>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="card stat"><div class="label">Faturação total</div><div class="v num" id="gross">—</div></div>
+    <div class="card stat"><div class="label">Alugueres</div><div class="v num" id="count">—</div></div>
+    <div class="card stat"><div class="label">A decorrer agora</div><div class="v num" id="active">—</div></div>
+  </div>
+
+  <div class="card section">
+    <div class="chart-head">
+      <div class="label">Os seus ganhos por dia · últimos 14 dias</div>
+      <button id="toggle" aria-controls="daytable" aria-expanded="false">Ver em tabela</button>
+    </div>
+    <div class="chart" id="chart" aria-hidden="true"></div>
+    <div class="xl" id="xl" aria-hidden="true"></div>
+    <div id="daytable" hidden></div>
+  </div>
+
+  <div class="card section">
+    <div class="chart-head"><div class="label">Últimos alugueres</div></div>
+    <div id="recent"></div>
+  </div>
+
+  <p class="note">Valores em euros, com IVA, tal como cobrados aos clientes. Alugueres devolvidos em menos de 8 minutos são gratuitos e não contam. Os dados atualizam sozinhos a cada 30 segundos. Este link é pessoal: não o partilhe.</p>
+</template>
+
+<script>
+(() => {
+  const API = "https://worker.goatcharge.com/partner";
+  const k = new URLSearchParams(location.search).get("k") || "";
+  const app = document.getElementById("app");
+  const PERIOD_LABEL = { today: "hoje", week: "últimos 7 dias", month: "este mês", all: "desde o início" };
+  const eur = new Intl.NumberFormat("pt-PT", { style: "currency", currency: "EUR" });
+  const fmt = (c) => eur.format((c || 0) / 100);
+  const dt = new Intl.DateTimeFormat("pt-PT", { timeZone: "Europe/Lisbon", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+  const dShort = new Intl.DateTimeFormat("pt-PT", { timeZone: "UTC", day: "numeric", month: "short" });
+  const wday = new Intl.DateTimeFormat("pt-PT", { timeZone: "UTC", weekday: "short", day: "numeric", month: "short" });
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const $ = (id) => document.getElementById(id);
+  const dur = (m) => m == null ? "—" : m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")}`;
+  const dayDate = (s) => new Date(s + "T00:00:00Z");
+
+  let data = null, period = "month", lastOk = 0, built = false;
+
+  function showError(title, msg) {
+    app.textContent = "";
+    const box = el("div", "err");
+    box.append(el("div", "brand", "GoatCharge"), el("h2", null, title), el("p", null, msg));
+    app.append(box);
+  }
+
+  function build() {
+    app.textContent = "";
+    app.append($("tpl").content.cloneNode(true));
+    document.querySelectorAll(".tabs button").forEach(b => b.addEventListener("click", () => {
+      period = b.dataset.p;
+      document.querySelectorAll(".tabs button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+      renderPeriod();
+    }));
+    $("toggle").addEventListener("click", () => {
+      const t = $("daytable"), open = t.hidden;
+      t.hidden = !open;
+      $("toggle").setAttribute("aria-expanded", String(open));
+      $("toggle").textContent = open ? "Esconder tabela" : "Ver em tabela";
+    });
+    built = true;
+  }
+
+  function renderPeriod() {
+    const p = data.periods[period];
+    $("plabel").textContent = PERIOD_LABEL[period];
+    $("earn").textContent = fmt(p.partnerCents);
+    $("gross").textContent = fmt(p.grossCents);
+    $("count").textContent = p.rentals;
+  }
+
+  function renderMachines() {
+    const box = $("machines"); box.textContent = "";
+    for (const m of data.devices) {
+      const row = el("div", "machine");
+      row.append(el("span", "mono", m.deviceId));
+      const pill = el("span", "pill");
+      const i = el("i");
+      let txt;
+      if (m.online === true) { i.style.background = "var(--ok)"; txt = "Online"; }
+      else if (m.online === false) { i.style.background = "var(--bad)"; txt = "Offline"; }
+      else { i.style.background = "var(--bone3)"; txt = "Sem dados"; }
+      if (m.activeNow) txt += ` · ${m.activeNow} em uso`;
+      pill.append(i, document.createTextNode(txt));
+      row.append(pill);
+      box.append(row);
+    }
+  }
+
+  function renderChart() {
+    const chart = $("chart"), xl = $("xl");
+    chart.textContent = ""; xl.textContent = "";
+    const days = data.daily;
+    const max = Math.max(...days.map(d => d.partnerCents));
+    // round the axis top to a nice euro value
+    const steps = [100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000, 100000];
+    const top = max > 0 ? (steps.find(s => s >= max) || Math.ceil(max / 100000) * 100000) : 100;
+    for (const f of [0.5, 1]) {
+      const g = el("div", "grid"); g.style.bottom = `${f * 190}px`;
+      g.append(el("span", null, fmt(top * f).replace(",00", "")));
+      chart.append(g);
+    }
+    const tip = el("div", "tip"); chart.append(tip);
+    days.forEach((d, i) => {
+      const col = el("div", "col");
+      const bar = el("div", "bar");
+      bar.style.height = `${Math.round((d.partnerCents / top) * 190)}px`;
+      bar.tabIndex = 0;
+      const date = wday.format(dayDate(d.date));
+      bar.setAttribute("aria-label", `${date}: ${fmt(d.partnerCents)}, ${d.rentals} alugueres`);
+      const show = () => {
+        tip.textContent = "";
+        tip.append(el("b", null, date), el("br"), document.createTextNode(`Os seus ganhos: ${fmt(d.partnerCents)}`), el("br"),
+                   document.createTextNode(`Faturação: ${fmt(d.grossCents)} · ${d.rentals} alug.`));
+        const left = col.offsetLeft + col.offsetWidth / 2;
+        tip.style.left = `${Math.min(Math.max(left, 90), chart.clientWidth - 90)}px`;
+        tip.style.top = `${chart.clientHeight - bar.offsetHeight}px`;
+        tip.style.opacity = 1;
+      };
+      const hide = () => { tip.style.opacity = 0; };
+      col.addEventListener("mouseenter", show); col.addEventListener("mouseleave", hide);
+      bar.addEventListener("focus", show); bar.addEventListener("blur", hide);
+      col.append(bar); chart.append(col);
+      const lab = i % 2 === (days.length - 1) % 2 ? dShort.format(dayDate(d.date)) : "";
+      xl.append(el("span", null, lab));
+    });
+    // table view
+    const t = $("daytable"); t.textContent = "";
+    const tb = el("table"); tb.style.marginTop = "16px";
+    const hr = el("tr"); ["Dia", "Alugueres", "Faturação", "Os seus ganhos"].forEach((h, j) => hr.append(el("th", j ? "r" : "", h)));
+    tb.append(hr);
+    for (const d of [...days].reverse()) {
+      const tr = el("tr");
+      tr.append(el("td", null, wday.format(dayDate(d.date))), el("td", "r num", d.rentals),
+                el("td", "r num", fmt(d.grossCents)), el("td", "r num strong", fmt(d.partnerCents)));
+      tb.append(tr);
+    }
+    t.append(tb);
+  }
+
+  function renderRecent() {
+    const box = $("recent"); box.textContent = "";
+    if (!data.recent.length) { box.append(el("p", "empty", "Ainda não há alugueres. Assim que alguém alugar, aparece aqui.")); return; }
+    const tb = el("table");
+    const hr = el("tr");
+    [["Início", ""], ["Máquina", "hide-sm"], ["Duração", "r"], ["Cobrado", "r"], ["Os seus ganhos", "r"]]
+      .forEach(([h, c]) => hr.append(el("th", c, h)));
+    tb.append(hr);
+    for (const r of data.recent) {
+      const tr = el("tr");
+      tr.append(el("td", "num", r.startTs ? dt.format(new Date(r.startTs * 1000)) : "—"),
+                el("td", "mono hide-sm", r.deviceId));
+      const d = el("td", "r num", dur(r.minutes));
+      tr.append(d);
+      if (r.status === "active") {
+        const c = el("td", "r"); c.colSpan = 2; c.append(el("span", "tag", "A decorrer"));
+        tr.append(c);
+      } else {
+        tr.append(el("td", "r num", fmt(r.grossCents)), el("td", "r num strong", fmt(r.partnerCents)));
+      }
+      tb.append(tr);
+    }
+    box.append(tb);
+  }
+
+  function render() {
+    if (!built) build();
+    document.title = `${data.name} · Painel GoatCharge`;
+    $("name").textContent = data.name;
+    $("share").textContent = `${data.sharePct}%`;
+    $("active").textContent = data.activeNow;
+    renderPeriod(); renderMachines(); renderChart(); renderRecent();
+  }
+
+  function tickLabel() {
+    if (!built) return;
+    const s = Math.round((Date.now() - lastOk) / 1000);
+    const stale = s > 90;
+    $("dot").classList.toggle("off", stale);
+    $("updated").textContent = stale ? `Sem ligação · última atualização há ${Math.round(s / 60)} min`
+      : s < 5 ? "Ao vivo · atualizado agora" : `Ao vivo · atualizado há ${s} s`;
+  }
+
+  async function load() {
+    try {
+      const r = await fetch(`${API}?k=${encodeURIComponent(k)}`, { cache: "no-store" });
+      const j = await r.json().catch(() => null);
+      if (r.status === 404 || (j && j.error === "invalid_link")) {
+        showError("Link inválido", "Este link do painel não existe ou foi desativado. Peça um novo à GoatCharge.");
+        return false;
+      }
+      if (!r.ok || !j || !j.ok) throw new Error("bad response");
+      data = j; lastOk = Date.now(); render(); tickLabel();
+    } catch (e) {
+      if (!built) showError("Sem ligação", "Não foi possível carregar os dados. Vamos tentar outra vez dentro de 30 segundos.");
+    }
+    return true;
+  }
+
+  if (!/^[A-Za-z0-9]{16,64}$/.test(k)) {
+    showError("Link inválido", "Abra o painel com o link pessoal que recebeu da GoatCharge.");
+    return;
+  }
+  load().then(ok => {
+    if (!ok) return;
+    setInterval(() => { if (!document.hidden) load(); }, 30000);
+    setInterval(tickLabel, 1000);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) load(); });
+  });
+})();
+</script>
+</body>
+</html>

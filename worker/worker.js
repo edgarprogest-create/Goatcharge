@@ -292,6 +292,9 @@ async function listRentals(env) {
 // the active rental record is deleted. Key format: history:GS-XXXX-YYYY-ZZZZ
 async function saveHistory(env, record) {
   await env.RENTALS.put(`history:${record.orderId}`, JSON.stringify(record));
+  try {
+    await devlogPut(env, record.deviceId, record.orderId, devlogEntry(record, record.status === "failed" ? "failed" : "ended"));
+  } catch (e) { console.log("devlog write failed →", record.orderId, String(e)); }
 }
 async function listHistory(env) {
   const out = [];
@@ -302,6 +305,94 @@ async function listHistory(env) {
   }
   out.sort((a, b) => (b.endTs || 0) - (a.endTs || 0));
   return out;
+}
+
+// ─── Per-machine log (for the partner dashboard) ─────────────────────────
+// One small KV key per machine: devlog:BJM12614 = { items: { orderId: {...} } }
+// so the partner page costs a couple of KV reads instead of reading every
+// history record. Written when a rental starts, ends or fails.
+const DEVLOG_MAX = 5000;
+async function devlogPut(env, deviceId, orderId, entry) {
+  if (!env.RENTALS || !deviceId) return;
+  const key = `devlog:${deviceId}`;
+  const log = (await env.RENTALS.get(key, "json")) || { items: {} };
+  log.items[orderId] = entry;
+  const ids = Object.keys(log.items);
+  if (ids.length > DEVLOG_MAX) {
+    ids.sort((a, b) => (log.items[a].s || 0) - (log.items[b].s || 0));
+    for (const id of ids.slice(0, ids.length - DEVLOG_MAX)) delete log.items[id];
+  }
+  await env.RENTALS.put(key, JSON.stringify(log));
+}
+// Compact summary of a rental for the log. st: active | ended | failed
+function devlogEntry(rec, st) {
+  return { st, s: rec.startTs || null, e: rec.endTs || null, c: rec.chargedCents || 0, lost: !!rec.lost };
+}
+// Rebuild every machine log from history + active rentals (admin, one-off).
+async function rebuildDevlogs(env) {
+  const logs = {};
+  const add = (dev, id, e) => { if (!dev) return; (logs[dev] ||= { items: {} }).items[id] = e; };
+  for (const h of await listHistory(env)) add(h.deviceId, h.orderId, devlogEntry(h, h.status === "failed" ? "failed" : "ended"));
+  for (const r of await listRentals(env)) add(r.deviceId, r.orderId, devlogEntry(r, "active"));
+  for (const [dev, log] of Object.entries(logs)) await env.RENTALS.put(`devlog:${dev}`, JSON.stringify(log));
+  return Object.fromEntries(Object.entries(logs).map(([d, l]) => [d, Object.keys(l.items).length]));
+}
+
+// ─── Partner dashboard ────────────────────────────────────────────────────
+// partner:<token> = { name, devices: ["BJM12614"], sharePct: 30, createdTs }
+// The partner opens https://goatcharge.com/painel?k=<token> (no login).
+const TZ = "Europe/Lisbon";
+const dayFmt = new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" });
+const lisbonDay = (ts) => dayFmt.format(new Date(ts * 1000)); // "2026-12-08"
+
+async function partnerData(env, partner) {
+  const now = nowSec();
+  const share = Number(partner.sharePct) || 0;
+  const cut = (cents) => Math.round(cents * share / 100);
+  const today = lisbonDay(now);
+  const month = today.slice(0, 7);
+  const weekDays = new Set(Array.from({ length: 7 }, (_, i) => lisbonDay(now - i * 86400)));
+  const DAYS = 14;
+  const dayList = Array.from({ length: DAYS }, (_, i) => lisbonDay(now - (DAYS - 1 - i) * 86400));
+  const daily = Object.fromEntries(dayList.map(d => [d, { date: d, rentals: 0, grossCents: 0 }]));
+  const periods = { today: { rentals: 0, grossCents: 0 }, week: { rentals: 0, grossCents: 0 },
+                    month: { rentals: 0, grossCents: 0 }, all: { rentals: 0, grossCents: 0 } };
+  const rows = [];
+  const devices = [];
+  let activeNow = 0;
+  for (const deviceId of partner.devices || []) {
+    const log = (await env.RENTALS.get(`devlog:${deviceId}`, "json")) || { items: {} };
+    let active = 0;
+    for (const e of Object.values(log.items)) {
+      if (e.st === "failed") continue; // powerbank never came out, nothing billed
+      if (e.st === "active") { active++; rows.push({ deviceId, ...e }); continue; }
+      const day = lisbonDay(e.e || e.s || now);
+      const add = (b) => { b.rentals++; b.grossCents += e.c; };
+      add(periods.all);
+      if (day.slice(0, 7) === month) add(periods.month);
+      if (weekDays.has(day)) add(periods.week);
+      if (day === today) add(periods.today);
+      if (daily[day]) add(daily[day]);
+      rows.push({ deviceId, ...e });
+    }
+    activeNow += active;
+    let online = null, lastSeenTs = null;
+    try {
+      const st = await checkMachineOnline(env, deviceId);
+      online = st.online;
+      lastSeenTs = (await getCachedStatus(env, deviceId))?.ts || null;
+    } catch (_) {}
+    devices.push({ deviceId, online, lastSeenTs, activeNow: active });
+  }
+  for (const b of [...Object.values(periods), ...Object.values(daily)]) b.partnerCents = cut(b.grossCents);
+  rows.sort((a, b) => (b.e || b.s || 0) - (a.e || a.s || 0) || (b.st === "active") - (a.st === "active"));
+  const recent = rows.slice(0, 50).map(e => ({
+    deviceId: e.deviceId, status: e.st, startTs: e.s, endTs: e.e, lost: e.lost,
+    minutes: e.s ? Math.max(0, Math.round(((e.e || now) - e.s) / 60)) : null,
+    grossCents: e.st === "active" ? null : e.c, partnerCents: e.st === "active" ? null : cut(e.c),
+  }));
+  return { ok: true, name: partner.name, sharePct: share, timezone: TZ, now,
+           devices, activeNow, periods, daily: dayList.map(d => daily[d]), recent };
 }
 
 // Create an off-session PaymentIntent for one billed hour.
@@ -378,6 +469,8 @@ async function startRental(env, orderId, tradeNo, borrowTime, piObj) {
     startTs, lastChargeTs: startTs, chargedCents: 0, depositCents: holdCents, currency: "eur",
     holdOpen: true, holdCents,
   });
+  try { await devlogPut(env, pi.metadata?.deviceId, orderId, { st: "active", s: startTs, e: null, c: 0, lost: false }); }
+  catch (e) { console.log("devlog write failed →", orderId, String(e)); }
   await env.RENTALS.delete(`pending:${orderId}`);
   console.log("Rental started →", orderId, tradeNo);
 }
@@ -602,7 +695,7 @@ export default {
     if (p === "") p = "/";
 
     if (p === "/" && req.method === "GET")
-      return json({ ok: true, name: "goatcharge-api", version: "5.4" });
+      return json({ ok: true, name: "goatcharge-api", version: "5.5" });
 
     if (p === "/status" && req.method === "GET")
       return json({
@@ -650,6 +743,17 @@ export default {
 
     try {
       let m;
+
+      // ── GET /partner?k=TOKEN — partner dashboard data (read-only) ────
+      if (p === "/partner" && req.method === "GET") {
+        if (!env.RENTALS) return json({ error: "RENTALS KV not bound" }, 503);
+        const k = url.searchParams.get("k") || "";
+        const partner = /^[A-Za-z0-9]{16,64}$/.test(k) ? await env.RENTALS.get(`partner:${k}`, "json") : null;
+        if (!partner) return json({ ok: false, error: "invalid_link" }, 404);
+        const r = json(await partnerData(env, partner));
+        r.headers.set("Cache-Control", "no-store");
+        return r;
+      }
 
       // ── GET /cabinet/:qr ─────────────────────────────────────────────
       if ((m = p.match(/^\/cabinet\/([^/]+)$/)) && req.method === "GET") {
@@ -1007,6 +1111,49 @@ export default {
         if (b.fail) await failRental(env, b.orderId, "admin_cancelled");
         else await endRental(env, b.orderId, { returnTime: b.returnTime || null });
         return json({ ok: true, ended: b.orderId, history: await env.RENTALS.get(`history:${b.orderId}`, "json") });
+      }
+
+      // ── Admin: partners (dashboard links) ────────────────────────────
+      // POST /admin/partner {"name":"Café X","devices":["BJM12614","BJM12610"],"sharePct":30}
+      // → returns the private link to send to the partner. Pass "k" to edit one.
+      if (p === "/admin/partner" && req.method === "POST") {
+        if (!env.RENTALS) return json({ error: "RENTALS KV not bound" }, 503);
+        const b = await req.json().catch(() => ({}));
+        const devices = Array.isArray(b.devices) ? b.devices.map(String).filter(Boolean) : [];
+        const sharePct = Number(b.sharePct);
+        if (!b.name || !devices.length || !(sharePct >= 0 && sharePct <= 100))
+          return json({ error: "name, devices[] and sharePct (0-100) required" }, 400);
+        let k = b.k;
+        if (k && !(await env.RENTALS.get(`partner:${k}`))) return json({ error: "partner not found" }, 404);
+        if (!k) {
+          const bytes = crypto.getRandomValues(new Uint8Array(24));
+          k = Array.from(bytes, x => "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789"[x % 56]).join("");
+        }
+        const rec = { name: String(b.name), devices, sharePct, createdTs: nowSec() };
+        await env.RENTALS.put(`partner:${k}`, JSON.stringify(rec));
+        return json({ ok: true, k, ...rec, link: `https://goatcharge.com/painel?k=${k}` });
+      }
+      if (p === "/admin/partners" && req.method === "GET") {
+        if (!env.RENTALS) return json({ error: "RENTALS KV not bound" }, 503);
+        const out = [];
+        const list = await env.RENTALS.list({ prefix: "partner:" });
+        for (const key of list.keys) {
+          const v = await env.RENTALS.get(key.name, "json");
+          const k = key.name.slice(8);
+          if (v) out.push({ k, ...v, link: `https://goatcharge.com/painel?k=${k}` });
+        }
+        return json({ ok: true, partners: out });
+      }
+      if (p === "/admin/partner/delete" && req.method === "POST") {
+        const b = await req.json().catch(() => ({}));
+        if (!b.k) return json({ error: "k required" }, 400);
+        await env.RENTALS.delete(`partner:${b.k}`);
+        return json({ ok: true, deleted: b.k });
+      }
+      // Rebuild the per-machine logs from history (run once after deploying v5.5).
+      if (p === "/admin/partner/reindex" && req.method === "POST") {
+        if (!env.RENTALS) return json({ error: "RENTALS KV not bound" }, 503);
+        return json({ ok: true, machines: await rebuildDevlogs(env) });
       }
 
       // ── Admin: alerts (things that need a human) ─────────────────────
