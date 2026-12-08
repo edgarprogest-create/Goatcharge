@@ -395,7 +395,15 @@ async function makePartner(env, devices = ["BJM12610", "BJM12614"]) {
     body: JSON.stringify({ name: "Café Teste", devices, sharePct: 30 }) });
   assert.equal(r.status, 200, JSON.stringify(r.data));
   assert.match(r.data.link, /^https:\/\/goatcharge\.com\/painel\?k=[A-Za-z0-9]{24}$/);
+  assert.match(r.data.pin, /^\d{6}$/);
+  PINS[r.data.k] = r.data.pin;
   return r.data.k;
+}
+const PINS = {};
+// call a partner endpoint with that partner's PIN
+function pcall(env, path, opts = {}) {
+  const k = new URL(ORIGIN + path).searchParams.get("k");
+  return call(env, path, { ...opts, headers: { ...(opts.headers || {}), "x-pin": PINS[k] || "" } });
 }
 
 test("partner: needs admin to create, bad link is rejected", async () => {
@@ -411,14 +419,14 @@ test("partner: sees active rental live, then 30% of what was billed", async () =
   const k = await makePartner(env);
   const { orderId } = await payAndEject(env);
   S.orders.T1.borrowTime = "x";
-  let d = (await call(env, `/partner?k=${k}`)).data;
+  let d = (await pcall(env, `/partner?k=${k}`)).data;
   assert.equal(d.activeNow, 1);
   assert.equal(d.periods.today.grossCents, 0);
   assert.equal(d.recent[0].status, "active");
   advance(2 * 3600 + 30 * 60); returnNow();   // 6€
   await tick(env);
   assert.equal((await state(env, orderId)).chargedCents, 600);
-  d = (await call(env, `/partner?k=${k}`)).data;
+  d = (await pcall(env, `/partner?k=${k}`)).data;
   assert.equal(d.activeNow, 0);
   assert.equal(d.sharePct, 30);
   for (const p of ["today", "week", "month", "all"]) {
@@ -440,10 +448,10 @@ test("partner: failed ejections and other machines don't count", async () => {
   const k = await makePartner(env, ["BJM12610"]);
   const other = await makePartner(env, ["BJM99999"]);
   await payAndEject(env);
-  const d = (await call(env, `/partner?k=${k}`)).data;
+  const d = (await pcall(env, `/partner?k=${k}`)).data;
   assert.equal(d.periods.all.rentals, 0);
   assert.equal(d.recent.length, 0);
-  assert.equal((await call(env, `/partner?k=${other}`)).data.periods.all.rentals, 0);
+  assert.equal((await pcall(env, `/partner?k=${other}`)).data.periods.all.rentals, 0);
 });
 
 test("partner: reindex rebuilds the machine logs from history", async () => {
@@ -453,10 +461,10 @@ test("partner: reindex rebuilds the machine logs from history", async () => {
   S.orders.T1.borrowTime = "x";
   advance(30 * 60); returnNow(); await tick(env);
   env.RENTALS.m.delete("devlog:BJM12610");
-  assert.equal((await call(env, `/partner?k=${k}`)).data.periods.all.rentals, 0);
+  assert.equal((await pcall(env, `/partner?k=${k}`)).data.periods.all.rentals, 0);
   const r = await call(env, "/admin/partner/reindex?t=adm", { method: "POST" });
   assert.deepEqual(r.data.machines, { BJM12610: 1 });
-  const d = (await call(env, `/partner?k=${k}`)).data;
+  const d = (await pcall(env, `/partner?k=${k}`)).data;
   assert.equal(d.periods.all.grossCents, 200);
   assert.equal(d.periods.all.partnerCents, 60);
 });
@@ -467,30 +475,30 @@ test("partner: 'pedir saldo' emails once, admin marks paid, balance drops", asyn
   env.SEND_EMAIL = { async send(m) { sent.push(m); } };
   const k = await makePartner(env);
   // nothing earned yet → refused
-  let r = await call(env, `/partner/payout?k=${k}`, { method: "POST" });
+  let r = await pcall(env, `/partner/payout?k=${k}`, { method: "POST" });
   assert.equal(r.status, 400); assert.equal(r.data.error, "no_balance");
   await payAndEject(env);
   S.orders.T1.borrowTime = "x";
   advance(2 * 3600 + 30 * 60); returnNow(); await tick(env);     // 6€ → 1,80€
-  assert.equal((await call(env, `/partner?k=${k}`)).data.balanceCents, 180);
-  r = await call(env, `/partner/payout?k=${k}`, { method: "POST" });
+  assert.equal((await pcall(env, `/partner?k=${k}`)).data.balanceCents, 180);
+  r = await pcall(env, `/partner/payout?k=${k}`, { method: "POST" });
   assert.equal(r.data.ok, true); assert.equal(r.data.emailed, true);
   assert.equal(sent.length, 1);
   assert.equal(sent[0].to, "goatenergypartners@gmail.com");
   assert.equal(sent[0].from, "painel@goatcharge.com");
   assert.match(sent[0].subject, /Café Teste/); assert.match(sent[0].text, /1,80 €/);
   // pressing again doesn't send a second email
-  r = await call(env, `/partner/payout?k=${k}`, { method: "POST" });
+  r = await pcall(env, `/partner/payout?k=${k}`, { method: "POST" });
   assert.equal(r.data.already, true); assert.equal(sent.length, 1);
-  assert.equal((await call(env, `/partner?k=${k}`)).data.payoutRequest.cents, 180);
+  assert.equal((await pcall(env, `/partner?k=${k}`)).data.payoutRequest.cents, 180);
   // admin pays
   r = await call(env, "/admin/partner/paid?t=adm", { method: "POST", body: JSON.stringify({ k, cents: 180 }) });
   assert.equal(r.data.paidCents, 180);
-  const d = (await call(env, `/partner?k=${k}`)).data;
+  const d = (await pcall(env, `/partner?k=${k}`)).data;
   assert.equal(d.balanceCents, 0); assert.equal(d.payoutRequest, null); assert.equal(d.paidCents, 180);
   // editing the partner keeps what was paid
   await call(env, "/admin/partner?t=adm", { method: "POST", body: JSON.stringify({ k, name: "Café Teste", devices: ["BJM12610"], sharePct: 30 }) });
-  assert.equal((await call(env, `/partner?k=${k}`)).data.paidCents, 180);
+  assert.equal((await pcall(env, `/partner?k=${k}`)).data.paidCents, 180);
 });
 
 test("partner: payout request without email binding is still saved as alert", async () => {
@@ -499,8 +507,28 @@ test("partner: payout request without email binding is still saved as alert", as
   await payAndEject(env);
   S.orders.T1.borrowTime = "x";
   advance(30 * 60); returnNow(); await tick(env);
-  const r = await call(env, `/partner/payout?k=${k}`, { method: "POST" });
+  const r = await pcall(env, `/partner/payout?k=${k}`, { method: "POST" });
   assert.equal(r.data.ok, true); assert.equal(r.data.emailed, false);
   const alerts = (await call(env, "/admin/alerts?t=adm")).data.alerts;
   assert.ok(alerts.some(a => a.kind === "payout_request" && a.cents === 60));
+});
+
+test("partner: PIN required, wrong PIN counted, locked after 10 tries", async () => {
+  reset(); const env = makeEnv();
+  const k = await makePartner(env);
+  assert.equal((await call(env, `/partner?k=${k}`)).data.error, "pin_required");
+  const bad = PINS[k] === "000000" ? "111111" : "000000";
+  const r = await call(env, `/partner?k=${k}`, { headers: { "x-pin": bad } });
+  assert.equal(r.status, 401); assert.equal(r.data.triesLeft, 9);
+  assert.equal((await pcall(env, `/partner?k=${k}`)).status, 200);          // right PIN resets
+  for (let i = 0; i < 10; i++) await call(env, `/partner?k=${k}`, { headers: { "x-pin": bad } });
+  assert.equal((await pcall(env, `/partner?k=${k}`)).data.error, "pin_locked");
+  assert.equal((await call(env, `/partner/payout?k=${k}`, { method: "POST" })).status, 429);
+  // admin sets a new PIN → unlocked
+  const np = await call(env, "/admin/partner/pin?t=adm", { method: "POST", body: JSON.stringify({ k, pin: "246810" }) });
+  assert.equal(np.data.pin, "246810");
+  assert.equal((await call(env, `/partner?k=${k}`, { headers: { "x-pin": "246810" } })).status, 200);
+  // editing the partner keeps the PIN
+  await call(env, "/admin/partner?t=adm", { method: "POST", body: JSON.stringify({ k, name: "Café Teste", devices: ["BJM12610"], sharePct: 30 }) });
+  assert.equal((await call(env, `/partner?k=${k}`, { headers: { "x-pin": "246810" } })).status, 200);
 });

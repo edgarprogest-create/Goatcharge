@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0F2A5C">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="GC Partners">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="/painel.webmanifest">
+<link rel="apple-touch-icon" href="/painel-icon-180.png">
+<link rel="icon" type="image/png" href="/painel-icon-192.png">
 <title>GoatCharge Partners</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -81,6 +89,16 @@ td.strong span{background:var(--navy);color:#fff;border-radius:999px;padding:4px
 .btn:hover{filter:brightness(1.15)}
 .btn:disabled{background:var(--soft);color:var(--ink3);cursor:default;filter:none}
 .btn:focus-visible{outline:2px solid var(--bar);outline-offset:3px}
+.pin{max-width:380px;margin:12vh auto 0;text-align:center}
+.pin .logo{border:none;margin-bottom:8px}
+.pin h2{font-size:20px;font-weight:600;letter-spacing:-.02em;margin:18px 0 6px}
+.pin p{color:var(--ink2);font-size:14px;line-height:1.5}
+.pin input{display:block;width:100%;margin:22px 0 12px;font:inherit;font-size:28px;font-weight:600;letter-spacing:.5em;text-align:center;padding:14px 0 14px .5em;border:1px solid var(--line2);border-radius:16px;outline:none;font-variant-numeric:tabular-nums}
+.pin input:focus{border-color:var(--navy);box-shadow:0 0 0 3px var(--acc-soft)}
+.pin .btn{width:100%}
+.pin .perr{color:var(--bad);font-size:13px;min-height:20px;margin-top:10px}
+.install{font:inherit;font-size:12px;font-weight:500;color:var(--navy);background:var(--acc-soft);border:none;border-radius:999px;padding:8px 14px;cursor:pointer}
+.hrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 @media (max-width:720px){.hero{grid-template-columns:1fr}.hero .big{font-size:46px}.stats{grid-template-columns:1fr 1fr}.stats .stat:last-child{grid-column:span 2}.hide-sm{display:none}}
 </style>
 </head>
@@ -98,7 +116,7 @@ td.strong span{background:var(--navy);color:#fff;border-radius:999px;padding:4px
     <div>
       <h1 id="name"></h1>
     </div>
-    <div class="live"><span class="dot" id="dot"></span><span id="updated">—</span></div>
+    <div class="hrow"><button class="install" id="install" type="button" hidden>Instalar app</button><div class="live"><span class="dot" id="dot"></span><span id="updated">—</span></div></div>
   </header>
 
   <div class="tabs" role="group" aria-label="Período">
@@ -156,7 +174,13 @@ td.strong span{background:var(--navy);color:#fff;border-radius:999px;padding:4px
 <script>
 (() => {
   const API = "https://worker.goatcharge.com/partner";
-  const k = new URLSearchParams(location.search).get("k") || "";
+  const store = { get(n) { try { return localStorage.getItem(n); } catch (_) { return null; } },
+                  set(n, v) { try { v == null ? localStorage.removeItem(n) : localStorage.setItem(n, v); } catch (_) {} } };
+  const urlK = new URLSearchParams(location.search).get("k");
+  const k = urlK || store.get("gc_k") || "";
+  if (urlK) store.set("gc_k", urlK);              // the installed app opens /painel without ?k
+  let pin = store.get("gc_pin_" + k) || "";
+  const hdrs = () => (pin ? { "X-Pin": pin } : {});
   const app = document.getElementById("app");
   const PERIOD_LABEL = { today: "hoje", week: "últimos 7 dias", month: "este mês", all: "desde o início" };
   const eur = new Intl.NumberFormat("pt-PT", { style: "currency", currency: "EUR" });
@@ -332,7 +356,7 @@ td.strong span{background:var(--navy);color:#fff;border-radius:999px;padding:4px
     if (!confirm(`Pedir o pagamento de ${fmt(data.balanceCents)}?`)) return;
     sending = true; renderPayout();
     try {
-      const r = await fetch(`${API}/payout?k=${encodeURIComponent(k)}`, { method: "POST" });
+      const r = await fetch(`${API}/payout?k=${encodeURIComponent(k)}`, { method: "POST", headers: hdrs() });
       const j = await r.json().catch(() => null);
       sending = false;
       if (j && j.ok) { data.payoutRequest = j.payoutRequest; renderPayout(); }
@@ -362,32 +386,91 @@ td.strong span{background:var(--navy);color:#fff;border-radius:999px;padding:4px
       : s < 5 ? "Ao vivo · atualizado agora" : `Ao vivo · atualizado há ${s} s`;
   }
 
+  function showPin(errText) {
+    built = false;
+    app.textContent = "";
+    const box = el("form", "pin");
+    const logo = el("div", "logo");
+    logo.append(el("div", "mark", "GOATCHARGE"), el("div", "sub", "PARTNERS"));
+    const input = el("input");
+    Object.assign(input, { type: "password", inputMode: "numeric", autocomplete: "off", maxLength: 6, pattern: "[0-9]{6}", required: true, placeholder: "••••••" });
+    input.setAttribute("aria-label", "Código de acesso");
+    const btn = el("button", "btn", "Entrar"); btn.type = "submit";
+    const perr = el("div", "perr", errText || ""); perr.setAttribute("aria-live", "polite");
+    box.append(logo, el("h2", null, "Código de acesso"),
+      el("p", null, "Introduza o código de 6 dígitos que recebeu da GoatCharge. Só é pedido uma vez neste telemóvel."),
+      input, btn, perr);
+    box.addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      const v = input.value.replace(/\D/g, "");
+      if (v.length !== 6) { perr.textContent = "O código tem 6 dígitos."; return; }
+      pin = v; btn.disabled = true; btn.textContent = "A entrar…";
+      await load();
+    });
+    app.append(box);
+    setTimeout(() => input.focus(), 50);
+  }
+
   async function load() {
     try {
-      const r = await fetch(`${API}?k=${encodeURIComponent(k)}`, { cache: "no-store" });
+      const r = await fetch(`${API}?k=${encodeURIComponent(k)}`, { cache: "no-store", headers: hdrs() });
       const j = await r.json().catch(() => null);
       if (r.status === 404 || (j && j.error === "invalid_link")) {
+        store.set("gc_k", null);
         showError("Link inválido", "Este link do painel não existe ou foi desativado. Peça um novo à GoatCharge.");
         return false;
       }
+      if (j && j.error === "pin_locked") {
+        showError("Painel bloqueado", "Demasiadas tentativas com o código errado. Tente outra vez dentro de 15 minutos.");
+        return false;
+      }
+      if (j && (j.error === "pin_required" || j.error === "pin_wrong")) {
+        store.set("gc_pin_" + k, null);
+        const had = !!pin; pin = "";
+        showPin(j.error === "pin_wrong" && had ? `Código errado. Restam ${j.triesLeft} tentativas.` : "");
+        return false;
+      }
       if (!r.ok || !j || !j.ok) throw new Error("bad response");
+      if (pin) store.set("gc_pin_" + k, pin);
       data = j; lastOk = Date.now(); render(); tickLabel();
+      startTimers();
     } catch (e) {
       if (!built) showError("Sem ligação", "Não foi possível carregar os dados. Vamos tentar outra vez dentro de 30 segundos.");
+      startTimers();
     }
     return true;
   }
+
+  let timers = false;
+  function startTimers() {
+    if (timers) return; timers = true;
+    setInterval(() => { if (!document.hidden && (built || !data)) load(); }, 30000);
+    setInterval(tickLabel, 1000);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden && built) load(); });
+  }
+
+  // "Instalar app": Android/desktop Chrome gives a prompt; iPhone needs the Share menu.
+  let deferred = null;
+  const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferred = e; showInstall(); });
+  function showInstall() {
+    const b = $("install"); if (!b || standalone) return;
+    if (!deferred && !isIOS) return;
+    b.hidden = false;
+    b.onclick = async () => {
+      if (deferred) { deferred.prompt(); await deferred.userChoice.catch(() => null); deferred = null; b.hidden = true; }
+      else alert("Para instalar no iPhone: toque em Partilhar (o quadrado com a seta) e depois em \"Adicionar ao ecrã principal\".");
+    };
+  }
+  const _build = build;
+  build = function () { _build(); showInstall(); };
 
   if (!/^[A-Za-z0-9]{16,64}$/.test(k)) {
     showError("Link inválido", "Abra o painel com o link pessoal que recebeu da GoatCharge.");
     return;
   }
-  load().then(ok => {
-    if (!ok) return;
-    setInterval(() => { if (!document.hidden) load(); }, 30000);
-    setInterval(tickLabel, 1000);
-    document.addEventListener("visibilitychange", () => { if (!document.hidden) load(); });
-  });
+  load();
 })();
 </script>
 </body>
