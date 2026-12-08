@@ -421,18 +421,23 @@ async function sendEmail(env, to, subject, text) {
   ].join("\r\n");
   // New Cloudflare Email Service API: send({ from, to, subject, text }).
   try {
-    await env.SEND_EMAIL.send({ from: PAYOUT_EMAIL_FROM, to, subject, text });
+    const res = await env.SEND_EMAIL.send({ from: PAYOUT_EMAIL_FROM, to, subject, text });
+    console.log("sendEmail (object) →", to, JSON.stringify(res ?? null));
+    sendEmail.last = { api: "object", result: res ?? null };
     return true;
   } catch (e) {
     console.log("sendEmail (object) failed →", String(e.message || e));
+    sendEmail.last = { api: "object", error: String(e.message || e) };
   }
   // Older Email Routing API: send(new EmailMessage(from, to, rawMime)).
   try {
     const EmailMessage = env.__EmailMessage || (await import("cloudflare:email")).EmailMessage;
-    await env.SEND_EMAIL.send(new EmailMessage(PAYOUT_EMAIL_FROM, to, raw));
+    const res = await env.SEND_EMAIL.send(new EmailMessage(PAYOUT_EMAIL_FROM, to, raw));
+    sendEmail.last = { api: "raw", result: res ?? null, objectError: sendEmail.last?.error };
     return true;
   } catch (e) {
     console.log("sendEmail (raw) failed →", String(e.message || e));
+    sendEmail.last = { api: "raw", error: String(e.message || e), objectError: sendEmail.last?.error };
     return false;
   }
 }
@@ -1253,7 +1258,7 @@ export default {
       // Send a test email to check the SEND_EMAIL binding.
       if (p === "/admin/email-test" && req.method === "POST") {
         const ok = await sendEmail(env, PAYOUT_EMAIL_TO, "Teste GoatCharge", "Se recebeste isto, os emails do painel funcionam.");
-        return json({ ok, binding: !!env.SEND_EMAIL });
+        return json({ ok, binding: !!env.SEND_EMAIL, from: PAYOUT_EMAIL_FROM, to: PAYOUT_EMAIL_TO, detail: sendEmail.last || null });
       }
       // Rebuild the per-machine logs from history (run once after deploying v5.5).
       if (p === "/admin/partner/reindex" && req.method === "POST") {
