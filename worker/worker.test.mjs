@@ -465,7 +465,6 @@ test("partner: 'pedir saldo' emails once, admin marks paid, balance drops", asyn
   reset(); const env = makeEnv();
   const sent = [];
   env.SEND_EMAIL = { async send(m) { sent.push(m); } };
-  env.__EmailMessage = class { constructor(from, to, raw) { Object.assign(this, { from, to, raw }); } };
   const k = await makePartner(env);
   // nothing earned yet → refused
   let r = await call(env, `/partner/payout?k=${k}`, { method: "POST" });
@@ -478,8 +477,8 @@ test("partner: 'pedir saldo' emails once, admin marks paid, balance drops", asyn
   assert.equal(r.data.ok, true); assert.equal(r.data.emailed, true);
   assert.equal(sent.length, 1);
   assert.equal(sent[0].to, "goatenergypartners@gmail.com");
-  const body = Buffer.from(sent[0].raw.split("\r\n\r\n")[1].replace(/\r\n/g, ""), "base64").toString("utf8");
-  assert.match(body, /Café Teste/); assert.match(body, /1,80 €/);
+  assert.equal(sent[0].from, "painel@goatcharge.com");
+  assert.match(sent[0].subject, /Café Teste/); assert.match(sent[0].text, /1,80 €/);
   // pressing again doesn't send a second email
   r = await call(env, `/partner/payout?k=${k}`, { method: "POST" });
   assert.equal(r.data.already, true); assert.equal(sent.length, 1);

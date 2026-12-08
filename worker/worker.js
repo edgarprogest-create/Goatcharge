@@ -419,12 +419,20 @@ async function sendEmail(env, to, subject, text) {
     "",
     b64utf8(text).replace(/.{1,76}/g, "$&\r\n"),
   ].join("\r\n");
+  // New Cloudflare Email Service API: send({ from, to, subject, text }).
+  try {
+    await env.SEND_EMAIL.send({ from: PAYOUT_EMAIL_FROM, to, subject, text });
+    return true;
+  } catch (e) {
+    console.log("sendEmail (object) failed →", String(e.message || e));
+  }
+  // Older Email Routing API: send(new EmailMessage(from, to, rawMime)).
   try {
     const EmailMessage = env.__EmailMessage || (await import("cloudflare:email")).EmailMessage;
     await env.SEND_EMAIL.send(new EmailMessage(PAYOUT_EMAIL_FROM, to, raw));
     return true;
   } catch (e) {
-    console.log("sendEmail failed →", String(e.message || e));
+    console.log("sendEmail (raw) failed →", String(e.message || e));
     return false;
   }
 }
