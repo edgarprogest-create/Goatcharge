@@ -101,7 +101,13 @@ td.strong span{background:var(--navy);color:#fff;border-radius:999px;padding:4px
 .pin .perr{color:var(--bad);font-size:13px;min-height:20px;margin-top:10px}
 .install{font:inherit;font-size:12px;font-weight:500;color:var(--navy);background:var(--acc-soft);border:none;border-radius:999px;padding:8px 14px;cursor:pointer}
 .hrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-@media (max-width:720px){.hero{grid-template-columns:1fr}.hero .big{font-size:46px}.stats{grid-template-columns:1fr 1fr}.stats .stat:last-child{grid-column:span 2}.hide-sm{display:none}}
+@media (max-width:720px){.hero{grid-template-columns:1fr}.hero .big{font-size:46px}.stats{grid-template-columns:1fr 1fr}.stats .stat:last-child{grid-column:span 2}.hide-sm{display:none}
+.wrap{padding:20px 14px 48px}.card{padding:18px 16px;border-radius:18px}
+table{font-size:13px}th{font-size:11px;padding:6px 4px 8px}td{padding:11px 4px}
+td:first-child,th:first-child{padding-left:0}td:last-child,th:last-child{padding-right:0}
+td.strong span{padding:3px 8px}.tag{padding:3px 8px;font-size:10px}
+.hero .big{margin:12px 0 10px}.stat .v{font-size:26px}}
+.tscroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
 </style>
 </head>
 <body>
@@ -302,7 +308,7 @@ td.strong span{background:var(--navy);color:#fff;border-radius:999px;padding:4px
     // table view
     const t = $("daytable"); t.textContent = "";
     const tb = el("table"); tb.style.marginTop = "16px";
-    const hr = el("tr"); ["Dia", "Alugueres", "Faturação", "Os seus ganhos"].forEach((h, j) => hr.append(el("th", j ? "r" : "", h)));
+    const hr = el("tr"); ["Dia", "Alug.", "Faturação", "Ganhos"].forEach((h, j) => hr.append(el("th", j ? "r" : "", h)));
     tb.append(hr);
     for (const d of [...days].reverse()) {
       const tr = el("tr");
@@ -310,7 +316,7 @@ td.strong span{background:var(--navy);color:#fff;border-radius:999px;padding:4px
                 el("td", "r num", fmt(d.grossCents)), el("td", "r num strong", fmt(d.partnerCents)));
       tb.append(tr);
     }
-    t.append(tb);
+    const sc = el("div", "tscroll"); sc.append(tb); t.append(sc);
   }
 
   function renderRecent() {
@@ -318,7 +324,7 @@ td.strong span{background:var(--navy);color:#fff;border-radius:999px;padding:4px
     if (!data.recent.length) { box.append(el("p", "empty", "Ainda não há alugueres. Assim que alguém alugar, aparece aqui.")); return; }
     const tb = el("table");
     const hr = el("tr");
-    [["Início", ""], ["Máquina", "hide-sm"], ["Duração", "r"], ["Cobrado", "r"], ["Os seus ganhos", "r"]]
+    [["Início", ""], ["Máquina", "hide-sm"], ["Duração", "r"], ["Cobrado", "r"], ["Ganhos", "r"]]
       .forEach(([h, c]) => hr.append(el("th", c, h)));
     tb.append(hr);
     for (const r of data.recent) {
@@ -336,7 +342,7 @@ td.strong span{background:var(--navy);color:#fff;border-radius:999px;padding:4px
       }
       tb.append(tr);
     }
-    box.append(tb);
+    const sc = el("div", "tscroll"); sc.append(tb); box.append(sc);
   }
 
   let sending = false;
