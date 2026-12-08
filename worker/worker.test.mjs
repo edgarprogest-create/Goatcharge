@@ -460,3 +460,48 @@ test("partner: reindex rebuilds the machine logs from history", async () => {
   assert.equal(d.periods.all.grossCents, 200);
   assert.equal(d.periods.all.partnerCents, 60);
 });
+
+test("partner: 'pedir saldo' emails once, admin marks paid, balance drops", async () => {
+  reset(); const env = makeEnv();
+  const sent = [];
+  env.SEND_EMAIL = { async send(m) { sent.push(m); } };
+  env.__EmailMessage = class { constructor(from, to, raw) { Object.assign(this, { from, to, raw }); } };
+  const k = await makePartner(env);
+  // nothing earned yet → refused
+  let r = await call(env, `/partner/payout?k=${k}`, { method: "POST" });
+  assert.equal(r.status, 400); assert.equal(r.data.error, "no_balance");
+  await payAndEject(env);
+  S.orders.T1.borrowTime = "x";
+  advance(2 * 3600 + 30 * 60); returnNow(); await tick(env);     // 6€ → 1,80€
+  assert.equal((await call(env, `/partner?k=${k}`)).data.balanceCents, 180);
+  r = await call(env, `/partner/payout?k=${k}`, { method: "POST" });
+  assert.equal(r.data.ok, true); assert.equal(r.data.emailed, true);
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0].to, "goatenergypartners@gmail.com");
+  const body = Buffer.from(sent[0].raw.split("\r\n\r\n")[1].replace(/\r\n/g, ""), "base64").toString("utf8");
+  assert.match(body, /Café Teste/); assert.match(body, /1,80 €/);
+  // pressing again doesn't send a second email
+  r = await call(env, `/partner/payout?k=${k}`, { method: "POST" });
+  assert.equal(r.data.already, true); assert.equal(sent.length, 1);
+  assert.equal((await call(env, `/partner?k=${k}`)).data.payoutRequest.cents, 180);
+  // admin pays
+  r = await call(env, "/admin/partner/paid?t=adm", { method: "POST", body: JSON.stringify({ k, cents: 180 }) });
+  assert.equal(r.data.paidCents, 180);
+  const d = (await call(env, `/partner?k=${k}`)).data;
+  assert.equal(d.balanceCents, 0); assert.equal(d.payoutRequest, null); assert.equal(d.paidCents, 180);
+  // editing the partner keeps what was paid
+  await call(env, "/admin/partner?t=adm", { method: "POST", body: JSON.stringify({ k, name: "Café Teste", devices: ["BJM12610"], sharePct: 30 }) });
+  assert.equal((await call(env, `/partner?k=${k}`)).data.paidCents, 180);
+});
+
+test("partner: payout request without email binding is still saved as alert", async () => {
+  reset(); const env = makeEnv();
+  const k = await makePartner(env);
+  await payAndEject(env);
+  S.orders.T1.borrowTime = "x";
+  advance(30 * 60); returnNow(); await tick(env);
+  const r = await call(env, `/partner/payout?k=${k}`, { method: "POST" });
+  assert.equal(r.data.ok, true); assert.equal(r.data.emailed, false);
+  const alerts = (await call(env, "/admin/alerts?t=adm")).data.alerts;
+  assert.ok(alerts.some(a => a.kind === "payout_request" && a.cents === 60));
+});

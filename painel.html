@@ -73,6 +73,13 @@ td.strong span{background:var(--navy);color:#fff;border-radius:999px;padding:4px
 .err .brand{justify-content:center}
 .err h2{font-size:22px;margin:14px 0 8px;letter-spacing:-.02em}
 .err p{color:var(--ink2);font-size:14px;line-height:1.6}
+.payout{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:14px}
+.payout .v{font-size:30px;font-weight:600;letter-spacing:-.03em;margin-top:8px}
+.payout .msg{font-size:13px;color:var(--ink2);margin-top:6px}
+.btn{font:inherit;font-size:15px;font-weight:600;background:var(--navy);color:#fff;border:none;border-radius:999px;padding:14px 26px;cursor:pointer}
+.btn:hover{filter:brightness(1.15)}
+.btn:disabled{background:var(--soft);color:var(--ink3);cursor:default;filter:none}
+.btn:focus-visible{outline:2px solid var(--bar);outline-offset:3px}
 @media (max-width:720px){.hero{grid-template-columns:1fr}.hero .big{font-size:46px}.stats{grid-template-columns:1fr 1fr}.stats .stat:last-child{grid-column:span 2}.hide-sm{display:none}}
 </style>
 </head>
@@ -107,6 +114,15 @@ td.strong span{background:var(--navy);color:#fff;border-radius:999px;padding:4px
       <div class="label">Máquinas</div>
       <div class="machines" id="machines"></div>
     </div>
+  </div>
+
+  <div class="card payout">
+    <div>
+      <div class="label">Saldo disponível para receber</div>
+      <div class="v num" id="balance">—</div>
+      <div class="msg" id="pmsg" aria-live="polite"></div>
+    </div>
+    <button class="btn" id="payBtn" type="button">Pedir saldo</button>
   </div>
 
   <div class="stats">
@@ -172,6 +188,7 @@ td.strong span{background:var(--navy);color:#fff;border-radius:999px;padding:4px
       $("toggle").setAttribute("aria-expanded", String(open));
       $("toggle").textContent = open ? "Esconder tabela" : "Ver em tabela";
     });
+    $("payBtn").addEventListener("click", askPayout);
     built = true;
   }
 
@@ -291,13 +308,43 @@ td.strong span{background:var(--navy);color:#fff;border-radius:999px;padding:4px
     box.append(tb);
   }
 
+  let sending = false;
+  function renderPayout() {
+    $("balance").textContent = fmt(data.balanceCents);
+    const btn = $("payBtn"), msg = $("pmsg"), pr = data.payoutRequest;
+    if (pr) {
+      btn.disabled = true; btn.textContent = "Pedido enviado";
+      msg.textContent = `Pediu ${fmt(pr.cents)} em ${dt.format(new Date(pr.ts * 1000))}. Vamos tratar do pagamento em breve.`;
+    } else if (!data.balanceCents) {
+      btn.disabled = true; btn.textContent = "Pedir saldo";
+      msg.textContent = data.paidCents ? `Já recebeu ${fmt(data.paidCents)} no total.` : "Ainda não há saldo para pedir.";
+    } else {
+      btn.disabled = sending; btn.textContent = sending ? "A enviar…" : "Pedir saldo";
+      msg.textContent = data.paidCents ? `Já recebeu ${fmt(data.paidCents)} no total.` : "";
+    }
+  }
+  async function askPayout() {
+    if (sending || !data || !data.balanceCents || data.payoutRequest) return;
+    if (!confirm(`Pedir o pagamento de ${fmt(data.balanceCents)}?`)) return;
+    sending = true; renderPayout();
+    try {
+      const r = await fetch(`${API}/payout?k=${encodeURIComponent(k)}`, { method: "POST" });
+      const j = await r.json().catch(() => null);
+      sending = false;
+      if (j && j.ok) { data.payoutRequest = j.payoutRequest; renderPayout(); }
+      else { renderPayout(); $("pmsg").textContent = "Não foi possível enviar o pedido. Tente outra vez."; }
+    } catch (e) {
+      sending = false; renderPayout(); $("pmsg").textContent = "Sem ligação. Tente outra vez.";
+    }
+  }
+
   function render() {
     if (!built) build();
     document.title = `${data.name} · Painel GoatCharge`;
     $("name").textContent = data.name;
     $("share").textContent = `${data.sharePct}%`;
     $("active").textContent = data.activeNow;
-    renderPeriod(); renderMachines(); renderChart(); renderRecent();
+    renderPeriod(); renderPayout(); renderMachines(); renderChart(); renderRecent();
   }
 
   function tickLabel() {
