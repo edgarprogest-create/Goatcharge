@@ -16,7 +16,7 @@
 <title>GoatCharge Partners</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@400;500;700;800&display=swap">
 <style>
 :root{--bg:#FFFFFF;--card:#FFFFFF;--soft:#F5F5F5;--ink:#141414;--ink2:#6B6B6B;--ink3:#9A9A9A;--line:#EEEEEE;--line2:#E2E2E2;--acc:#0F2A5C;--acc-soft:#E8EEF8;--bar:#2B55B8;--navy:#0F2A5C;--ok:#1FA463;--bad:#D93025;--shadow:0 1px 2px rgba(0,0,0,.04)}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -26,7 +26,9 @@ body{background:var(--bg);color:var(--ink);font-family:'Inter',system-ui,-apple-
 .wrap{max-width:1000px;margin:0 auto;padding:28px 20px 60px}
 header{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:22px}
 .logo{display:flex;flex-direction:column;align-items:center;gap:10px;padding:8px 0 26px;margin-bottom:22px;border-bottom:1px solid var(--line)}
-.logo .mark{font-family:'Montserrat',system-ui,sans-serif;font-size:30px;font-weight:400;letter-spacing:.02em;color:var(--ink);line-height:1}
+.logo .mark{font-family:'Montserrat',system-ui,sans-serif;font-size:30px;font-weight:800;letter-spacing:-.01em;color:#111;line-height:1;display:flex;flex-direction:column;align-items:stretch}
+.logo .mark::before{content:"";height:5px;border-radius:99px;background:#2B9A48;margin-bottom:16px}
+.logo .mark b{color:#2B9A48;font-weight:800}
 .logo .sub{font-family:'Montserrat',system-ui,sans-serif;font-size:11px;font-weight:500;letter-spacing:.42em;margin-right:-.42em;color:var(--ink3)}
 h1{font-size:32px;font-weight:600;letter-spacing:-.03em;margin-top:0;color:var(--ink)}
 .live{font-size:12px;color:var(--ink2);display:flex;align-items:center;gap:8px;background:var(--soft);border-radius:999px;padding:8px 14px}
@@ -109,7 +111,7 @@ td.strong span{background:var(--navy);color:#fff;border-radius:999px;padding:4px
 
 <template id="tpl">
   <div class="logo" role="img" aria-label="GoatCharge Partners">
-    <div class="mark">GOATCHARGE</div>
+    <div class="mark"><span>GOAT <b>Charge</b></span></div>
     <div class="sub">PARTNERS</div>
   </div>
   <header>
@@ -198,7 +200,8 @@ td.strong span{background:var(--navy);color:#fff;border-radius:999px;padding:4px
   function showError(title, msg) {
     app.textContent = "";
     const box = el("div", "err");
-    box.append(el("div", "brand", "GOATCHARGE"), el("h2", null, title), el("p", null, msg));
+    const lg = el("div", "logo"); lg.style.border = "none"; lg.style.margin = "0"; const mk = el("div", "mark"); const sp = el("span", null, "GOAT "); sp.append(el("b", null, "Charge")); mk.append(sp); lg.append(mk);
+    box.append(lg, el("h2", null, title), el("p", null, msg));
     app.append(box);
   }
 
@@ -391,7 +394,8 @@ td.strong span{background:var(--navy);color:#fff;border-radius:999px;padding:4px
     app.textContent = "";
     const box = el("form", "pin");
     const logo = el("div", "logo");
-    logo.append(el("div", "mark", "GOATCHARGE"), el("div", "sub", "PARTNERS"));
+    const mk = el("div", "mark"); const sp = el("span", null, "GOAT "); sp.append(el("b", null, "Charge")); mk.append(sp);
+    logo.append(mk, el("div", "sub", "PARTNERS"));
     const input = el("input");
     Object.assign(input, { type: "password", inputMode: "numeric", autocomplete: "off", maxLength: 6, pattern: "[0-9]{6}", required: true, placeholder: "••••••" });
     input.setAttribute("aria-label", "Código de acesso");
