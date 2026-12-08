@@ -388,3 +388,75 @@ test("after the promo: back to 5€ hold and 2€/hour", async () => {
 });
 
 test.after(() => { Date.now = realNow; });
+
+// ── partner dashboard ───────────────────────────────────────────────────
+async function makePartner(env, devices = ["BJM12610", "BJM12614"]) {
+  const r = await call(env, "/admin/partner?t=adm", { method: "POST",
+    body: JSON.stringify({ name: "Café Teste", devices, sharePct: 30 }) });
+  assert.equal(r.status, 200, JSON.stringify(r.data));
+  assert.match(r.data.link, /^https:\/\/goatcharge\.com\/painel\?k=[A-Za-z0-9]{24}$/);
+  return r.data.k;
+}
+
+test("partner: needs admin to create, bad link is rejected", async () => {
+  reset(); const env = makeEnv();
+  const r = await call(env, "/admin/partner", { method: "POST", body: JSON.stringify({ name: "x", devices: ["BJM12610"], sharePct: 30 }) });
+  assert.equal(r.status, 401);
+  assert.equal((await call(env, "/partner?k=nope")).status, 404);
+  assert.equal((await call(env, "/partner?k=AAAAAAAAAAAAAAAAAAAAAAAA")).status, 404);
+});
+
+test("partner: sees active rental live, then 30% of what was billed", async () => {
+  reset(); const env = makeEnv();
+  const k = await makePartner(env);
+  const { orderId } = await payAndEject(env);
+  S.orders.T1.borrowTime = "x";
+  let d = (await call(env, `/partner?k=${k}`)).data;
+  assert.equal(d.activeNow, 1);
+  assert.equal(d.periods.today.grossCents, 0);
+  assert.equal(d.recent[0].status, "active");
+  advance(2 * 3600 + 30 * 60); returnNow();   // 6€
+  await tick(env);
+  assert.equal((await state(env, orderId)).chargedCents, 600);
+  d = (await call(env, `/partner?k=${k}`)).data;
+  assert.equal(d.activeNow, 0);
+  assert.equal(d.sharePct, 30);
+  for (const p of ["today", "week", "month", "all"]) {
+    assert.equal(d.periods[p].rentals, 1, p);
+    assert.equal(d.periods[p].grossCents, 600, p);
+    assert.equal(d.periods[p].partnerCents, 180, p);
+  }
+  assert.equal(d.daily.length, 14);
+  assert.equal(d.daily.at(-1).partnerCents, 180);
+  assert.equal(d.recent[0].status, "ended");
+  assert.equal(d.recent[0].minutes, 150);
+  assert.equal(d.recent[0].partnerCents, 180);
+  assert.ok(!("orderId" in d.recent[0]), "order ids are not exposed");
+  assert.equal(d.devices.find(x => x.deviceId === "BJM12610").online, true);
+});
+
+test("partner: failed ejections and other machines don't count", async () => {
+  reset({ bajieRent: "error" }); const env = makeEnv();
+  const k = await makePartner(env, ["BJM12610"]);
+  const other = await makePartner(env, ["BJM99999"]);
+  await payAndEject(env);
+  const d = (await call(env, `/partner?k=${k}`)).data;
+  assert.equal(d.periods.all.rentals, 0);
+  assert.equal(d.recent.length, 0);
+  assert.equal((await call(env, `/partner?k=${other}`)).data.periods.all.rentals, 0);
+});
+
+test("partner: reindex rebuilds the machine logs from history", async () => {
+  reset(); const env = makeEnv();
+  const k = await makePartner(env);
+  await payAndEject(env);
+  S.orders.T1.borrowTime = "x";
+  advance(30 * 60); returnNow(); await tick(env);
+  env.RENTALS.m.delete("devlog:BJM12610");
+  assert.equal((await call(env, `/partner?k=${k}`)).data.periods.all.rentals, 0);
+  const r = await call(env, "/admin/partner/reindex?t=adm", { method: "POST" });
+  assert.deepEqual(r.data.machines, { BJM12610: 1 });
+  const d = (await call(env, `/partner?k=${k}`)).data;
+  assert.equal(d.periods.all.grossCents, 200);
+  assert.equal(d.periods.all.partnerCents, 60);
+});

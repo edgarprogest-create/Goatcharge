@@ -8,3 +8,8 @@
 # Long-cache the main HTML for a day, the bundler stamps a hash
 /index.html
   Cache-Control: public, max-age=300, must-revalidate
+
+# Partner dashboard: private, never cached
+/painel
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow
