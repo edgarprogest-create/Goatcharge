@@ -391,8 +391,74 @@ async function partnerData(env, partner) {
     minutes: e.s ? Math.max(0, Math.round(((e.e || now) - e.s) / 60)) : null,
     grossCents: e.st === "active" ? null : e.c, partnerCents: e.st === "active" ? null : cut(e.c),
   }));
+  // Balance = everything earned so far minus what GoatCharge already paid out.
+  const paidCents = partner.paidCents || 0;
   return { ok: true, name: partner.name, sharePct: share, timezone: TZ, now,
-           devices, activeNow, periods, daily: dayList.map(d => daily[d]), recent };
+           devices, activeNow, periods, daily: dayList.map(d => daily[d]), recent,
+           paidCents, balanceCents: Math.max(0, periods.all.partnerCents - paidCents),
+           payoutRequest: partner.payoutRequest || null };
+}
+
+// ─── Email (Cloudflare Email Routing "send_email" binding) ───────────────
+// Binding name: SEND_EMAIL. The destination must be a verified address in
+// Email Routing of goatcharge.com. Without the binding we only log + alert.
+const PAYOUT_EMAIL_TO   = "goatenergypartners@gmail.com";
+const PAYOUT_EMAIL_FROM = "painel@goatcharge.com";
+const b64utf8 = (str) => btoa(String.fromCharCode(...new TextEncoder().encode(str)));
+async function sendEmail(env, to, subject, text) {
+  if (!env.SEND_EMAIL) { console.log("sendEmail: no SEND_EMAIL binding →", subject); return false; }
+  const raw = [
+    `From: GoatCharge Painel <${PAYOUT_EMAIL_FROM}>`,
+    `To: ${to}`,
+    `Subject: =?UTF-8?B?${b64utf8(subject)}?=`,
+    `Message-ID: <${crypto.randomUUID()}@goatcharge.com>`,
+    `Date: ${new Date().toUTCString()}`,
+    "MIME-Version: 1.0",
+    "Content-Type: text/plain; charset=utf-8",
+    "Content-Transfer-Encoding: base64",
+    "",
+    b64utf8(text).replace(/.{1,76}/g, "$&\r\n"),
+  ].join("\r\n");
+  try {
+    const EmailMessage = env.__EmailMessage || (await import("cloudflare:email")).EmailMessage;
+    await env.SEND_EMAIL.send(new EmailMessage(PAYOUT_EMAIL_FROM, to, raw));
+    return true;
+  } catch (e) {
+    console.log("sendEmail failed →", String(e.message || e));
+    return false;
+  }
+}
+const eurTxt = (c) => (c / 100).toFixed(2).replace(".", ",") + " €";
+const lisbonTime = (ts) => new Date(ts * 1000).toLocaleString("pt-PT", { timeZone: TZ });
+
+// Partner asks to be paid. One open request at a time; you close it with
+// POST /admin/partner/paid once the money is sent.
+async function requestPayout(env, k, partner) {
+  if (partner.payoutRequest) return { ok: true, already: true, payoutRequest: partner.payoutRequest };
+  const d = await partnerData(env, partner);
+  if (d.balanceCents <= 0) return { ok: false, error: "no_balance" };
+  const req = { ts: nowSec(), cents: d.balanceCents };
+  partner.payoutRequest = req;
+  await env.RENTALS.put(`partner:${k}`, JSON.stringify(partner));
+  const subject = `Pedido de saldo: ${partner.name} — ${eurTxt(req.cents)}`;
+  const text = [
+    `O parceiro ${partner.name} pediu o pagamento do saldo.`,
+    "",
+    `Valor pedido: ${eurTxt(req.cents)}`,
+    `Pedido em: ${lisbonTime(req.ts)}`,
+    `Máquinas: ${(partner.devices || []).join(", ")}`,
+    `Parte do parceiro: ${partner.sharePct}%`,
+    `Total ganho até hoje: ${eurTxt(d.periods.all.partnerCents)}`,
+    `Já pago antes: ${eurTxt(d.paidCents)}`,
+    "",
+    `Painel: https://goatcharge.com/painel?k=${k}`,
+    "",
+    "Depois de pagares, marca como pago (PowerShell):",
+    `Invoke-RestMethod -Method Post "https://worker.goatcharge.com/admin/partner/paid?t=SEU_TOKEN" -ContentType "application/json" -Body '{"k":"${k}","cents":${req.cents}}'`,
+  ].join("\n");
+  const emailed = await sendEmail(env, PAYOUT_EMAIL_TO, subject, text);
+  await alert(env, "payout_request", { partner: partner.name, k, cents: req.cents, emailed });
+  return { ok: true, emailed, payoutRequest: req };
 }
 
 // Create an off-session PaymentIntent for one billed hour.
@@ -695,7 +761,7 @@ export default {
     if (p === "") p = "/";
 
     if (p === "/" && req.method === "GET")
-      return json({ ok: true, name: "goatcharge-api", version: "5.5" });
+      return json({ ok: true, name: "goatcharge-api", version: "5.6" });
 
     if (p === "/status" && req.method === "GET")
       return json({
@@ -709,6 +775,7 @@ export default {
           ADMIN_TOKEN:           !!env.ADMIN_TOKEN,
           BAJIE_PUSH_TOKEN:      !!env.BAJIE_PUSH_TOKEN,
           RENTALS_KV:            !!env.RENTALS,
+          SEND_EMAIL:            !!env.SEND_EMAIL,
         },
         pricing: {
           deposit_cents:         DEPOSIT_CENTS,
@@ -753,6 +820,16 @@ export default {
         const r = json(await partnerData(env, partner));
         r.headers.set("Cache-Control", "no-store");
         return r;
+      }
+
+      // ── POST /partner/payout?k=TOKEN — partner asks to be paid ───────
+      if (p === "/partner/payout" && req.method === "POST") {
+        if (!env.RENTALS) return json({ error: "RENTALS KV not bound" }, 503);
+        const k = url.searchParams.get("k") || "";
+        const partner = /^[A-Za-z0-9]{16,64}$/.test(k) ? await env.RENTALS.get(`partner:${k}`, "json") : null;
+        if (!partner) return json({ ok: false, error: "invalid_link" }, 404);
+        const out = await requestPayout(env, k, partner);
+        return json(out, out.ok ? 200 : 400);
       }
 
       // ── GET /cabinet/:qr ─────────────────────────────────────────────
@@ -1129,7 +1206,8 @@ export default {
           const bytes = crypto.getRandomValues(new Uint8Array(24));
           k = Array.from(bytes, x => "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789"[x % 56]).join("");
         }
-        const rec = { name: String(b.name), devices, sharePct, createdTs: nowSec() };
+        const prev = b.k ? await env.RENTALS.get(`partner:${k}`, "json") : null;
+        const rec = { ...(prev || {}), name: String(b.name), devices, sharePct, createdTs: prev?.createdTs || nowSec() };
         await env.RENTALS.put(`partner:${k}`, JSON.stringify(rec));
         return json({ ok: true, k, ...rec, link: `https://goatcharge.com/painel?k=${k}` });
       }
@@ -1149,6 +1227,25 @@ export default {
         if (!b.k) return json({ error: "k required" }, 400);
         await env.RENTALS.delete(`partner:${b.k}`);
         return json({ ok: true, deleted: b.k });
+      }
+      // Mark a payout as done: {"k":"...","cents":1234}. Adds to paidCents and
+      // closes the open request (the partner can ask again later).
+      if (p === "/admin/partner/paid" && req.method === "POST") {
+        const b = await req.json().catch(() => ({}));
+        const cents = Math.round(Number(b.cents));
+        const partner = b.k ? await env.RENTALS.get(`partner:${b.k}`, "json") : null;
+        if (!partner) return json({ error: "partner not found" }, 404);
+        if (!(cents > 0)) return json({ error: "cents > 0 required" }, 400);
+        partner.paidCents = (partner.paidCents || 0) + cents;
+        partner.payouts = [...(partner.payouts || []), { ts: nowSec(), cents }];
+        partner.payoutRequest = null;
+        await env.RENTALS.put(`partner:${b.k}`, JSON.stringify(partner));
+        return json({ ok: true, name: partner.name, paidCents: partner.paidCents });
+      }
+      // Send a test email to check the SEND_EMAIL binding.
+      if (p === "/admin/email-test" && req.method === "POST") {
+        const ok = await sendEmail(env, PAYOUT_EMAIL_TO, "Teste GoatCharge", "Se recebeste isto, os emails do painel funcionam.");
+        return json({ ok, binding: !!env.SEND_EMAIL });
       }
       // Rebuild the per-machine logs from history (run once after deploying v5.5).
       if (p === "/admin/partner/reindex" && req.method === "POST") {
