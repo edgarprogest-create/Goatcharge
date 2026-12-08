@@ -8,68 +8,75 @@
 <title>Painel do parceiro · GoatCharge</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <style>
-:root{--ink:#0d0d0b;--ink2:#161614;--bone:#F4F2E9;--bone2:rgba(244,242,233,0.72);--bone3:rgba(244,242,233,0.5);--line:rgba(244,242,233,0.08);--line2:rgba(244,242,233,0.14);--acc:#D4FF3D;--bar:#87A800;--ok:#5BD18B;--bad:#FF6B5B}
+:root{--bg:#EDEDED;--card:#FFFFFF;--soft:#F5F5F5;--ink:#141414;--ink2:#6B6B6B;--ink3:#9A9A9A;--line:#EEEEEE;--line2:#E2E2E2;--acc:#E8336B;--acc-soft:#FDE7EE;--bar:#E8336B;--ok:#1FA463;--bad:#D93025;--shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(0,0,0,.05)}
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--ink);color:var(--bone);font-family:'Space Grotesk',system-ui,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh}
-.mono{font-family:'JetBrains Mono',monospace}
+body{background:var(--bg);color:var(--ink);font-family:'Inter',system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh;font-feature-settings:"ss01","cv11"}
+.mono{font-variant-numeric:tabular-nums;font-weight:500}
 .num{font-variant-numeric:tabular-nums}
-.wrap{max-width:960px;margin:0 auto;padding:28px 20px 60px}
-header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:28px}
-.brand{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--acc)}
-h1{font-size:28px;font-weight:600;letter-spacing:-.02em;margin-top:6px}
-.live{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--bone3);display:flex;align-items:center;gap:8px}
-.dot{width:8px;height:8px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 0 rgba(212,255,61,.5);animation:pulse 2s infinite}
-.dot.off{background:var(--bone3);animation:none}
-@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(212,255,61,.45)}70%{box-shadow:0 0 0 8px rgba(212,255,61,0)}100%{box-shadow:0 0 0 0 rgba(212,255,61,0)}}
-.card{background:var(--ink2);border:1px solid var(--line);border-radius:16px;padding:20px}
-.label{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--bone3)}
-.hero{display:grid;grid-template-columns:1.3fr 1fr;gap:16px;margin-bottom:16px}
-.hero .big{font-size:56px;font-weight:600;letter-spacing:-.03em;line-height:1;margin:14px 0 8px}
-.hero .sub{color:var(--bone2);font-size:14px}
-.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
-.tabs button{font:inherit;font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--bone2);background:transparent;border:1px solid var(--line2);border-radius:999px;padding:7px 14px;cursor:pointer}
-.tabs button[aria-pressed="true"]{background:var(--bone);color:var(--ink);border-color:var(--bone)}
-.tabs button:focus-visible,.bar:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:16px}
-.stat .v{font-size:28px;font-weight:600;margin-top:10px;letter-spacing:-.02em}
+.wrap{max-width:1000px;margin:0 auto;padding:28px 20px 60px}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.brand{font-size:13px;font-weight:500;color:var(--ink3);display:flex;align-items:center;gap:8px}
+.brand::before{content:"G";display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;font-weight:700;font-size:13px}
+h1{font-size:32px;font-weight:600;letter-spacing:-.03em;margin-top:10px;color:var(--ink)}
+.live{font-size:12px;color:var(--ink2);display:flex;align-items:center;gap:8px;background:var(--card);border-radius:999px;padding:8px 14px;box-shadow:var(--shadow)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);animation:pulse 2s infinite}
+.dot.off{background:var(--ink3);animation:none}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(31,164,99,.45)}70%{box-shadow:0 0 0 7px rgba(31,164,99,0)}100%{box-shadow:0 0 0 0 rgba(31,164,99,0)}}
+.card{background:var(--card);border-radius:22px;padding:22px;box-shadow:var(--shadow)}
+.label{font-size:13px;font-weight:500;color:var(--ink2)}
+.hero{display:grid;grid-template-columns:1.3fr 1fr;gap:14px;margin-bottom:14px}
+.hero .big{font-size:56px;font-weight:600;letter-spacing:-.04em;line-height:1;margin:16px 0 12px}
+.hero .big .dec{color:var(--ink3)}
+.hero .sub{color:var(--ink2);font-size:13px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.badge{display:inline-flex;align-items:center;font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--acc);color:#fff}
+.tabs{display:inline-flex;gap:4px;flex-wrap:wrap;margin-bottom:14px;background:var(--card);padding:4px;border-radius:999px;box-shadow:var(--shadow)}
+.tabs button{font:inherit;font-size:13px;font-weight:500;color:var(--ink2);background:transparent;border:none;border-radius:999px;padding:8px 16px;cursor:pointer}
+.tabs button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.tabs button:focus-visible,.bar:focus-visible,.chart-head button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:14px}
+.stat .v{font-size:30px;font-weight:600;margin-top:12px;letter-spacing:-.03em}
 .machines{display:flex;flex-direction:column;gap:10px;margin-top:14px}
-.machine{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px}
-.pill{font-family:'JetBrains Mono',monospace;font-size:11px;padding:4px 10px;border-radius:999px;border:1px solid var(--line2);white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.machine{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;background:var(--soft);border-radius:14px;padding:10px 12px}
+.pill{font-size:12px;font-weight:500;padding:5px 10px;border-radius:999px;background:var(--card);white-space:nowrap;display:inline-flex;align-items:center;gap:6px;color:var(--ink)}
 .pill i{width:7px;height:7px;border-radius:50%;display:inline-block}
-.chart-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:16px;gap:12px;flex-wrap:wrap}
-.chart-head button{font:inherit;font-family:'JetBrains Mono',monospace;font-size:11px;background:none;border:none;color:var(--bone2);text-decoration:underline;cursor:pointer}
-.chart{position:relative;height:200px;display:flex;align-items:flex-end;gap:6px;border-bottom:1px solid var(--line2);padding-top:10px}
-.grid{position:absolute;left:0;right:0;border-top:1px solid var(--line);pointer-events:none}
-.grid span{position:absolute;right:0;top:-16px;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--bone3)}
-.col{flex:1;height:100%;display:flex;align-items:flex-end;justify-content:center;position:relative;cursor:default}
+.chart-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;gap:12px;flex-wrap:wrap}
+.chart-head button{font:inherit;font-size:12px;font-weight:500;background:var(--ink);color:#fff;border:none;border-radius:999px;padding:7px 14px;cursor:pointer}
+.chart{position:relative;height:220px;display:flex;align-items:flex-end;gap:6px;border-bottom:1px solid var(--line2);padding-top:30px}
+.grid{position:absolute;left:0;right:0;border-top:1px dashed var(--line2);pointer-events:none}
+.grid span{position:absolute;right:0;top:-18px;font-size:11px;color:var(--ink3)}
+.col{flex:1;height:100%;display:flex;align-items:flex-end;justify-content:center;position:relative;cursor:default;border-radius:10px}
+.col:hover{background:var(--soft)}
 .bar{width:100%;max-width:24px;background:var(--bar);border-radius:4px 4px 0 0;min-height:0;outline:none}
-.col:hover .bar,.bar:focus{filter:brightness(1.18)}
+.col:hover .bar,.bar:focus{filter:brightness(.9)}
+.peak{position:absolute;transform:translate(-50%,-100%);margin-top:-6px;font-size:11px;font-weight:600;background:var(--acc);color:#fff;padding:3px 7px;border-radius:999px;white-space:nowrap;pointer-events:none}
 .xl{display:flex;gap:6px;margin-top:8px}
-.xl span{flex:1;text-align:center;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--bone3)}
-.tip{position:absolute;pointer-events:none;background:var(--bone);color:var(--ink);border-radius:8px;padding:8px 10px;font-size:12px;line-height:1.45;white-space:nowrap;transform:translate(-50%,-100%);margin-top:-8px;opacity:0;transition:opacity .12s;z-index:2}
+.xl span{flex:1;text-align:center;font-size:11px;color:var(--ink3)}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:#fff;border-radius:12px;padding:9px 12px;font-size:12px;line-height:1.5;white-space:nowrap;transform:translate(-50%,-100%);margin-top:-10px;opacity:0;transition:opacity .12s;z-index:2}
 .tip b{font-weight:600}
-table{width:100%;border-collapse:collapse;font-size:13px}
-th{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--bone3);font-weight:500;text-align:left;padding:8px 8px 10px;border-bottom:1px solid var(--line2)}
-td{padding:10px 8px;border-bottom:1px solid var(--line);color:var(--bone2)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-size:12px;color:var(--ink3);font-weight:500;text-align:left;padding:8px 10px 10px;border-bottom:1px solid var(--line)}
+td{padding:12px 10px;border-bottom:1px solid var(--line);color:var(--ink)}
+tr:last-child td{border-bottom:none}
 td.r,th.r{text-align:right}
 td.num{white-space:nowrap}
-td.strong{color:var(--bone);font-weight:600}
-.tag{font-family:'JetBrains Mono',monospace;font-size:10px;padding:2px 7px;border-radius:999px;border:1px solid var(--line2);color:var(--bone)}
-.section{margin-top:16px}
-.empty{color:var(--bone3);font-size:14px;padding:18px 0}
-.note{color:var(--bone3);font-size:12px;margin-top:22px;line-height:1.6}
-.err{max-width:440px;margin:18vh auto 0;text-align:center}
-.err h2{font-size:22px;margin:12px 0 8px}
-.err p{color:var(--bone2);font-size:14px;line-height:1.6}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-@media (max-width:720px){.hero{grid-template-columns:1fr}.hero .big{font-size:44px}.stats{grid-template-columns:1fr 1fr}.stats .stat:last-child{grid-column:span 2}.hide-sm{display:none}}
+td.strong{font-weight:600}
+td.strong span{background:var(--soft);border-radius:999px;padding:4px 10px}
+.tag{font-size:11px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--ink);color:#fff}
+.section{margin-top:14px}
+.empty{color:var(--ink3);font-size:14px;padding:18px 0}
+.note{color:var(--ink3);font-size:12px;margin-top:22px;line-height:1.6}
+.err{max-width:440px;margin:18vh auto 0;text-align:center;background:var(--card);border-radius:22px;padding:32px;box-shadow:var(--shadow)}
+.err .brand{justify-content:center}
+.err h2{font-size:22px;margin:14px 0 8px;letter-spacing:-.02em}
+.err p{color:var(--ink2);font-size:14px;line-height:1.6}
+@media (max-width:720px){.hero{grid-template-columns:1fr}.hero .big{font-size:46px}.stats{grid-template-columns:1fr 1fr}.stats .stat:last-child{grid-column:span 2}.hide-sm{display:none}}
 </style>
 </head>
 <body>
 <div class="wrap" id="app">
-  <p class="live" style="margin-top:30vh;justify-content:center">A carregar…</p>
+  <p class="live" style="margin:30vh auto 0;width:max-content">A carregar…</p>
 </div>
 
 <template id="tpl">
@@ -92,7 +99,7 @@ td.strong{color:var(--bone);font-weight:600}
     <div class="card">
       <div class="label">Os seus ganhos · <span id="plabel"></span></div>
       <div class="big num" id="earn">—</div>
-      <div class="sub"><span id="share"></span> de toda a faturação das suas máquinas</div>
+      <div class="sub"><span class="badge" id="share"></span> da faturação das suas máquinas</div>
     </div>
     <div class="card">
       <div class="label">Máquinas</div>
@@ -169,7 +176,10 @@ td.strong{color:var(--bone);font-weight:600}
   function renderPeriod() {
     const p = data.periods[period];
     $("plabel").textContent = PERIOD_LABEL[period];
-    $("earn").textContent = fmt(p.partnerCents);
+    const parts = fmt(p.partnerCents).match(/^(.*?)(,\d{2})(.*)$/);
+    const earn = $("earn"); earn.textContent = "";
+    if (parts) earn.append(document.createTextNode(parts[1]), el("span", "dec", parts[2] + parts[3]));
+    else earn.textContent = fmt(p.partnerCents);
     $("gross").textContent = fmt(p.grossCents);
     $("count").textContent = p.rentals;
   }
@@ -201,15 +211,16 @@ td.strong{color:var(--bone);font-weight:600}
     const steps = [100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000, 100000];
     const top = max > 0 ? (steps.find(s => s >= max) || Math.ceil(max / 100000) * 100000) : 100;
     for (const f of [0.5, 1]) {
-      const g = el("div", "grid"); g.style.bottom = `${f * 190}px`;
+      const g = el("div", "grid"); g.style.bottom = `${f * 180}px`;
       g.append(el("span", null, fmt(top * f).replace(",00", "")));
       chart.append(g);
     }
     const tip = el("div", "tip"); chart.append(tip);
+    let peakCol = null;
     days.forEach((d, i) => {
       const col = el("div", "col");
       const bar = el("div", "bar");
-      bar.style.height = `${Math.round((d.partnerCents / top) * 190)}px`;
+      bar.style.height = `${Math.round((d.partnerCents / top) * 180)}px`;
       bar.tabIndex = 0;
       const date = wday.format(dayDate(d.date));
       bar.setAttribute("aria-label", `${date}: ${fmt(d.partnerCents)}, ${d.rentals} alugueres`);
@@ -226,9 +237,18 @@ td.strong{color:var(--bone);font-weight:600}
       col.addEventListener("mouseenter", show); col.addEventListener("mouseleave", hide);
       bar.addEventListener("focus", show); bar.addEventListener("blur", hide);
       col.append(bar); chart.append(col);
+      if (max > 0 && d.partnerCents === max && i === days.map(x => x.partnerCents).lastIndexOf(max)) peakCol = [col, bar, d];
       const lab = i % 2 === (days.length - 1) % 2 ? dShort.format(dayDate(d.date)) : "";
       xl.append(el("span", null, lab));
     });
+    // label only the best day (selective direct label)
+    if (peakCol) {
+      const [col, bar, d] = peakCol;
+      const pk = el("div", "peak", fmt(d.partnerCents));
+      pk.style.left = `${col.offsetLeft + col.offsetWidth / 2}px`;
+      pk.style.top = `${chart.clientHeight - bar.offsetHeight}px`;
+      chart.append(pk);
+    }
     // table view
     const t = $("daytable"); t.textContent = "";
     const tb = el("table"); tb.style.marginTop = "16px";
@@ -261,7 +281,8 @@ td.strong{color:var(--bone);font-weight:600}
         const c = el("td", "r"); c.colSpan = 2; c.append(el("span", "tag", "A decorrer"));
         tr.append(c);
       } else {
-        tr.append(el("td", "r num", fmt(r.grossCents)), el("td", "r num strong", fmt(r.partnerCents)));
+        const pc = el("td", "r num strong"); pc.append(el("span", null, fmt(r.partnerCents)));
+        tr.append(el("td", "r num", fmt(r.grossCents)), pc);
       }
       tb.append(tr);
     }
