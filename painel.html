@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <style>
-:root{--bg:#EDEDED;--card:#FFFFFF;--soft:#F5F5F5;--ink:#141414;--ink2:#6B6B6B;--ink3:#9A9A9A;--line:#EEEEEE;--line2:#E2E2E2;--acc:#E8336B;--acc-soft:#FDE7EE;--bar:#E8336B;--ok:#1FA463;--bad:#D93025;--shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(0,0,0,.05)}
+:root{--bg:#FFFFFF;--card:#FFFFFF;--soft:#F5F5F5;--ink:#141414;--ink2:#6B6B6B;--ink3:#9A9A9A;--line:#EEEEEE;--line2:#E2E2E2;--acc:#0F2A5C;--acc-soft:#E8EEF8;--bar:#2B55B8;--navy:#0F2A5C;--ok:#1FA463;--bad:#D93025;--shadow:0 1px 2px rgba(0,0,0,.04)}
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:var(--bg);color:var(--ink);font-family:'Inter',system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh;font-feature-settings:"ss01","cv11"}
 .mono{font-variant-numeric:tabular-nums;font-weight:500}
@@ -18,22 +18,24 @@ body{background:var(--bg);color:var(--ink);font-family:'Inter',system-ui,-apple-
 .wrap{max-width:1000px;margin:0 auto;padding:28px 20px 60px}
 header{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:22px}
 .brand{font-size:13px;font-weight:500;color:var(--ink3);display:flex;align-items:center;gap:8px}
-.brand::before{content:"G";display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;font-weight:700;font-size:13px}
+.brand::before{content:"G";display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--navy);color:#fff;font-weight:700;font-size:13px}
 h1{font-size:32px;font-weight:600;letter-spacing:-.03em;margin-top:10px;color:var(--ink)}
-.live{font-size:12px;color:var(--ink2);display:flex;align-items:center;gap:8px;background:var(--card);border-radius:999px;padding:8px 14px;box-shadow:var(--shadow)}
+.live{font-size:12px;color:var(--ink2);display:flex;align-items:center;gap:8px;background:var(--soft);border-radius:999px;padding:8px 14px}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--ok);animation:pulse 2s infinite}
 .dot.off{background:var(--ink3);animation:none}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(31,164,99,.45)}70%{box-shadow:0 0 0 7px rgba(31,164,99,0)}100%{box-shadow:0 0 0 0 rgba(31,164,99,0)}}
-.card{background:var(--card);border-radius:22px;padding:22px;box-shadow:var(--shadow)}
+.card{background:var(--card);border-radius:22px;padding:22px;border:1px solid var(--line2);box-shadow:var(--shadow)}
+.card.earn{background:var(--navy);border-color:var(--navy);color:#fff}
+.card.earn .label{color:rgba(255,255,255,.72)}
 .label{font-size:13px;font-weight:500;color:var(--ink2)}
 .hero{display:grid;grid-template-columns:1.3fr 1fr;gap:14px;margin-bottom:14px}
 .hero .big{font-size:56px;font-weight:600;letter-spacing:-.04em;line-height:1;margin:16px 0 12px}
-.hero .big .dec{color:var(--ink3)}
-.hero .sub{color:var(--ink2);font-size:13px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.badge{display:inline-flex;align-items:center;font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--acc);color:#fff}
-.tabs{display:inline-flex;gap:4px;flex-wrap:wrap;margin-bottom:14px;background:var(--card);padding:4px;border-radius:999px;box-shadow:var(--shadow)}
+.hero .big .dec{color:rgba(255,255,255,.55)}
+.hero .sub{color:rgba(255,255,255,.72);font-size:13px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.badge{display:inline-flex;align-items:center;font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;background:#fff;color:var(--navy)}
+.tabs{display:inline-flex;gap:4px;flex-wrap:wrap;margin-bottom:14px;background:var(--soft);padding:4px;border-radius:999px}
 .tabs button{font:inherit;font-size:13px;font-weight:500;color:var(--ink2);background:transparent;border:none;border-radius:999px;padding:8px 16px;cursor:pointer}
-.tabs button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.tabs button[aria-pressed="true"]{background:var(--navy);color:#fff}
 .tabs button:focus-visible,.bar:focus-visible,.chart-head button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:14px}
 .stat .v{font-size:30px;font-weight:600;margin-top:12px;letter-spacing:-.03em}
@@ -42,7 +44,7 @@ h1{font-size:32px;font-weight:600;letter-spacing:-.03em;margin-top:10px;color:va
 .pill{font-size:12px;font-weight:500;padding:5px 10px;border-radius:999px;background:var(--card);white-space:nowrap;display:inline-flex;align-items:center;gap:6px;color:var(--ink)}
 .pill i{width:7px;height:7px;border-radius:50%;display:inline-block}
 .chart-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;gap:12px;flex-wrap:wrap}
-.chart-head button{font:inherit;font-size:12px;font-weight:500;background:var(--ink);color:#fff;border:none;border-radius:999px;padding:7px 14px;cursor:pointer}
+.chart-head button{font:inherit;font-size:12px;font-weight:500;background:var(--navy);color:#fff;border:none;border-radius:999px;padding:7px 14px;cursor:pointer}
 .chart{position:relative;height:220px;display:flex;align-items:flex-end;gap:6px;border-bottom:1px solid var(--line2);padding-top:30px}
 .grid{position:absolute;left:0;right:0;border-top:1px dashed var(--line2);pointer-events:none}
 .grid span{position:absolute;right:0;top:-18px;font-size:11px;color:var(--ink3)}
@@ -53,7 +55,7 @@ h1{font-size:32px;font-weight:600;letter-spacing:-.03em;margin-top:10px;color:va
 .peak{position:absolute;transform:translate(-50%,-100%);margin-top:-6px;font-size:11px;font-weight:600;background:var(--acc);color:#fff;padding:3px 7px;border-radius:999px;white-space:nowrap;pointer-events:none}
 .xl{display:flex;gap:6px;margin-top:8px}
 .xl span{flex:1;text-align:center;font-size:11px;color:var(--ink3)}
-.tip{position:absolute;pointer-events:none;background:var(--ink);color:#fff;border-radius:12px;padding:9px 12px;font-size:12px;line-height:1.5;white-space:nowrap;transform:translate(-50%,-100%);margin-top:-10px;opacity:0;transition:opacity .12s;z-index:2}
+.tip{position:absolute;pointer-events:none;background:var(--navy);color:#fff;border-radius:12px;padding:9px 12px;font-size:12px;line-height:1.5;white-space:nowrap;transform:translate(-50%,-100%);margin-top:-10px;opacity:0;transition:opacity .12s;z-index:2}
 .tip b{font-weight:600}
 table{width:100%;border-collapse:collapse;font-size:14px}
 th{font-size:12px;color:var(--ink3);font-weight:500;text-align:left;padding:8px 10px 10px;border-bottom:1px solid var(--line)}
@@ -62,8 +64,8 @@ tr:last-child td{border-bottom:none}
 td.r,th.r{text-align:right}
 td.num{white-space:nowrap}
 td.strong{font-weight:600}
-td.strong span{background:var(--soft);border-radius:999px;padding:4px 10px}
-.tag{font-size:11px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--ink);color:#fff}
+td.strong span{background:var(--navy);color:#fff;border-radius:999px;padding:4px 10px}
+.tag{font-size:11px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--navy);color:#fff}
 .section{margin-top:14px}
 .empty{color:var(--ink3);font-size:14px;padding:18px 0}
 .note{color:var(--ink3);font-size:12px;margin-top:22px;line-height:1.6}
@@ -96,7 +98,7 @@ td.strong span{background:var(--soft);border-radius:999px;padding:4px 10px}
   </div>
 
   <div class="hero">
-    <div class="card">
+    <div class="card earn">
       <div class="label">Os seus ganhos · <span id="plabel"></span></div>
       <div class="big num" id="earn">—</div>
       <div class="sub"><span class="badge" id="share"></span> da faturação das suas máquinas</div>
