@@ -6,8 +6,7 @@
 /partners   /parceiros  301
 /socios     /parceiros  301
 
-# Franchise landing page (rendered by the webapp)
-/franchising   /index.html  200
+# Franchise page (franchising.html, served at /franchising)
 /franchise     /franchising 301
 /franquia      /franchising 301
 

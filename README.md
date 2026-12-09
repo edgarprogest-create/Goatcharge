@@ -27,3 +27,15 @@ Cloudflare gives you a `*.pages.dev` URL immediately. The site works.
 4. SSL/TLS activates in ~30 seconds
 
 That's it. The QR stickers can now point at `goatcharge.com/s/1644825217` etc.
+
+## Building the site
+
+The webapp source is `frontend/app.jsx`. It is packed into `index.html`, and static HTML copies are made for search engines:
+
+```bash
+python3 tools/bundle.py build     # frontend/app.jsx -> index.html
+node tools/prerender.cjs          # static HTML + SEO tags -> index.html, franchising.html
+node tools/prefill-parceiros.cjs  # only after editing the texts in parceiros.html
+```
+
+`robots.txt`, `sitemap.xml` and `og.png` (the share image) live at the root.
