@@ -26,7 +26,7 @@ const ROOT = path.join(__dirname, '..');
 const SITE = 'https://goatcharge.com';
 
 const SOL = {
-  cafes: ['Carregamento de telemóveis para cafés', 'Estação de powerbanks grátis para o teu café. Os clientes alugam uma powerbank por 1 € / 30 min e ficam mais tempo. Instalação e manutenção por nossa conta.'],
+  cafes: ['Carregamento de telemóveis para cafés', 'Estação de powerbanks grátis para o teu café. Os clientes carregam o telemóvel e ficam mais tempo. Instalação e manutenção por nossa conta.'],
   restaurantes: ['Carregamento de telemóveis para restaurantes', 'Estação de powerbanks grátis para restaurantes. Os clientes carregam o telemóvel à mesa e o restaurante recebe uma parte de cada aluguer.'],
   bares: ['Carregamento de telemóveis para bares e discotecas', 'Estação de powerbanks grátis para bares e discotecas. Bateria até ao fecho para os teus clientes e receita em cada aluguer.'],
   hoteis: ['Powerbanks para hotéis e alojamento local', 'Estação de powerbanks para hotéis e alojamento local. Os hóspedes alugam uma powerbank na receção com Apple Pay, Google Pay ou cartão.'],
@@ -37,7 +37,7 @@ const PAGES = [
   {
     route: '/', file: 'index.html', url: SITE + '/',
     title: 'Aluguer de powerbanks e powerbank sharing em Portugal | GOAT Charge',
-    desc: 'Aluga uma powerbank em cafés, bares e outros espaços: lê o QR, paga com Apple Pay, Google Pay ou cartão. 1 € por 30 min, primeiros 60 segundos grátis. Tens um espaço? Pede uma estação grátis.',
+    desc: 'Aluga uma powerbank em cafés, bares e outros espaços: lê o QR, paga com Apple Pay, Google Pay ou cartão. Tens um espaço? Pede uma estação grátis.',
   },
   {
     route: '/franchising', file: 'franchising.html', url: SITE + '/franchising',
@@ -57,7 +57,7 @@ const PAGES = [
   {
     route: '/powerbank-sharing', file: 'powerbank-sharing.html', url: SITE + '/powerbank-sharing',
     title: 'Powerbank sharing em Portugal: aluga uma powerbank | GOAT Charge',
-    desc: 'O que é powerbank sharing e como funciona: aluga uma powerbank numa estação, usa e devolve. 1 € por 30 min, sem app, com Apple Pay, Google Pay ou cartão.',
+    desc: 'O que é powerbank sharing e como funciona: aluga uma powerbank numa estação, usa e devolve. Sem app, com Apple Pay, Google Pay ou cartão.',
   },
   ...Object.entries(SOL).map(([slug, [t, d]]) => ({
     route: '/powerbanks-para-' + slug, file: 'powerbanks-para-' + slug + '.html', url: SITE + '/powerbanks-para-' + slug,

@@ -3235,7 +3235,7 @@ function AppShowcase({ lang, tight }) {
             <div className="bh-pays">{['Apple Pay', 'Google Pay', 'Visa', 'Mastercard', L('Cartões de débito e crédito', 'Tarjetas de débito y crédito', 'Debit and credit cards')].map((x) => <span key={x}>{x}</span>)}</div>
           </div>
           <div className="bh-phones">
-            {[['/img/app-inicio.webp', L('Início', 'Inicio', 'Home')], ['/img/app-preco.webp', L('Preço e aluguer', 'Precio y alquiler', 'Price and rent')], ['/img/app-como-funciona.webp', L('Como funciona', 'Cómo funciona', 'How it works')]].map(([src, cap]) => (
+            {[['/img/app-inicio.webp', L('Início', 'Inicio', 'Home')], ['/img/app-como-funciona.webp', L('Como funciona', 'Cómo funciona', 'How it works')], ['/img/app-planeta.webp', L('Melhor para o planeta', 'Mejor para el planeta', 'Better for the planet')]].map(([src, cap]) => (
               <figure key={src} className="bh-phone" style={{ margin: 0 }}>
                 <img src={src} alt={L('Ecrã da app GOAT Charge: ', 'Pantalla de la app GOAT Charge: ', 'GOAT Charge app screen: ') + cap} width="540" height="1169" loading="lazy" />
                 <figcaption>{cap}</figcaption>
@@ -3308,7 +3308,7 @@ function FranchisePage({ lang, setLang }) {
     [L('Que tipos de parceria existem?', '¿Qué tipos de colaboración hay?', 'What partnership types are there?'), L('Três: Parceiro de espaço, Franchisado e Marca própria. Todos incluem pagamentos automáticos, equipa de IT e assistência 24h/7d.', 'Tres: Socio de local, Franquiciado y Marca propia. Todos incluyen pagos automáticos, equipo de IT y asistencia 24h/7d.', 'Three: Venue partner, Franchisee and Own brand. All include automatic payments, IT team and 24/7 support.')],
     [L('Posso lançar a GOAT Charge na minha cidade ou país?', '¿Puedo lanzar GOAT Charge en mi ciudad o país?', 'Can I launch GOAT Charge in my city or country?'), L('Sim. A GOAT Charge está disponível para toda a Europa. Fala connosco e vemos a tua zona.', 'Sí. GOAT Charge está disponible en toda Europa. Habla con nosotros y vemos tu zona.', 'Yes. GOAT Charge is available across Europe. Talk to us and we will look at your area.')],
     [L('Preciso de saber de tecnologia?', '¿Necesito saber de tecnología?', 'Do I need tech skills?'), L('Não. O software, as atualizações, os pagamentos e a monitorização ficam com a nossa equipa. Tu focas-te em encontrar bons espaços.', 'No. El software, las actualizaciones, los pagos y la monitorización corren a cargo de nuestro equipo. Tú te centras en encontrar buenos locales.', 'No. Software, updates, payments and monitoring are handled by our team. You focus on finding good venues.')],
-    [L('Quanto posso ganhar?', '¿Cuánto puedo ganar?', 'How much can I earn?'), L('Depende do número de estações e dos espaços onde as colocas. Os clientes pagam 1 € por cada 30 minutos. Fala connosco e fazemos as contas para a tua zona.', 'Depende del número de estaciones y de los locales. Los clientes pagan 1 € cada 30 minutos. Habla con nosotros y hacemos los números para tu zona.', 'It depends on how many stations you have and where. Customers pay €1 per 30 minutes. Talk to us and we will run the numbers for your area.')],
+    [L('Quanto posso ganhar?', '¿Cuánto puedo ganar?', 'How much can I earn?'), L('Depende do número de estações e dos espaços onde as colocas. Fala connosco e fazemos as contas para a tua zona.', 'Depende del número de estaciones y de los locales. Habla con nosotros y hacemos los números para tu zona.', 'It depends on how many stations you have and where. Talk to us and we will run the numbers for your area.')],
   ];
   return (
     <div className="bh">
@@ -3577,7 +3577,7 @@ function venueFaq(lang) {
   return [
     [L('Quanto custa ter uma estação?', '¿Cuánto cuesta tener una estación?', 'What does a station cost?'), L('Nada. Como parceiro de espaço não pagas a estação, a instalação nem a manutenção. Recebes uma parte de cada aluguer.', 'Nada. Como socio de local no pagas la estación, la instalación ni el mantenimiento. Recibes una parte de cada alquiler.', 'Nothing. As a venue partner you don’t pay for the station, installation or maintenance. You get a share of every rental.')],
     [L('De que preciso no espaço?', '¿Qué necesito en el local?', 'What do I need at the venue?'), L('De uma tomada e de um sítio visível, como o balcão ou a entrada.', 'Un enchufe y un sitio visible, como la barra o la entrada.', 'A socket and a visible spot, like the counter or entrance.')],
-    [L('Quanto paga o cliente?', '¿Cuánto paga el cliente?', 'What does the customer pay?'), L('1 € por cada 30 minutos, com máximo de 20 € por aluguer. Paga com Apple Pay, Google Pay ou cartão, sem instalar nenhuma app.', '1 € cada 30 minutos, con un máximo de 20 € por alquiler. Paga con Apple Pay, Google Pay o tarjeta, sin instalar ninguna app.', '€1 per 30 minutes, up to €20 per rental. They pay with Apple Pay, Google Pay or card, no app needed.')],
+    [L('Como paga o cliente?', '¿Cómo paga el cliente?', 'How do customers pay?'), L('Com Apple Pay, Google Pay ou cartão, sem instalar nenhuma app. Lê o QR da estação e a powerbank sai.', 'Con Apple Pay, Google Pay o tarjeta, sin instalar ninguna app. Escanea el QR de la estación y sale la powerbank.', 'With Apple Pay, Google Pay or card, no app needed. They scan the station QR and the powerbank pops out.')],
     [L('Como vejo os meus ganhos?', '¿Cómo veo mis ganancias?', 'How do I see my earnings?'), L('Num painel online com os alugueres e o valor acumulado. Pedes o pagamento quando quiseres.', 'En un panel online con los alquileres y el importe acumulado. Pides el pago cuando quieras.', 'In an online dashboard with rentals and your balance. Request payout whenever you like.')],
     [L('Em que zonas estão?', '¿En qué zonas estáis?', 'Where do you operate?'), L('Começámos no Porto. Para outras cidades, fala connosco e vemos a tua zona.', 'Empezamos en Oporto. Para otras ciudades, habla con nosotros y miramos tu zona.', 'We started in Porto. For other cities, talk to us and we will look at your area.')],
   ];
@@ -3633,7 +3633,6 @@ function SolutionPage({ lang, setLang, slug }) {
           </div>
           <dl className="bh-specs" style={{ marginTop: 8 }}>
             {[[L('Custo para o espaço', 'Coste para el local', 'Cost for the venue'), L('0 €', '0 €', '€0')],
-              [L('Preço para o cliente', 'Precio para el cliente', 'Price for customers'), L('1 € / 30 min', '1 € / 30 min', '€1 / 30 min')],
               [L('Powerbanks por estação', 'Powerbanks por estación', 'Powerbanks per station'), '6'],
               [L('Cabos', 'Cables', 'Cables'), 'USB-C · Lightning'],
               [L('Pagamento', 'Pago', 'Payment'), 'Apple Pay · Google Pay · ' + L('cartão', 'tarjeta', 'card')],
@@ -3737,7 +3736,6 @@ function SharingPage({ lang, setLang }) {
   React.useEffect(() => { document.title = L('Powerbank sharing em Portugal', 'Powerbank sharing en Portugal', 'Powerbank sharing in Portugal') + ' · GOAT Charge'; }, [lang]);
   const faq = [
     [L('O que é powerbank sharing?', '¿Qué es el powerbank sharing?', 'What is powerbank sharing?'), L('É o aluguer de baterias portáteis partilhadas. Tiras uma powerbank de uma estação num café ou bar, usas o tempo que precisares e devolves numa estação. Pagas só o tempo de uso.', 'Es el alquiler de baterías portátiles compartidas. Coges una powerbank de una estación en una cafetería o bar, la usas el tiempo que necesites y la devuelves en una estación. Pagas solo el tiempo de uso.', 'It’s renting shared portable batteries. You take a powerbank from a station in a café or bar, use it as long as you need and return it to a station. You only pay for the time used.')],
-    [L('Quanto custa alugar uma powerbank?', '¿Cuánto cuesta alquilar una powerbank?', 'How much does it cost to rent a powerbank?'), L('Na GOAT Charge, 1 € por cada 30 minutos, com máximo de 20 € por aluguer. Se devolveres em até 60 segundos, não pagas nada.', 'En GOAT Charge, 1 € cada 30 minutos, con un máximo de 20 € por alquiler. Si la devuelves en 60 segundos, no pagas nada.', 'At GOAT Charge, €1 per 30 minutes, up to €20 per rental. Return it within 60 seconds and you pay nothing.')],
     [L('Preciso de uma app?', '¿Necesito una app?', 'Do I need an app?'), L('Não. Lês o QR da estação com a câmara e pagas com Apple Pay, Google Pay ou cartão no browser.', 'No. Escaneas el QR de la estación con la cámara y pagas con Apple Pay, Google Pay o tarjeta en el navegador.', 'No. Scan the station QR with your camera and pay with Apple Pay, Google Pay or card in the browser.')],
     [L('Que telemóveis consigo carregar?', '¿Qué móviles puedo cargar?', 'Which phones can I charge?'), L('A powerbank tem cabos USB-C e Lightning, por isso serve para iPhone e para a maioria dos Android.', 'La powerbank tiene cables USB-C y Lightning, así que sirve para iPhone y para la mayoría de Android.', 'The powerbank has USB-C and Lightning cables, so it works with iPhone and most Android phones.')],
     [L('Onde há estações GOAT Charge?', '¿Dónde hay estaciones GOAT Charge?', 'Where are GOAT Charge stations?'), L('Começámos no Porto e estamos a crescer. Se tens um espaço e queres uma estação, pede-a aqui.', 'Empezamos en Oporto y estamos creciendo. Si tienes un local y quieres una estación, pídela aquí.', 'We started in Porto and are growing. If you have a venue and want a station, request one here.')],
@@ -3749,7 +3747,7 @@ function SharingPage({ lang, setLang }) {
       <header className="bh-w" style={{ paddingTop: 40, paddingBottom: 30 }}>
         <BhCrumbs items={[[L('Início', 'Inicio', 'Home'), '/'], ['Powerbank sharing']]} />
         <h1 className="bh-h1 bh-h1s">{L('Powerbank sharing: alugar uma powerbank em Portugal', 'Powerbank sharing: alquilar una powerbank en Portugal', 'Powerbank sharing: rent a powerbank in Portugal')}</h1>
-        <p className="bh-p" style={{ fontSize: 18, maxWidth: 700 }}>{L('Powerbank sharing é alugar uma bateria portátil numa estação, usá-la enquanto precisas e devolvê-la. A GOAT Charge tem estações em cafés, bares e outros espaços, a partir de 1 € por 30 minutos.', 'Powerbank sharing es alquilar una batería portátil en una estación, usarla mientras la necesites y devolverla. GOAT Charge tiene estaciones en cafeterías, bares y otros locales, desde 1 € cada 30 minutos.', 'Powerbank sharing means renting a portable battery from a station, using it while you need it and returning it. GOAT Charge has stations in cafés, bars and other venues, from €1 per 30 minutes.')}</p>
+        <p className="bh-p" style={{ fontSize: 18, maxWidth: 700 }}>{L('Powerbank sharing é alugar uma bateria portátil numa estação, usá-la enquanto precisas e devolvê-la. A GOAT Charge tem estações em cafés, bares e outros espaços.', 'Powerbank sharing es alquilar una batería portátil en una estación, usarla mientras la necesites y devolverla. GOAT Charge tiene estaciones en cafeterías, bares y otros locales.', 'Powerbank sharing means renting a portable battery from a station, using it while you need it and returning it. GOAT Charge has stations in cafés, bars and other venues.')}</p>
       </header>
       <section className="bh-w" style={{ paddingBottom: 30 }}>
         <div className="bh-rows bh-rows-l bh-rows-3">
@@ -3769,10 +3767,10 @@ function SharingPage({ lang, setLang }) {
             </div>
           </div>
           <dl className="bh-specs" style={{ marginTop: 8 }}>
-            {[[L('Preço', 'Precio', 'Price'), L('1 € / 30 min', '1 € / 30 min', '€1 / 30 min')],
-              [L('Grátis', 'Gratis', 'Free'), L('Até 60 segundos', 'Hasta 60 segundos', 'Up to 60 seconds')],
-              [L('Máximo', 'Máximo', 'Maximum'), L('20 € por aluguer', '20 € por alquiler', '€20 per rental')],
-              [L('Reserva no cartão', 'Reserva en la tarjeta', 'Card hold'), L('10 €, libertada na devolução', '10 €, liberada al devolver', '€10, released at return')],
+            {[[L('Powerbanks', 'Powerbanks', 'Powerbanks'), L('6 por estação', '6 por estación', '6 per station')],
+              [L('Capacidade', 'Capacidad', 'Capacity'), L('5000 mAh cada', '5000 mAh cada una', '5000 mAh each')],
+              [L('Pagamento', 'Pago', 'Payment'), 'Apple Pay · Google Pay · ' + L('cartão', 'tarjeta', 'card')],
+              [L('Assistência', 'Asistencia', 'Support'), '24h/7d'],
               [L('Cabos', 'Cables', 'Cables'), 'USB-C · Lightning']].map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
           </dl>
         </div>
@@ -3793,10 +3791,10 @@ function BrandHome({ lang, setLang }) {
   const eur = (n) => lang !== 'en' ? n.toFixed(2).replace('.', ',') + ' €' : '€' + n.toFixed(2);
   const ico = bhIco, I = BH_I;
   const stats = [
-    [L('Preço', 'Precio', 'Price'), eur(1), L('por cada 30 min', 'cada 30 min', 'per 30 min')],
-    [L('Grátis', 'Gratis', 'Free'), '60 s', L('se devolveres até lá', 'si la devuelves antes', 'if returned by then')],
-    [L('Máximo', 'Máximo', 'Maximum'), lang !== 'en' ? '20 €' : '€20', L('por aluguer', 'por alquiler', 'per rental')],
-    [L('Fundada', 'Fundada', 'Founded'), '2024', L('em Portugal', 'en Portugal', 'in Portugal')],
+    [L('Fundada', 'Fundada', 'Founded'), '2024', L('no Porto, Portugal', 'en Oporto, Portugal', 'in Porto, Portugal')],
+    [L('Tecnologia', 'Tecnología', 'Technology'), '120+', L('países com as nossas estações', 'países con nuestras estaciones', 'countries with our stations')],
+    [L('Rede', 'Red', 'Network'), '500+', L('parceiros em todo o mundo', 'socios en todo el mundo', 'partners worldwide')],
+    [L('Assistência', 'Asistencia', 'Support'), '24/7', L('para clientes e espaços', 'para clientes y locales', 'for customers and venues')],
   ];
   const steps = [
     [L('Lê o QR', 'Escanea', 'Scan'), L('Aponta a câmara ao QR code da estação.', 'Apunta la cámara al código QR de la estación.', 'Point your camera at the station QR code.')],
@@ -3825,11 +3823,11 @@ function BrandHome({ lang, setLang }) {
     [L('Assistência', 'Asistencia', 'Support'), '24h/7d'],
   ];
   const faq = [
-    [L('Quanto custa alugar?', '¿Cuánto cuesta alquilar?', 'How much does it cost?'), L('1 € por cada 30 minutos iniciados, com máximo de 20 € por aluguer. Se devolveres em até 60 segundos, não pagas nada.', '1 € por cada 30 minutos iniciados, con un máximo de 20 € por alquiler. Si la devuelves en 60 segundos, no pagas nada.', '€1 per started 30 minutes, up to €20 per rental. Return it within 60 seconds and you pay nothing.')],
+    [L('O que é a GOAT Charge?', '¿Qué es GOAT Charge?', 'What is GOAT Charge?'), L('Uma rede de estações de powerbanks partilhadas, fundada no Porto em 2024. Pomos estações em cafés, bares, hotéis e outros espaços para ninguém ficar sem bateria.', 'Una red de estaciones de powerbanks compartidas, fundada en Oporto en 2024. Ponemos estaciones en cafeterías, bares, hoteles y otros locales para que nadie se quede sin batería.', 'A network of shared powerbank stations, founded in Porto in 2024. We put stations in cafés, bars, hotels and other venues so nobody runs out of battery.')],
     [L('Preciso de instalar uma app?', '¿Necesito instalar una app?', 'Do I need an app?'), L('Não. Lês o QR da estação com a câmara do telemóvel e pagas com Apple Pay, Google Pay ou cartão.', 'No. Escaneas el QR de la estación con la cámara y pagas con Apple Pay, Google Pay o tarjeta.', 'No. Scan the station QR with your camera and pay with Apple Pay, Google Pay or card.')],
-    [L('O que é a reserva de 10 €?', '¿Qué es la reserva de 10 €?', 'What is the €10 hold?'), L('Quando alugas, reservamos 10 € no teu cartão. Não é uma cobrança. Na devolução cobramos só o tempo usado e libertamos o resto.', 'Al alquilar, reservamos 10 € en tu tarjeta. No es un cobro. Al devolverla cobramos solo el tiempo usado y liberamos el resto.', 'When you rent, we hold €10 on your card. It is not a charge. At return we only charge the time used and release the rest.')],
     [L('Onde devolvo a powerbank?', '¿Dónde devuelvo la powerbank?', 'Where do I return it?'), L('Encaixa-a numa ranhura livre de uma estação GOAT Charge. O aluguer termina sozinho.', 'Encájala en una ranura libre de una estación GOAT Charge. El alquiler termina solo.', 'Slot it into a free slot at a GOAT Charge station. The rental ends automatically.')],
-    [L('E se não a devolver?', '¿Y si no la devuelvo?', 'What if I don’t return it?'), L('Se a powerbank não for devolvida em 6 dias, é cobrado o máximo de 20 € por aluguer.', 'Si la powerbank no se devuelve en 6 días, se cobra el máximo de 20 € por alquiler.', 'If the powerbank is not returned within 6 days, the maximum of €20 per rental is charged.')],
+    [L('Posso ter uma estação no meu espaço?', '¿Puedo tener una estación en mi local?', 'Can I get a station at my venue?'), L('Sim. Instalamos a estação, tratamos da manutenção e recebes uma parte de cada aluguer. Pede uma estação ou liga-nos.', 'Sí. Instalamos la estación, nos ocupamos del mantenimiento y recibes una parte de cada alquiler. Pide una estación o llámanos.', 'Yes. We install the station, handle maintenance and you get a share of every rental. Request a station or call us.')],
+    [L('Como me torno franchisado?', '¿Cómo me hago franquiciado?', 'How do I become a franchisee?'), L('Vê a página de franchising e envia-nos o teu contacto. Falamos contigo sobre a tua zona e o número de estações.', 'Mira la página de franquicia y envíanos tu contacto. Hablamos contigo sobre tu zona y el número de estaciones.', 'See the franchising page and send us your details. We will talk about your area and the number of stations.')],
   ];
   const E = ECO_STR[lang] || ECO_STR.pt;
   return (
@@ -3860,11 +3858,6 @@ function BrandHome({ lang, setLang }) {
         <div className="bh-stats s4">
           {stats.map(([k, v, d]) => <div key={k}><div className="bh-st-k">{k}</div><div className="bh-st-v">{v}</div><div className="bh-st-d">{d}</div></div>)}
         </div>
-        <div className="bh-trust">
-          <div><b>120+</b><span>{L('países com a tecnologia das nossas estações', 'países con la tecnología de nuestras estaciones', 'countries using our station technology')}</span></div>
-          <div><b>500+</b><span>{L('parceiros em todo o mundo', 'socios en todo el mundo', 'partners worldwide')}</span></div>
-          <div><b>24/7</b><span>{L('assistência para quem aluga e para os espaços', 'asistencia para quien alquila y para los espacios', 'support for renters and venues')}</span></div>
-        </div>
       </section>
 
       <section className="bh-dark bh-sec bh-paths-sec"><div className="bh-w">
@@ -3883,9 +3876,9 @@ function BrandHome({ lang, setLang }) {
               <span className="l">{L('Saber mais', 'Saber más', 'Learn more')} →</span></div>
           </a>
           <a href="#alugar" className="bh-path p3">
-            <img src="/img/app-preco.webp" alt="" aria-hidden="true" />
+            <img src="/img/app-inicio.webp" alt="" aria-hidden="true" />
             <div><div className="t">{L('Preciso de carregar', 'Necesito cargar', 'I need to charge')}</div>
-              <div className="d">{L('Lê o QR na estação com a câmara do telemóvel. 1 € por cada 30 minutos.', 'Escanea el QR de la estación con la cámara. 1 € cada 30 minutos.', 'Scan the QR on the station with your camera. €1 per 30 minutes.')}</div>
+              <div className="d">{L('Lê o QR na estação com a câmara do telemóvel e leva uma powerbank. Sem app.', 'Escanea el QR de la estación con la cámara y llévate una powerbank. Sin app.', 'Scan the QR on the station with your camera and take a powerbank. No app.')}</div>
               <span className="l">{L('Como alugar', 'Cómo alquilar', 'How to rent')} →</span></div>
           </a>
         </div>
@@ -3897,7 +3890,6 @@ function BrandHome({ lang, setLang }) {
           {steps.map(([t, d], i) => (
             <div key={t}><div className="bh-sn"><b>{i + 1}</b><i /></div><div className="bh-ft" style={{ marginTop: 16 }}>{t}</div><div className="bh-fd">{d}</div></div>))}
         </div>
-        <div className="bh-note">{eur(1)} / 30 min · {L('grátis se devolveres em 60 segundos', 'gratis si la devuelves en 60 segundos', 'free if returned within 60 seconds')} · {L('máximo 20 €', 'máximo 20 €', '€20 max')}</div>
       </div></section>
 
       <AppShowcase lang={lang} tight />
