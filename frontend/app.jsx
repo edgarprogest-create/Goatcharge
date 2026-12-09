@@ -1000,7 +1000,15 @@ function ScreenRent({ accent, t, lang, setLang, active, flow, loadingFlow, onCar
     [L('Reserva', 'Reserva', 'Card hold'), depStr(lang)],
   ];
   const [sheet, setSheet] = React.useState(null);   // 'how' | 'eco' | 'help' | null
-  const wide = typeof window !== 'undefined' && window.innerWidth >= 700;
+  const heroRef = React.useRef(null);
+  const [heroH, setHeroH] = React.useState(0);
+  React.useEffect(() => {
+    const el = heroRef.current; if (!el) return;
+    const upd = () => setHeroH(el.clientHeight);
+    upd();
+    if (typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(upd); ro.observe(el); return () => ro.disconnect();
+  }, []);
   const E = ECO_STR[lang] || ECO_STR.pt;
   const tiles = [
     ['how', R.how, <><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" /></>],
@@ -1017,7 +1025,15 @@ function ScreenRent({ accent, t, lang, setLang, active, flow, loadingFlow, onCar
           <LangSwitcher lang={lang} setLang={setLang} />
         </div>
 
-        <div style={{ flex: 1, minHeight: 12, maxHeight: 40 }} />
+        <div ref={heroRef} style={{ flex: '1 1 0', minHeight: 12, maxHeight: 330, position: 'relative' }}>
+          {heroH >= 120 && (
+            <div style={{ position: 'absolute', left: 0, right: 0, top: 14, bottom: 16, borderRadius: 26, overflow: 'hidden',
+              background: 'radial-gradient(120% 95% at 75% 5%, #E8F7EC 0%, #C7E9D0 45%, #98D2A8 100%)' }}>
+              <img src="/cafe.webp" alt={L('Duas pessoas a tomar café', 'Dos personas tomando café', 'Two people having coffee')} decoding="async"
+                style={{ position: 'absolute', left: '50%', top: '54%', transform: 'translate(-50%,-50%)', height: '84%', maxWidth: '90%', objectFit: 'contain',
+                  filter: 'drop-shadow(0 12px 16px rgba(20,70,35,0.22))' }} />
+            </div>)}
+        </div>
 
         {/* status */}
         <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 8, fontSize: 12.5, color: PAL.bone3, whiteSpace: 'nowrap' }}>
@@ -1061,7 +1077,7 @@ function ScreenRent({ accent, t, lang, setLang, active, flow, loadingFlow, onCar
             </button>))}
         </div>
 
-        <div style={{ flex: 2, minHeight: 16, maxHeight: wide ? 110 : 'none' }} />
+        <div style={{ flex: '0 1 40px', minHeight: 16 }} />
 
         {loadingFlow && !flow && (
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, padding: '4px 0 10px', color: PAL.bone3 }}>
