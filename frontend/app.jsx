@@ -1053,7 +1053,7 @@ function ScreenRent({ accent, t, lang, setLang, active, flow, loadingFlow, onCar
         </div>
 
         {/* title */}
-        <div style={{ fontSize: 30, fontWeight: 700, letterSpacing: '-0.035em', lineHeight: 1.1, marginTop: 12 }}>Powerbank Goat</div>
+        <div style={{ fontSize: 30, fontWeight: 700, letterSpacing: '-0.035em', lineHeight: 1.1, marginTop: 12 }}>{L('Bem-vindo ao Espaço Goat', 'Bienvenido al Espacio Goat', 'Welcome to Goat Space')}</div>
         <div style={{ fontSize: 14.5, color: PAL.bone2, lineHeight: 1.4, marginTop: 5 }}>
           {L('Carrega onde estiveres. Devolve numa estação Goat Space.', 'Carga donde estés. Devuélvela en una estación Goat Space.', 'Charge on the go. Return it at a Goat Space station.')}
         </div>
