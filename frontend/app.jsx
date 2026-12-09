@@ -952,22 +952,37 @@ function HowItWorks({ accent, lang, bare }) {
     </div>);
 }
 
-// Brand: "GOAT Charge | Goat Spaces", all black, Montserrat 700.
+// Brand: "GOAT Charge | Goat Spaces", all black, Montserrat.
+// Energy animation: a green light runs through GOAT from G to T, jumps the
+// divider and powers up "Goat Spaces" (one 4 s loop; off for reduced motion).
+const BRAND_CSS = `
+.gl-run{color:transparent;-webkit-background-clip:text;background-clip:text;background-size:300% 100%;background-position:100% 0;
+  background-image:linear-gradient(90deg,#111 0%,#111 37%,#1f6e35 46%,#2B9A48 52%,#B5F5C2 55%,#111 58%,#111 100%);}
+.gl-goat{animation:glGoat 4s linear infinite}
+.gl-spaces{animation:glSpaces 4s linear infinite}
+.gl-bar{animation:glBar 4s linear infinite}
+@keyframes glGoat{0%{background-position:100% 0}30%,100%{background-position:0% 0}}
+@keyframes glSpaces{0%,37%{background-position:100% 0;filter:drop-shadow(0 0 0 rgba(43,154,72,0))}66%{background-position:0% 0;filter:drop-shadow(0 0 0 rgba(43,154,72,0))}
+  74%{background-position:0% 0;filter:drop-shadow(0 0 5px rgba(43,154,72,.6))}92%,100%{background-position:0% 0;filter:drop-shadow(0 0 0 rgba(43,154,72,0))}}
+@keyframes glBar{0%,29%{background:rgba(17,17,17,.22);box-shadow:none}33%{background:#2B9A48;box-shadow:0 0 8px rgba(43,154,72,.85)}40%,100%{background:rgba(17,17,17,.22);box-shadow:none}}
+@media (prefers-reduced-motion:reduce){.gl-goat,.gl-spaces,.gl-bar{animation:none}.gl-run{color:#111;background:none}}
+`;
 function BrandLogo({ size = 20 }) {
   const font = '"Montserrat", system-ui, sans-serif';
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 11, whiteSpace: 'nowrap', color: '#111' }} aria-label="GOAT Charge | Goat Spaces">
+      <style>{BRAND_CSS}</style>
       {/* GOAT and Charge form one block of equal width; the divider matches its height */}
       <span style={{ display: 'inline-flex', alignItems: 'stretch', gap: 11 }}>
         <span style={{ display: 'inline-flex', flexDirection: 'column', fontFamily: font, lineHeight: 1 }}>
-          <span style={{ fontSize: size * 1.35, fontWeight: 800, letterSpacing: '-0.02em', marginLeft: '-0.04em' }}>GOAT</span>
+          <span className="gl-run gl-goat" style={{ fontSize: size * 1.35, fontWeight: 800, letterSpacing: '-0.02em', marginLeft: '-0.04em' }}>GOAT</span>
           <span aria-hidden="true" style={{ display: 'flex', justifyContent: 'space-between', fontSize: size * 0.64, fontWeight: 600, marginTop: size * 0.12 }}>
             {'Charge'.split('').map((c, i) => <span key={i}>{c}</span>)}
           </span>
         </span>
-        <span style={{ width: 1.5, background: 'rgba(17,17,17,0.22)' }} />
+        <span className="gl-bar" style={{ width: 1.5, borderRadius: 2, background: 'rgba(17,17,17,0.22)' }} />
       </span>
-      <span style={{ fontFamily: font, fontSize: size * 0.8, fontWeight: 700, letterSpacing: '-0.01em', lineHeight: 1 }}>Goat Spaces</span>
+      <span className="gl-run gl-spaces" style={{ fontFamily: font, fontSize: size * 0.8, fontWeight: 700, letterSpacing: '-0.01em', lineHeight: 1.1 }}>Goat Spaces</span>
     </div>);
 }
 
