@@ -3058,6 +3058,24 @@ const BH_CSS = `
       .bh-fr-list{max-width:100%!important}
       .bh-stats.s4>div:last-child{grid-column:auto}
     }
+    .bh-app{display:grid;grid-template-columns:1.05fr 1fr;gap:56px;align-items:center}
+    .bh-phones{display:flex;gap:18px;justify-content:center;align-items:flex-start}
+    .bh-phone{width:31%;max-width:230px;border-radius:30px;background:#0d0d0d;padding:7px;box-shadow:0 24px 50px -18px rgba(0,0,0,.35)}
+    .bh-phone img{display:block;width:100%;height:auto;border-radius:24px;background:#E8F7EC}
+    .bh-phone figcaption{color:rgba(255,255,255,.7);font-size:12px;text-align:center;padding:9px 0 3px}
+    .bh-phones .bh-phone:nth-child(2){margin-top:34px}
+    .bh-pays{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+    .bh-pays span{border:1px solid rgba(17,17,17,.14);border-radius:99px;padding:8px 14px;font-size:14px;font-weight:600;background:#fff}
+    .bh-app ul{list-style:none;padding:0;margin:24px 0 0;display:grid;gap:12px}
+    .bh-app li{display:flex;gap:10px;align-items:flex-start;font-size:15.5px;line-height:1.45;color:rgba(17,17,17,.78)}
+    .bh-app li svg{flex-shrink:0;margin-top:2px}
+    @media (max-width:900px){
+      .bh-app{grid-template-columns:1fr;gap:34px}
+      .bh-phones{gap:10px}
+      .bh-phone{border-radius:22px;padding:5px}
+      .bh-phone img{border-radius:18px}
+      .bh-phones .bh-phone:nth-child(2){margin-top:22px}
+    }
     @media (max-width:480px){.bh-why-g{grid-template-columns:1fr}}`;
 
 const bhIco = (d, s = 34, c = '#fff') => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke={c} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">{d}</svg>;
@@ -3214,6 +3232,33 @@ function FranchisePage({ lang, setLang }) {
           {stats.map(([k, v, d]) => <div key={k}><div className="bh-st-k">{k}</div><div className="bh-st-v">{v}</div><div className="bh-st-d">{d}</div></div>)}
         </div>
       </section>
+
+      <section className="bh-sec"><div className="bh-w">
+        <div className="bh-app">
+          <div>
+            <div className="bh-eye">{L('Design e inovação', 'Diseño e innovación', 'Design and innovation')}</div>
+            <h2 className="bh-h2">{L('Uma app que os clientes adoram usar', 'Una app que a los clientes les encanta usar', 'An app customers love to use')}</h2>
+            <p className="bh-p">{L('O cliente lê o QR da estação e aluga em segundos, sem instalar nada. Um design moderno, claro e pensado ao detalhe, que transmite confiança e faz mais pessoas alugar.',
+              'El cliente escanea el QR de la estación y alquila en segundos, sin instalar nada. Un diseño moderno, claro y cuidado al detalle, que transmite confianza y hace que más gente alquile.',
+              'Customers scan the station QR and rent in seconds, with nothing to install. A modern, clear design built with care that builds trust and gets more people renting.')}</p>
+            <ul>
+              {[L('Sem app: lê o QR e aluga em segundos', 'Sin app: escanea el QR y alquila en segundos', 'No app: scan the QR and rent in seconds'),
+                L('Pagamento num toque com Apple Pay e Google Pay', 'Pago en un toque con Apple Pay y Google Pay', 'One-tap payment with Apple Pay and Google Pay'),
+                L('Preço claro e sem surpresas, com reserva no cartão em vez de cobrança', 'Precio claro y sin sorpresas, con reserva en la tarjeta en lugar de cobro', 'Clear pricing with no surprises: a card hold, not a charge'),
+                L('Em português, espanhol e inglês, pronta para turistas', 'En portugués, español e inglés, lista para turistas', 'In Portuguese, Spanish and English, ready for tourists')].map((x) => <li key={x}>{ico(I.check, 18, '#2B9A48')}<span>{x}</span></li>)}
+            </ul>
+            <div className="bh-eye" style={{ marginTop: 28, marginBottom: 0 }}>{L('Pagamentos aceites', 'Pagos aceptados', 'Accepted payments')}</div>
+            <div className="bh-pays">{['Apple Pay', 'Google Pay', 'Visa', 'Mastercard', L('Cartões de débito e crédito', 'Tarjetas de débito y crédito', 'Debit and credit cards')].map((x) => <span key={x}>{x}</span>)}</div>
+          </div>
+          <div className="bh-phones">
+            {[['/img/app-inicio.webp', L('Início', 'Inicio', 'Home')], ['/img/app-preco.webp', L('Preço e aluguer', 'Precio y alquiler', 'Price and rent')], ['/img/app-como-funciona.webp', L('Como funciona', 'Cómo funciona', 'How it works')]].map(([src, cap]) => (
+              <figure key={src} className="bh-phone" style={{ margin: 0 }}>
+                <img src={src} alt={L('Ecrã da app GOAT Charge: ', 'Pantalla de la app GOAT Charge: ', 'GOAT Charge app screen: ') + cap} width="540" height="1169" loading="lazy" />
+                <figcaption>{cap}</figcaption>
+              </figure>))}
+          </div>
+        </div>
+      </div></section>
 
       <section className="bh-sec" style={{ textAlign: 'center' }}><div className="bh-w">
         <span className="bh-pill" style={{ background: '#F3F3F3', color: '#111', textTransform: 'none', letterSpacing: 0, fontSize: 13, fontWeight: 500 }}>{L('Porquê a GOAT Charge', 'Por qué GOAT Charge', 'Why GOAT Charge')}</span>
