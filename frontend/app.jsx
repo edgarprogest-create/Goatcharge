@@ -921,18 +921,18 @@ function HowItWorks({ accent, lang }) {
   const arrow = (d) => (
     <button onClick={() => go(d)} aria-label={d < 0 ? 'Anterior' : 'Seguinte'} style={{
       width: 40, height: 40, borderRadius: 99, flexShrink: 0, cursor: 'pointer',
-      background: 'rgba(17,17,17,0.06)', border: `1px solid ${PAL.line2}`, color: PAL.bone,
+      background: '#fff', border: 0, boxShadow: '0 1px 3px rgba(0,0,0,0.08)', color: PAL.bone,
       display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d={d < 0 ? 'M15 5 L8 12 L15 19' : 'M9 5 L16 12 L9 19'} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
     </button>);
   return (
-    <div style={{ marginTop: 22 }}>
-      <div style={{ fontSize: 18, fontWeight: 600, letterSpacing: '-0.02em', textAlign: 'center', marginBottom: 12 }}>{R.how}</div>
-      <div style={{ background: 'rgba(17,17,17,0.04)', border: `1px solid ${PAL.line}`, borderRadius: 22, padding: '18px 12px 14px' }}>
+    <div style={{ marginTop: 34 }}>
+      <div style={{ fontSize: 18, fontWeight: 600, letterSpacing: '-0.02em', marginBottom: 12 }}>{R.how}</div>
+      <div style={{ background: PAL.ink2, borderRadius: 22, padding: '18px 12px 14px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           {arrow(-1)}
           <div style={{ flex: 1, textAlign: 'center', minHeight: 132 }} aria-live="polite">
-            <div style={{ width: 56, height: 56, borderRadius: 18, margin: '0 auto 12px', background: `${accent}1A`,
+            <div style={{ width: 56, height: 56, borderRadius: 18, margin: '0 auto 12px', background: '#fff',
               display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke={accent} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{icons[i]}</svg>
             </div>
@@ -979,51 +979,47 @@ function ScreenRent({ accent, t, lang, setLang, active, flow, loadingFlow, onCar
     [L('Máximo', 'Máximo', 'Maximum'), PROMO ? eur(2) : (lang !== 'en' ? '20 €' : '€20')],
     [L('Reserva', 'Reserva', 'Card hold'), depStr(lang)],
   ];
-  const plans = PROMO
-    ? [[L('Por aluguer', 'Por alquiler', 'Per rental'), eur(2), '']]
-    : [['30 min', eur(1), ''],
-       [L('1 hora', '1 hora', '1 hour'), eur(2), ''],
-       [L('Máximo', 'Máximo', 'Maximum'), lang !== 'en' ? '20 €' : '€20', '']];
   return (
     <div style={{ height: '100%', display: 'flex', flexDirection: 'column', color: PAL.bone, fontFamily: '"Inter", system-ui' }}>
       <div style={{ flex: 1, overflowY: 'auto', padding: 'calc(env(safe-area-inset-top, 0px) + 14px) 0 26px' }}>
-        <div style={{ padding: '4px 22px 18px' }}><BrandLogo size={18} /></div>
-        {/* grey product header */}
-        <div style={{ padding: '0 22px 6px', position: 'relative' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, paddingTop: 8 }}>
-            <div style={{ fontSize: 24, fontWeight: 600, letterSpacing: '-0.03em', whiteSpace: 'nowrap' }}>Powerbank Goat</div>
-            <LangSwitcher lang={lang} setLang={setLang} />
-          </div>
-          <div style={{ display: 'flex', flexWrap: 'wrap', columnGap: 14, rowGap: 4, marginTop: 6, fontSize: 12.5, color: PAL.bone2, whiteSpace: 'nowrap' }}>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+        <div style={{ padding: '4px 22px 0', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+          <BrandLogo size={17} />
+          <LangSwitcher lang={lang} setLang={setLang} />
+        </div>
+
+        <div style={{ padding: '26px 22px 0' }}>
+          {/* status */}
+          <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 8, fontSize: 12.5, color: PAL.bone3, whiteSpace: 'nowrap' }}>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '5px 10px', borderRadius: 99, fontWeight: 500,
+              background: offline ? 'rgba(209,67,67,0.08)' : 'rgba(43,154,72,0.09)', color: offline ? '#C0392B' : '#23803C' }}>
               <span style={{ width: 7, height: 7, borderRadius: 99, background: offline ? '#D14343' : '#2B9A48' }} />
               {offline ? L('Cabine indisponível', 'Estación no disponible', 'Cabinet unavailable') : L('Disponível', 'Disponible', 'Available')}
             </span>
-            <span>USB-C · Lightning</span>
             {cabinet && <span>{cabinet.id}</span>}
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', rowGap: 14, columnGap: 10, marginTop: 18 }}>
-            {specs.map(([k, v]) => (
-              <div key={k}>
-                <div style={{ fontSize: 11.5, color: PAL.bone3, marginBottom: 3 }}>{k}</div>
-                <div style={{ fontSize: 14, fontWeight: 600, letterSpacing: '-0.01em' }}>{v}</div>
-              </div>))}
-          </div>
-        </div>
 
-        <div style={{ padding: '20px 22px 0' }}>
-          <div style={{ fontSize: 18, fontWeight: 600, letterSpacing: '-0.02em', marginBottom: 12 }}>{L('Tarifas', 'Tarifas', 'Rates')}</div>
-          <div style={{ display: 'grid', gridTemplateColumns: `repeat(${plans.length}, 1fr)`, gap: 8 }}>
-            {plans.map(([k, v, unit], i) => (
-              <div key={k} style={{ border: i === 0 ? `1.5px solid ${PAL.bone}` : `1px solid ${PAL.line2}`, borderRadius: 16,
-                padding: '12px 12px 12px', minHeight: 86, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-                <div style={{ fontSize: 12, color: PAL.bone2 }}>{k}</div>
-                <div style={{ fontSize: 18, fontWeight: 600, letterSpacing: '-0.02em' }}>{v}<span style={{ fontSize: 11, fontWeight: 400, color: PAL.bone3 }}>{unit}</span></div>
+          {/* title */}
+          <div style={{ fontSize: 30, fontWeight: 700, letterSpacing: '-0.035em', lineHeight: 1.1, marginTop: 14 }}>Powerbank Goat</div>
+          <div style={{ fontSize: 14.5, color: PAL.bone2, lineHeight: 1.45, marginTop: 6 }}>
+            {L('Carrega o telemóvel onde estiveres. Devolve em qualquer Goat Space.', 'Carga el móvil donde estés. Devuélvela en cualquier Goat Space.', 'Charge your phone on the go. Return it at any Goat Space.')}
+          </div>
+
+          {/* price */}
+          <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginTop: 22 }}>
+            <span style={{ fontSize: 54, fontWeight: 700, letterSpacing: '-0.05em', lineHeight: 1 }}>{PROMO ? eur(2) : eur(1)}</span>
+            <span style={{ fontSize: 16, color: PAL.bone3, fontWeight: 500 }}>{PROMO ? L('/ aluguer', '/ alquiler', '/ rental') : '/ 30 min'}</span>
+          </div>
+
+          {/* key facts, one segmented strip */}
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', marginTop: 18, border: `1px solid ${PAL.line2}`, borderRadius: 18 }}>
+            {specs.map(([k, v], i) => (
+              <div key={k} style={{ padding: '12px 12px', borderLeft: i ? `1px solid ${PAL.line2}` : 0 }}>
+                <div style={{ fontSize: 15, fontWeight: 600, letterSpacing: '-0.01em' }}>{v}</div>
+                <div style={{ fontSize: 11.5, color: PAL.bone3, marginTop: 2 }}>{k}</div>
               </div>))}
           </div>
-          <div style={{ fontSize: 12.5, color: PAL.bone3, margin: '14px 0 12px' }}>
-            {L('Os primeiros 8 minutos são grátis. Reservamos ', 'Los primeros 8 minutos son gratis. Reservamos ', 'The first 8 minutes are free. We hold ')}
-            {depStr(lang)}{L(' e cobramos só o tempo usado.', ' y cobramos solo el tiempo usado.', ' and only charge the time used.')}
+          <div style={{ fontSize: 12.5, color: PAL.bone3, margin: '12px 0 18px', lineHeight: 1.45 }}>
+            {L('Cabos USB-C e Lightning incluídos. Só pagas o tempo que usares.', 'Cables USB-C y Lightning incluidos. Solo pagas el tiempo que uses.', 'USB-C and Lightning cables built in. You only pay for the time you use.')}
           </div>
 
           {loadingFlow && !flow && (
@@ -1038,15 +1034,14 @@ function ScreenRent({ accent, t, lang, setLang, active, flow, loadingFlow, onCar
             <div style={{ fontSize: 13, color: '#C0392B', background: 'rgba(209,67,67,0.07)', borderRadius: 14, padding: '11px 14px', marginBottom: 10 }}>
               {L('Esta cabine está sem ligação. Tenta daqui a pouco ou usa outra Goat Space.', 'Esta estación no tiene conexión. Inténtalo en un rato o usa otro Goat Space.', 'This cabinet is offline. Try again shortly or use another Goat Space.')}
             </div>)}
-          <CTAButton accent={accent} onClick={offline ? null : onCard} disabled={offline} busy={cardBusy} label={wallet ? R.card : L('Alugar agora', 'Alquilar ahora', 'Rent now')}
-            sub={PROMO ? eur(2) : (lang !== 'en' ? '1,00 € / 30 min' : '€1.00 / 30 min')} />
+          <CTAButton accent={accent} onClick={offline ? null : onCard} disabled={offline} busy={cardBusy} label={wallet ? R.card : L('Alugar agora', 'Alquilar ahora', 'Rent now')} />
           <div style={{ textAlign: 'center', fontSize: 11.5, color: PAL.bone3, marginTop: 12, lineHeight: 1.5 }}>
             {R.terms[0]}<a href="/legal" target="_blank" rel="noopener" style={{ color: PAL.bone2 }}>{R.terms[1]}</a>{R.terms[2]}
           </div>
           <HowItWorks accent={accent} lang={lang} />
           <EcoBenefits lang={lang} />
 
-          <a href="/parceiros" style={{ marginTop: 22, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12,
+          <a href="/parceiros" style={{ marginTop: 30, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12,
             padding: '14px 16px', borderRadius: 16, textDecoration: 'none', color: PAL.bone, border: `1px solid ${PAL.line2}` }}>
             <span style={{ fontSize: 14, fontWeight: 500 }}>{L('Queres uma Goat Space no teu negócio?', '¿Quieres un Goat Space en tu negocio?', 'Want a Goat Space at your venue?')}</span>
             <span style={{ fontSize: 15 }}>→</span>
@@ -1075,11 +1070,11 @@ function EcoBenefits({ lang }) {
     <><path d="M12 3c4 4 6 7 6 10a6 6 0 0 1-12 0c0-3 2-6 6-10z" /></>,
   ];
   return (
-    <div style={{ marginTop: 24 }}>
+    <div style={{ marginTop: 30 }}>
       <div style={{ fontSize: 18, fontWeight: 600, letterSpacing: '-0.02em', marginBottom: 12 }}>{E.title}</div>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }}>
         {E.items.map(([h, b], i) => (
-          <div key={h} style={{ background: PAL.ink2, borderRadius: 16, padding: '12px 11px' }}>
+          <div key={h} style={{ border: `1px solid ${PAL.line2}`, borderRadius: 16, padding: '12px 11px' }}>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2B9A48" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{icons[i]}</svg>
             <div style={{ fontSize: 13.5, fontWeight: 600, letterSpacing: '-0.01em', margin: '10px 0 3px' }}>{h}</div>
             <div style={{ fontSize: 11.5, color: PAL.bone3, lineHeight: 1.35 }}>{b}</div>
