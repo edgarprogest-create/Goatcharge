@@ -2742,12 +2742,10 @@ function StationArt({ small }) {
     </svg>);
 }
 
-function BrandHome({ lang, setLang }) {
-  const L = (pt, es, en) => L3(lang, pt, es, en);
-  const eur = (n) => lang !== 'en' ? n.toFixed(2).replace('.', ',') + ' €' : '€' + n.toFixed(2);
-  const MAIL = 'mailto:goatenergypartners@gmail.com';
-  const css = `
+const BH_CSS = `
     .bh{min-height:100vh;background:#fff;color:#111;font-family:"Inter",system-ui,sans-serif}
+    .bh *,.bh *:before,.bh *:after{box-sizing:border-box}
+    .bh-stats.s4{grid-template-columns:repeat(4,1fr);margin:0}
     .bh a{color:inherit;text-decoration:none}
     .bh-w{max-width:1180px;margin:0 auto;padding:0 28px}
     .bh-nav{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid rgba(17,17,17,.07)}
@@ -2834,9 +2832,45 @@ function BrandHome({ lang, setLang }) {
       .bh-feat3{margin-top:40px;gap:22px}
     }
     @media (max-width:480px){.bh-steps{grid-template-columns:1fr}.bh-k.hide-s{display:none}}
-    @media (prefers-reduced-motion:reduce){.bh-mq-t{animation:none}}`;
-  const ico = (d, s = 34, c = '#fff') => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke={c} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">{d}</svg>;
-  const I = {
+    @media (prefers-reduced-motion:reduce){.bh-mq-t{animation:none}}
+    .bh-pill{display:inline-block;padding:5px 11px;border-radius:99px;background:#111;color:#fff;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+    .bh-why{border:1px solid rgba(17,17,17,.1);border-radius:22px;overflow:hidden;margin-top:40px}
+    .bh-why-g{display:grid;grid-template-columns:repeat(4,1fr);gap:28px;padding:30px}
+    .bh-why-ic{width:40px;height:40px;border-radius:12px;background:#F3F3F3;display:flex;align-items:center;justify-content:center;margin-bottom:16px}
+    .bh-deal{background:#F6F6F6;padding:24px 30px;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+    .bh-deal ul{display:flex;gap:10px;flex-wrap:wrap;list-style:none;margin:12px 0 0;padding:0}
+    .bh-deal li{background:#fff;border:1px solid rgba(17,17,17,.1);border-radius:99px;padding:8px 14px;font-size:14px;font-weight:500}
+    .bh-plans{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:40px;text-align:left}
+    .bh-plan{border:1px solid rgba(17,17,17,.12);border-radius:22px;padding:26px;display:flex;flex-direction:column}
+    .bh-plan.hl{border:2px solid #2B9A48;box-shadow:0 18px 40px rgba(43,154,72,.12)}
+    .bh-plan ul{list-style:none;margin:18px 0 0;padding:18px 0 0;border-top:1px solid rgba(17,17,17,.1)}
+    .bh-plan li{font-size:14.5px;color:rgba(17,17,17,.7);padding:6px 0;display:flex;gap:10px}
+    .bh-plan li:before{content:"—";color:rgba(17,17,17,.35)}
+    .bh-faq{max-width:760px;margin:36px auto 0;text-align:left}
+    .bh-faq details{border-top:1px solid rgba(17,17,17,.12);padding:18px 4px}
+    .bh-faq details:last-child{border-bottom:1px solid rgba(17,17,17,.12)}
+    .bh-faq summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:16px;font-size:17px;font-weight:500}
+    .bh-faq summary::-webkit-details-marker{display:none}
+    .bh-faq summary:after{content:"+";font-size:22px;font-weight:300;color:rgba(17,17,17,.45);line-height:1}
+    .bh-faq details[open] summary:after{content:"×"}
+    .bh-faq p{font-size:15px;color:rgba(17,17,17,.62);line-height:1.6;margin:12px 0 0}
+    .bh-dsteps .bh-sn b{border-color:rgba(255,255,255,.5)}
+    .bh-dsteps .bh-sn i{background:rgba(255,255,255,.18)}
+    .bh-dsteps .bh-fd{color:rgba(255,255,255,.62)}
+    .bh-fr{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
+    .bh-fr-vis{border-radius:22px;background:#0d0d0d;color:#fff;padding:36px;min-height:360px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+    @media (max-width:900px){
+      .bh-why-g{grid-template-columns:1fr 1fr;padding:22px}
+      .bh-plans,.bh-fr{grid-template-columns:1fr}
+      .bh-fr-vis{min-height:240px}
+      .bh-fr-art{display:none}
+      .bh-stats.s4{grid-template-columns:1fr 1fr;margin:0}
+      .bh-stats.s4>div:last-child{grid-column:auto}
+    }
+    @media (max-width:480px){.bh-why-g{grid-template-columns:1fr}}`;
+
+const bhIco = (d, s = 34, c = '#fff') => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke={c} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">{d}</svg>;
+const BH_I = {
     shop: <><path d="M3 9l1.5-5h15L21 9" /><path d="M4 9v11h16V9" /><path d="M3 9h18" /><path d="M9 20v-6h6v6" /></>,
     bolt: <path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z" />,
     hand: <><rect x="7" y="2" width="10" height="20" rx="2" /><path d="M11 18h2" /></>,
@@ -2847,7 +2881,233 @@ function BrandHome({ lang, setLang }) {
     music: <><path d="M9 18V5l11-2v13" /><circle cx="6" cy="18" r="3" /><circle cx="17" cy="16" r="3" /></>,
     pin: <><path d="M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z" /><circle cx="12" cy="9" r="2.5" /></>,
     check: <path d="M5 12l5 5L19 7" />,
+    globe: <><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" /></>,
+    case: <><rect x="3" y="7" width="18" height="13" rx="2" /><path d="M9 7V5h6v2" /></>,
+    sliders: <><path d="M4 7h10M18 7h2M4 17h4M12 17h8" /><circle cx="16" cy="7" r="2" /><circle cx="10" cy="17" r="2" /></>,
+    people: <><circle cx="9" cy="8" r="3" /><path d="M3 20a6 6 0 0 1 12 0" /><path d="M16 5a3 3 0 0 1 0 6M18 20a6 6 0 0 0-3-5" /></>,
   };
+
+const BH_MAIL = 'mailto:goatenergypartners@gmail.com';
+const BH_APPLY = 'mailto:goatenergypartners@gmail.com?subject=' + encodeURIComponent('Franchising GOAT Charge');
+function BhNav({ lang, setLang }) {
+  const L = (pt, es, en) => L3(lang, pt, es, en);
+  return (
+    <nav className="bh-nav"><div className="bh-w">
+      <a href="/" aria-label="GOAT Charge"><BrandLogo size={17} /></a>
+      <div className="bh-links">
+        <a href="/#alugar">{L('Alugar', 'Alquilar', 'Rent')}</a>
+        <a href="/#espacos">{L('Para espaços', 'Para locales', 'For venues')}</a>
+        <a href="/#solucoes">{L('Soluções', 'Soluciones', 'Solutions')}</a>
+        <a href="/franchising">Franchising</a>
+        <a href="/parceiros">{L('Parceiros', 'Socios', 'Partners')}</a>
+      </div>
+      <div className="bh-right">
+        <LangSwitcher lang={lang} setLang={setLang} />
+        <a className="bh-b bh-k hide-s" href={BH_MAIL}>{L('Fala connosco', 'Contáctanos', 'Get in touch')}</a>
+      </div>
+    </div></nav>);
+}
+function BhFooter({ lang, title, body, cta }) {
+  const L = (pt, es, en) => L3(lang, pt, es, en);
+  return (
+    <footer className="bh-dark">
+      <div className="bh-w bh-cta">
+        <h2 className="bh-h2" style={{ fontSize: 'clamp(34px,4.6vw,56px)' }}>{title[0]}<br />{title[1]}</h2>
+        <p className="bh-p" style={{ maxWidth: 460, margin: '18px auto 0' }}>{body}</p>
+        <div className="bh-ctas"><a className="bh-b bh-g" href={cta[0]}>{cta[1]} →</a></div>
+      </div>
+      <div className="bh-w">
+        <div className="bh-foot">
+          <div>
+            <BrandLogo size={15} color="#fff" still />
+            <div style={{ color: 'rgba(255,255,255,.55)', marginTop: 16, lineHeight: 1.7 }}>{L('Aluga, carrega e continua ligado.', 'Alquila, carga y sigue conectado.', 'Rent, recharge & stay connected.')}<br />{L('Fundada em Portugal em 2024.', 'Fundada en Portugal en 2024.', 'Founded in Portugal in 2024.')}<br />Apartado 003517, EC Bonfim<br />4300-999 Porto</div>
+          </div>
+          <div><h4>GOAT Charge</h4><a href="/#alugar">{L('Alugar', 'Alquilar', 'Rent')}</a><a href="/#espacos">{L('Para espaços', 'Para locales', 'For venues')}</a><a href="/#solucoes">{L('Soluções', 'Soluciones', 'Solutions')}</a></div>
+          <div><h4>{L('Parceiros', 'Socios', 'Partners')}</h4><a href="/franchising">Franchising</a><a href="/parceiros">{L('Modelos', 'Modelos', 'Models')}</a><a href={BH_APPLY}>{L('Candidatar', 'Solicitar', 'Apply')}</a></div>
+          <div><h4>{L('Empresa', 'Empresa', 'Company')}</h4><a href={BH_MAIL}>{L('Apoio', 'Soporte', 'Support')}</a><a href="/legal#termos">{L('Termos', 'Términos', 'Terms')}</a><a href="/legal?p=privacidade#privacidade">{L('Privacidade', 'Privacidad', 'Privacy')}</a></div>
+        </div>
+        <div className="bh-copy"><span>goatenergypartners@gmail.com</span><span>© {new Date().getFullYear()} GoatCharge. {L('Todos os direitos reservados.', 'Todos los derechos reservados.', 'All rights reserved.')}</span></div>
+      </div>
+    </footer>);
+}
+
+// Dark card used on home + franchise pages: the price to start and what is included.
+function FranchiseVis({ lang }) {
+  const L = (pt, es, en) => L3(lang, pt, es, en);
+  return (
+    <div className="bh-fr-vis">
+      <div className="bh-fr-art" style={{ position: 'absolute', right: -40, bottom: -30, width: 260, opacity: .9 }}><StationArt small /></div>
+      <div>
+        <span className="bh-pill" style={{ background: '#2B9A48' }}>Franchising</span>
+        <div style={{ fontSize: 14, color: 'rgba(255,255,255,.6)', marginTop: 22 }}>{L('Começa a partir de', 'Empieza desde', 'Start from')}</div>
+        <div style={{ fontSize: 'clamp(48px,6vw,72px)', fontWeight: 600, letterSpacing: '-.05em', lineHeight: 1 }}>{lang !== 'en' ? '800 €' : '€800'}</div>
+        <div style={{ fontSize: 14, color: 'rgba(255,255,255,.6)', marginTop: 6 }}>{L('por estação', 'por estación', 'per station')}</div>
+      </div>
+      <div style={{ display: 'grid', gap: 8, marginTop: 28, position: 'relative', maxWidth: '58%' }}>
+        {[L('As máquinas são tuas', 'Las máquinas son tuyas', 'You own the machines'), L('Equipa de IT incluída', 'Equipo de IT incluido', 'IT team included'), L('Toda a Europa', 'Toda Europa', 'All of Europe')].map((x) => (
+          <div key={x} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 14, fontWeight: 500 }}>{bhIco(BH_I.check, 16, '#7CE38F')}{x}</div>))}
+      </div>
+    </div>);
+}
+
+// /franchising: franchise landing page in the same style as the home page.
+function FranchisePage({ lang, setLang }) {
+  const L = (pt, es, en) => L3(lang, pt, es, en);
+  const eur = (n) => lang !== 'en' ? n.toLocaleString('pt-PT') + ' €' : '€' + n.toLocaleString('en');
+  const ico = bhIco, I = BH_I;
+  const stats = [
+    [L('Investimento', 'Inversión', 'Investment'), eur(800), L('por estação, para começar', 'por estación, para empezar', 'per station to start')],
+    [L('Fundada', 'Fundada', 'Founded'), '2024', L('em Portugal', 'en Portugal', 'in Portugal')],
+    [L('Assistência', 'Asistencia', 'Support'), '24/7', L('para ti e para os teus clientes', 'para ti y tus clientes', 'for you and your customers')],
+    [L('Mercado', 'Mercado', 'Market'), L('Europa', 'Europa', 'Europe'), L('disponível em toda a Europa', 'disponible en toda Europa', 'available across Europe')],
+  ];
+  const why = [
+    [I.globe, L('Plataforma', 'Plataforma', 'Platform'), L('Pronta a usar desde o primeiro dia', 'Lista desde el primer día', 'Ready from day one'), L('Aluguer por QR sem app, pagamentos com Google Pay, Apple Pay e cartão, e painel de gestão. Já funciona.', 'Alquiler por QR sin app, pagos con Google Pay, Apple Pay y tarjeta, y panel de gestión. Ya funciona.', 'QR rental with no app, Google Pay, Apple Pay and card payments, and a management dashboard. It already works.')],
+    [I.case, L('Propriedade', 'Propiedad', 'Ownership'), L('As máquinas são tuas', 'Las máquinas son tuyas', 'The machines are yours'), L('Investes nas estações, colocas onde quiseres e ficas com a maior percentagem da receita.', 'Inviertes en las estaciones, las colocas donde quieras y te quedas con el mayor porcentaje de los ingresos.', 'You invest in the stations, place them where you want and keep the larger share of revenue.')],
+    [I.sliders, L('Simplicidade', 'Simplicidad', 'Simplicity'), L('Sem código, sem complicações', 'Sin código, sin complicaciones', 'No code, no hassle'), L('Software, atualizações e monitorização ficam com a nossa equipa de IT, sem custos.', 'Software, actualizaciones y monitorización corren a cargo de nuestro equipo de IT, sin coste.', 'Software, updates and monitoring are handled by our IT team at no cost.')],
+    [I.people, L('Suporte', 'Soporte', 'Support'), L('Não estás sozinho', 'No estás solo', 'You are not alone'), L('Assistência 24h/7d e uma equipa portuguesa que fala contigo no próprio dia.', 'Asistencia 24h/7d y un equipo que te responde el mismo día.', '24/7 support and a team that gets back to you the same day.')],
+  ];
+  const provide = [
+    L('Estações prontas a usar', 'Estaciones listas para usar', 'Ready-to-use stations'),
+    L('Aluguer por QR, sem app', 'Alquiler por QR, sin app', 'QR rental, no app'),
+    L('Painel de gestão', 'Panel de gestión', 'Management dashboard'),
+    L('Pagamentos automáticos via Stripe', 'Pagos automáticos con Stripe', 'Automatic payments via Stripe'),
+    L('Equipa de IT e monitorização', 'Equipo de IT y monitorización', 'IT team and monitoring'),
+    L('Assistência 24h/7d', 'Asistencia 24h/7d', '24/7 support'),
+  ];
+  const steps = [
+    [L('Candidata-te', 'Solicítalo', 'Apply'), L('Fala-nos de ti e da tua zona. Respondemos no próprio dia para perceber se há encaixe.', 'Cuéntanos de ti y de tu zona. Respondemos el mismo día.', 'Tell us about you and your area. We reply the same day.')],
+    [L('Escolhe e encomenda', 'Elige y encarga', 'Choose and order'), L('Escolhe o modelo, Franchisado ou Marca própria, e encomenda as tuas primeiras estações.', 'Elige el modelo, Franquiciado o Marca propia, y encarga tus primeras estaciones.', 'Pick a model, Franchisee or Own brand, and order your first stations.')],
+    [L('Lança', 'Lanza', 'Launch'), L('As estações chegam prontas, com o aluguer por QR, os pagamentos e o painel já ativos.', 'Las estaciones llegan listas, con alquiler por QR, pagos y panel ya activos.', 'Stations arrive ready, with QR rental, payments and dashboard already live.')],
+    [L('Ganha', 'Gana', 'Earn'), L('Coloca estações em espaços, recebe em cada aluguer e faz crescer a rede ao teu ritmo.', 'Coloca estaciones en locales, cobra cada alquiler y haz crecer la red a tu ritmo.', 'Place stations in venues, earn on every rental and grow the network at your pace.')],
+  ];
+  const plans = [
+    [L('Parceiro de espaço', 'Socio de local', 'Venue partner'), L('Sem investimento', 'Sin inversión', 'No investment'), '', L('Pedir estação', 'Pedir estación', 'Request a station'), '/parceiros', false,
+      [L('Receita partilhada em cada aluguer', 'Ingresos compartidos en cada alquiler', 'Revenue share on every rental'), L('Máquina, instalação e manutenção por nossa conta', 'Máquina, instalación y mantenimiento a nuestro cargo', 'Machine, installation and maintenance on us'), L('Assistência 24h/7d', 'Asistencia 24h/7d', '24/7 support')]],
+    [L('Franchisado', 'Franquiciado', 'Franchisee'), L('A partir de 800 €', 'Desde 800 €', 'From €800'), L('por estação', 'por estación', 'per station'), L('Candidata-te aqui', 'Solicítalo aquí', 'Apply here'), BH_APPLY, true,
+      [L('As máquinas são tuas', 'Las máquinas son tuyas', 'You own the machines'), L('Maior percentagem da receita para ti', 'Mayor porcentaje de ingresos para ti', 'Larger share of revenue for you'), L('Equipa de IT incluída sem custos', 'Equipo de IT incluido sin coste', 'IT team included at no cost'), L('Assistência 24h/7d', 'Asistencia 24h/7d', '24/7 support')]],
+    [L('Marca própria', 'Marca propia', 'Own brand'), L('A partir de 1.700 €', 'Desde 1.700 €', 'From €1,700'), L('+ máquinas, a partir de 800 € cada', '+ máquinas, desde 800 € cada una', '+ machines, from €800 each'), L('Fala connosco', 'Habla con nosotros', 'Talk to us'), BH_APPLY, false,
+      [L('O teu nome, logótipo, cores e domínio', 'Tu nombre, logo, colores y dominio', 'Your name, logo, colours and domain'), L('Plataforma, pagamentos e painel de gestão', 'Plataforma, pagos y panel de gestión', 'Platform, payments and dashboard'), L('Equipa de IT e assistência 24h/7d', 'Equipo de IT y asistencia 24h/7d', 'IT team and 24/7 support')]],
+  ];
+  const faq = [
+    [L('Há custos iniciais?', '¿Hay costes iniciales?', 'Are there upfront costs?'), L('Depende do modelo. Como parceiro de espaço não investes nada. Como franchisado começas a partir de 800 € por estação. Com marca própria, a partir de 1.700 €, mais as máquinas, a partir de 800 € cada.', 'Depende del modelo. Como socio de local no inviertes nada. Como franquiciado empiezas desde 800 € por estación. Con marca propia, desde 1.700 € más las máquinas, desde 800 € cada una.', 'It depends on the model. As a venue partner you invest nothing. As a franchisee you start from €800 per station. With your own brand, from €1,700 plus machines from €800 each.')],
+    [L('Que tipos de parceria existem?', '¿Qué tipos de colaboración hay?', 'What partnership types are there?'), L('Três: Parceiro de espaço, Franchisado e Marca própria. Todos incluem pagamentos automáticos, equipa de IT e assistência 24h/7d.', 'Tres: Socio de local, Franquiciado y Marca propia. Todos incluyen pagos automáticos, equipo de IT y asistencia 24h/7d.', 'Three: Venue partner, Franchisee and Own brand. All include automatic payments, IT team and 24/7 support.')],
+    [L('Posso lançar a GOAT Charge na minha cidade ou país?', '¿Puedo lanzar GOAT Charge en mi ciudad o país?', 'Can I launch GOAT Charge in my city or country?'), L('Sim. A GOAT Charge está disponível para toda a Europa. Fala connosco e vemos a tua zona.', 'Sí. GOAT Charge está disponible en toda Europa. Habla con nosotros y vemos tu zona.', 'Yes. GOAT Charge is available across Europe. Talk to us and we will look at your area.')],
+    [L('Preciso de saber de tecnologia?', '¿Necesito saber de tecnología?', 'Do I need tech skills?'), L('Não. O software, as atualizações, os pagamentos e a monitorização ficam com a nossa equipa. Tu focas-te em encontrar bons espaços.', 'No. El software, las actualizaciones, los pagos y la monitorización corren a cargo de nuestro equipo. Tú te centras en encontrar buenos locales.', 'No. Software, updates, payments and monitoring are handled by our team. You focus on finding good venues.')],
+    [L('Quanto posso ganhar?', '¿Cuánto puedo ganar?', 'How much can I earn?'), L('Depende do número de estações e dos espaços onde as colocas. Os clientes pagam 1 € por cada 30 minutos. Fala connosco e fazemos as contas para a tua zona.', 'Depende del número de estaciones y de los locales. Los clientes pagan 1 € cada 30 minutos. Habla con nosotros y hacemos los números para tu zona.', 'It depends on how many stations you have and where. Customers pay €1 per 30 minutes. Talk to us and we will run the numbers for your area.')],
+  ];
+  return (
+    <div className="bh">
+      <style>{BH_CSS}</style>
+      <BhNav lang={lang} setLang={setLang} />
+
+      <header className="bh-w" style={{ paddingTop: 64, paddingBottom: 40 }}>
+        <div className="bh-split">
+          <div>
+            <div className="bh-eye">{L('Franchising com a GOAT Charge', 'Franquicia con GOAT Charge', 'Franchising with GOAT Charge')}</div>
+            <h1 className="bh-h1" style={{ fontSize: 'clamp(38px,5vw,60px)', margin: 0, textAlign: 'left' }}>{L('Cria o teu próprio negócio de powerbanks', 'Crea tu propio negocio de powerbanks', 'Start your own powerbank business')}</h1>
+            <p className="bh-p" style={{ fontSize: 17 }}>{L('Lança a GOAT Charge na tua cidade a partir de 800 € por estação, numa plataforma e marca que já funcionam. Tu colocas as estações e fazes crescer a rede. Nós tratamos de tudo o que é técnico.',
+              'Lanza GOAT Charge en tu ciudad desde 800 € por estación, en una plataforma y marca que ya funcionan. Tú colocas las estaciones y haces crecer la red. Nosotros nos ocupamos de todo lo técnico.',
+              'Launch GOAT Charge in your city from €800 per station, on a platform and brand that already work. You place the stations and grow the network. We handle everything technical.')}</p>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, marginTop: 28 }}>
+              <a className="bh-b bh-g" href={BH_APPLY}>{L('Candidata-te aqui', 'Solicítalo aquí', 'Apply here')} →</a>
+              <a className="bh-b bh-o" href={BH_MAIL}>{L('Fala connosco', 'Habla con nosotros', 'Talk to us')} →</a>
+            </div>
+          </div>
+          <FranchiseVis lang={lang} />
+        </div>
+      </header>
+
+      <section className="bh-w" style={{ paddingBottom: 30 }}>
+        <div className="bh-stats s4">
+          {stats.map(([k, v, d]) => <div key={k}><div className="bh-st-k">{k}</div><div className="bh-st-v">{v}</div><div className="bh-st-d">{d}</div></div>)}
+        </div>
+      </section>
+
+      <section className="bh-sec" style={{ textAlign: 'center' }}><div className="bh-w">
+        <span className="bh-pill" style={{ background: '#F3F3F3', color: '#111', textTransform: 'none', letterSpacing: 0, fontSize: 13, fontWeight: 500 }}>{L('Porquê a GOAT Charge', 'Por qué GOAT Charge', 'Why GOAT Charge')}</span>
+        <h2 className="bh-h2" style={{ marginTop: 16 }}>{L('Porquê ser franchisado GOAT Charge', 'Por qué ser franquiciado GOAT Charge', 'Why become a GOAT Charge franchisee')}</h2>
+        <p className="bh-p" style={{ maxWidth: 560, margin: '16px auto 0' }}>{L('Tu és dono do negócio e das estações. Nós somos donos da tecnologia e tratamos dela.', 'Tú eres dueño del negocio y de las estaciones. Nosotros somos dueños de la tecnología y nos ocupamos de ella.', 'You own the business and the stations. We own the technology and take care of it.')}</p>
+        <div className="bh-why" style={{ textAlign: 'left' }}>
+          <div className="bh-why-g">
+            {why.map(([ic, tag, t, d]) => (
+              <div key={tag}>
+                <div className="bh-why-ic">{ico(ic, 20, '#111')}</div>
+                <span className="bh-pill">{tag}</span>
+                <div className="bh-ft" style={{ marginTop: 14 }}>{t}</div>
+                <div className="bh-fd">{d}</div>
+              </div>))}
+          </div>
+          <div className="bh-deal">
+            <div>
+              <div className="bh-ft" style={{ fontSize: 20 }}>{L('A tua parte do acordo', 'Tu parte del acuerdo', 'Your side of the deal')}</div>
+              <ul>{[L('Encontrar espaços', 'Encontrar locales', 'Finding venues'), L('Colocar as estações', 'Colocar las estaciones', 'Placing stations'), L('Fazer crescer a rede', 'Hacer crecer la red', 'Growing the network')].map((x) => <li key={x}>{x}</li>)}</ul>
+            </div>
+            <a className="bh-b bh-g" href={BH_APPLY}>{L('Candidata-te aqui', 'Solicítalo aquí', 'Apply here')}</a>
+          </div>
+        </div>
+      </div></section>
+
+      <section className="bh-sec" style={{ paddingTop: 0 }}><div className="bh-w">
+        <div className="bh-split" style={{ alignItems: 'start' }}>
+          <div>
+            <div className="bh-eye">{L('O que a GOAT Charge fornece', 'Lo que aporta GOAT Charge', 'What GOAT Charge provides')}</div>
+            <h2 className="bh-h2">{L('Tudo o que é técnico, tratado', 'Todo lo técnico, resuelto', 'Everything technical, handled')}</h2>
+            <p className="bh-p">{L('Tu concentras-te nos espaços e no crescimento. As estações, a plataforma e o suporte são connosco.', 'Tú te centras en los locales y en crecer. Las estaciones, la plataforma y el soporte son cosa nuestra.', 'You focus on venues and growth. Stations, platform and support are on us.')}</p>
+            <div style={{ marginTop: 28 }}><a className="bh-b bh-g" href={BH_APPLY}>{L('Candidata-te aqui', 'Solicítalo aquí', 'Apply here')}</a></div>
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+            {provide.map((x) => <div key={x} className="bh-tile">{ico(I.check, 20, '#2B9A48')}<span>{x}</span></div>)}
+          </div>
+        </div>
+      </div></section>
+
+      <section className="bh-dark bh-sec"><div className="bh-w">
+        <div className="bh-eye">{L('Como funciona', 'Cómo funciona', 'How it works')}</div>
+        <h2 className="bh-h2">{L('Da candidatura ao primeiro aluguer', 'De la solicitud al primer alquiler', 'From application to first rental')}</h2>
+        <div className="bh-steps bh-dsteps">
+          {steps.map(([t, d], i) => (
+            <div key={t}><div className="bh-sn"><b>{i + 1}</b><i /></div><div className="bh-ft" style={{ marginTop: 18 }}>{t}</div><div className="bh-fd">{d}</div></div>))}
+        </div>
+        <div style={{ marginTop: 36 }}><a className="bh-b bh-g" href={BH_APPLY}>{L('Candidata-te aqui', 'Solicítalo aquí', 'Apply here')}</a></div>
+      </div></section>
+
+      <section className="bh-sec" style={{ textAlign: 'center' }}><div className="bh-w">
+        <h2 className="bh-h2">{L('Escolhe o teu caminho', 'Elige tu camino', 'Choose your path')}</h2>
+        <p className="bh-p" style={{ maxWidth: 520, margin: '16px auto 0' }}>{L('Três modelos, uma plataforma. Incluído em todos: pagamentos automáticos, equipa de IT, assistência 24h/7d e toda a Europa.', 'Tres modelos, una plataforma. Incluido en todos: pagos automáticos, equipo de IT, asistencia 24h/7d y toda Europa.', 'Three models, one platform. Included in all: automatic payments, IT team, 24/7 support and all of Europe.')}</p>
+        <div className="bh-plans">
+          {plans.map(([n, price, sub, btn, href, hl, items]) => (
+            <div key={n} className={'bh-plan' + (hl ? ' hl' : '')}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                <div style={{ fontSize: 15, fontWeight: 600 }}>{n}</div>
+                {hl && <span className="bh-pill" style={{ background: '#2B9A48' }}>Franchising</span>}
+              </div>
+              <div style={{ fontSize: 28, fontWeight: 600, letterSpacing: '-.03em', marginTop: 8 }}>{price}</div>
+              <div style={{ fontSize: 13.5, color: 'rgba(17,17,17,.55)', minHeight: 20, marginTop: 2 }}>{sub}</div>
+              <a className={'bh-b ' + (hl ? 'bh-g' : 'bh-o')} href={href} style={{ marginTop: 18, width: '100%' }}>{btn}</a>
+              <ul>{items.map((x) => <li key={x}>{x}</li>)}</ul>
+            </div>))}
+        </div>
+      </div></section>
+
+      <section className="bh-sec" style={{ paddingTop: 0, textAlign: 'center' }}><div className="bh-w">
+        <h2 className="bh-h2">{L('Perguntas frequentes', 'Preguntas frecuentes', 'FAQ')}</h2>
+        <div className="bh-faq">
+          {faq.map(([q, a], i) => <details key={q} open={i === 0}><summary>{q}</summary><p>{a}</p></details>)}
+        </div>
+      </div></section>
+
+      <BhFooter lang={lang} title={[L('Lança a GOAT Charge', 'Lanza GOAT Charge', 'Launch GOAT Charge'), L('na tua cidade', 'en tu ciudad', 'in your city')]}
+        body={L('Candidata-te hoje. Respondemos no próprio dia.', 'Solicítalo hoy. Respondemos el mismo día.', 'Apply today. We reply the same day.')}
+        cta={[BH_APPLY, L('Candidata-te aqui', 'Solicítalo aquí', 'Apply here')]} />
+    </div>);
+}
+
+function BrandHome({ lang, setLang }) {
+  const L = (pt, es, en) => L3(lang, pt, es, en);
+  const eur = (n) => lang !== 'en' ? n.toFixed(2).replace('.', ',') + ' €' : '€' + n.toFixed(2);
+  const MAIL = 'mailto:goatenergypartners@gmail.com';
+  const ico = bhIco, I = BH_I;
   const grad = (a, b) => ({ background: `linear-gradient(160deg, ${a} 0%, ${b} 100%)` });
   const venues = [L('Cafés', 'Cafeterías', 'Cafés'), L('Bares', 'Bares', 'Bars'), L('Ginásios', 'Gimnasios', 'Gyms'), L('Hotéis', 'Hoteles', 'Hotels'), L('Restaurantes', 'Restaurantes', 'Restaurants'), L('Eventos', 'Eventos', 'Events'), L('Discotecas', 'Discotecas', 'Clubs'), L('Coworks', 'Coworkings', 'Coworks')];
   const stats = [
@@ -2860,7 +3120,7 @@ function BrandHome({ lang, setLang }) {
   const who = [
     ['/parceiros', L('Tenho um espaço', 'Tengo un local', 'I run a venue'), L('Pedir uma estação', 'Pedir una estación', 'Order a station'), I.shop, grad('#1d3b26', '#0d0d0d')],
     ['#alugar', L('Preciso de carregar', 'Necesito cargar', 'I need a charge'), L('Como alugar', 'Cómo alquilar', 'How to rent'), I.bolt, grad('#243024', '#101010')],
-    [MAIL, L('Quero ser parceiro', 'Quiero ser socio', 'I want to partner'), L('Fala connosco', 'Habla con nosotros', 'Talk to us'), I.hand, grad('#1f2a33', '#0d0d0d')],
+    ['/franchising', L('Quero ser franchisado', 'Quiero ser franquiciado', 'I want a franchise'), L('Franchising GOAT Charge', 'Franquicia GOAT Charge', 'GOAT Charge franchise'), I.case, grad('#1f2a33', '#0d0d0d')],
   ];
   const sols = [
     [L('Cafés e restaurantes', 'Cafeterías y restaurantes', 'Cafés & restaurants'), I.cup, grad('#3a2a1c', '#111')],
@@ -2885,21 +3145,9 @@ function BrandHome({ lang, setLang }) {
   ];
   return (
     <div className="bh">
-      <style>{css}</style>
+      <style>{BH_CSS}</style>
 
-      <nav className="bh-nav"><div className="bh-w">
-        <a href="/" aria-label="GOAT Charge"><BrandLogo size={17} /></a>
-        <div className="bh-links">
-          <a href="#alugar">{L('Alugar', 'Alquilar', 'Rent')}</a>
-          <a href="#espacos">{L('Para espaços', 'Para locales', 'For venues')}</a>
-          <a href="#solucoes">{L('Soluções', 'Soluciones', 'Solutions')}</a>
-          <a href="/parceiros">{L('Parceiros', 'Socios', 'Partners')}</a>
-        </div>
-        <div className="bh-right">
-          <LangSwitcher lang={lang} setLang={setLang} />
-          <a className="bh-b bh-k hide-s" href={MAIL}>{L('Fala connosco', 'Contáctanos', 'Get in touch')}</a>
-        </div>
-      </div></nav>
+      <BhNav lang={lang} setLang={setLang} />
 
       <header className="bh-w bh-hero">
         <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '7px 14px', borderRadius: 99, background: 'rgba(43,154,72,.09)', color: '#23803C', fontSize: 14, fontWeight: 500, marginBottom: 22 }}>
@@ -2990,6 +3238,22 @@ function BrandHome({ lang, setLang }) {
         </div>
       </div></section>
 
+      <section className="bh-sec" id="franchising"><div className="bh-w">
+        <div className="bh-fr">
+          <FranchiseVis lang={lang} />
+          <div>
+            <div className="bh-eye">{L('Para franchisados', 'Para franquiciados', 'For franchise partners')}</div>
+            <h2 className="bh-h2">{L('Cria a tua própria rede de powerbanks', 'Crea tu propia red de powerbanks', 'Build your own powerbank network')}</h2>
+            <p className="bh-p">{L('Começa um negócio de tecnologia na tua cidade com a plataforma GOAT Charge. As estações são tuas, a tecnologia é nossa.', 'Empieza un negocio tecnológico en tu ciudad con la plataforma GOAT Charge. Las estaciones son tuyas, la tecnología es nuestra.', 'Start a tech business in your city on the GOAT Charge platform. You own the stations, we run the technology.')}</p>
+            <p className="bh-p">{L('A partir de 800 € por estação, com equipa de IT, pagamentos e assistência 24h/7d incluídos. Disponível em toda a Europa.', 'Desde 800 € por estación, con equipo de IT, pagos y asistencia 24h/7d incluidos. Disponible en toda Europa.', 'From €800 per station, with IT team, payments and 24/7 support included. Available across Europe.')}</p>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, marginTop: 28 }}>
+              <a className="bh-b bh-g" href={BH_APPLY}>{L('Candidata-te aqui', 'Solicítalo aquí', 'Apply here')} →</a>
+              <a className="bh-b bh-o" href="/franchising">{L('Saber mais sobre franchising', 'Saber más sobre la franquicia', 'Learn about franchising')}</a>
+            </div>
+          </div>
+        </div>
+      </div></section>
+
       <section className="bh-sec"><div className="bh-w">
         <div className="bh-split">
           <div>
@@ -3001,25 +3265,9 @@ function BrandHome({ lang, setLang }) {
         </div>
       </div></section>
 
-      <footer className="bh-dark">
-        <div className="bh-w bh-cta">
-          <h2 className="bh-h2" style={{ fontSize: 'clamp(34px,4.6vw,56px)' }}>{L('Uma estação', 'Una estación', 'Get a station')}<br />{L('no teu espaço', 'en tu local', 'at your venue')}</h2>
-          <p className="bh-p" style={{ maxWidth: 440, margin: '18px auto 0' }}>{L('Instalamos, monitorizamos e damos assistência. Tu ficas com clientes mais felizes.', 'Instalamos, monitorizamos y damos soporte. Tú te quedas con clientes más felices.', 'We install, monitor and support it. You get happier guests.')}</p>
-          <div className="bh-ctas"><a className="bh-b bh-g" href="/parceiros">{L('Pedir uma estação', 'Pedir una estación', 'Order a station')} →</a></div>
-        </div>
-        <div className="bh-w">
-          <div className="bh-foot">
-            <div>
-              <BrandLogo size={15} color="#fff" still />
-              <div style={{ color: 'rgba(255,255,255,.55)', marginTop: 16, lineHeight: 1.7 }}>{L('Aluga, carrega e continua ligado.', 'Alquila, carga y sigue conectado.', 'Rent, recharge & stay connected.')}<br />{L('Fundada em Portugal em 2024.', 'Fundada en Portugal en 2024.', 'Founded in Portugal in 2024.')}<br />Apartado 003517, EC Bonfim<br />4300-999 Porto</div>
-            </div>
-            <div><h4>GOAT Charge</h4><a href="#alugar">{L('Alugar', 'Alquilar', 'Rent')}</a><a href="#espacos">{L('Para espaços', 'Para locales', 'For venues')}</a><a href="#solucoes">{L('Soluções', 'Soluciones', 'Solutions')}</a></div>
-            <div><h4>{L('Parceiros', 'Socios', 'Partners')}</h4><a href="/parceiros">{L('Modelos', 'Modelos', 'Models')}</a><a href={MAIL}>{L('Pedir estação', 'Pedir estación', 'Order a station')}</a></div>
-            <div><h4>{L('Empresa', 'Empresa', 'Company')}</h4><a href={MAIL}>{L('Apoio', 'Soporte', 'Support')}</a><a href="/legal#termos">{L('Termos', 'Términos', 'Terms')}</a><a href="/legal?p=privacidade#privacidade">{L('Privacidade', 'Privacidad', 'Privacy')}</a></div>
-          </div>
-          <div className="bh-copy"><span>goatenergypartners@gmail.com</span><span>© {new Date().getFullYear()} GoatCharge. {L('Todos os direitos reservados.', 'Todos los derechos reservados.', 'All rights reserved.')}</span></div>
-        </div>
-      </footer>
+      <BhFooter lang={lang} title={[L('Uma estação', 'Una estación', 'Get a station'), L('no teu espaço', 'en tu local', 'at your venue')]}
+        body={L('Instalamos, monitorizamos e damos assistência. Tu ficas com clientes mais felizes.', 'Instalamos, monitorizamos y damos soporte. Tú te quedas con clientes más felices.', 'We install, monitor and support it. You get happier guests.')}
+        cta={['/parceiros', L('Pedir uma estação', 'Pedir una estación', 'Order a station')]} />
     </div>);
 }
 
@@ -3246,7 +3494,9 @@ function App() {
   };
 
   // goatcharge.com without a QR (and no rental on this phone): brand website.
-  if (isHome) return <BrandHome lang={lang} setLang={setLang} />;
+  if (isHome) return /^\/franchis/i.test(window.location.pathname)
+    ? <FranchisePage lang={lang} setLang={setLang} />
+    : <BrandHome lang={lang} setLang={setLang} />;
 
   // Full-page white surface: content keeps a 480 px column on wide screens,
   // with no frame or shadow (looks like a normal page, not a phone mock-up).
