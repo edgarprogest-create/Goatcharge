@@ -853,26 +853,29 @@ const RENT_STR = {
         cap: 'Máximo 20 € por aluguer', hold: 'Reserva no cartão (não é cobrança)', card: 'Pagar com cartão',
         or: 'ou', wallet: 'Pagamento rápido', terms: ['Ao pagar aceitas os ', 'Termos e Privacidade', '.'],
         how: 'Como funciona', loading: 'A preparar o pagamento…',
-        slides: [['Paga num toque', 'Google Pay, Apple Pay ou cartão. Reservamos 5 € e cobramos só o tempo usado.'],
+        slides: [['Paga num toque', 'Google Pay, Apple Pay ou cartão. Reservamos 5 € no cartão: é uma reserva, não uma cobrança.'],
                  ['A powerbank sai', 'A máquina solta uma powerbank carregada. Tira-a da ranhura que acender.'],
-                 ['Carrega onde quiseres', 'Cabos USB-C e Lightning incorporados. Leva-a contigo.'],
-                 ['Devolve e pronto', 'Volta a pô-la numa ranhura livre da máquina. O resto da reserva é libertado.']] },
+                 ['Carrega onde quiseres', 'Cabos USB-C e Lightning incorporados. 1,00 € a cada 30 minutos, nunca mais de 20 €.'],
+                 ['Devolve e pronto', 'Põe-na numa ranhura livre de uma estação Goat Space. Cobramos só o tempo usado. Devolvida em até 8 min, não pagas nada.'],
+                 ['Não te esqueças', 'Se o aluguer passar dos 5 €, cobramos a diferença na devolução. Se não a devolveres em 6 dias, cobramos o máximo de 20 €.']] },
   en: { title: ['Rent a powerbank', 'in seconds.'], per: 'every 30 min', free: 'First 8 min free',
         cap: 'Never more than €20 per rental', hold: 'Card hold (not a charge)', card: 'Pay with card',
         or: 'or', wallet: 'Quick pay', terms: ['By paying you accept the ', 'Terms & Privacy', '.'],
         how: 'How it works', loading: 'Preparing payment…',
-        slides: [['Pay in one tap', 'Google Pay, Apple Pay or card. We hold €5 and only charge the time used.'],
+        slides: [['Pay in one tap', 'Google Pay, Apple Pay or card. We hold €5 on your card: a hold, not a charge.'],
                  ['The powerbank pops out', 'The machine releases a charged powerbank. Take it from the lit slot.'],
-                 ['Charge anywhere', 'Built-in USB-C and Lightning cables. Take it with you.'],
-                 ['Return it, done', 'Put it back in any free slot. The rest of the hold is released.']] },
+                 ['Charge anywhere', 'Built-in USB-C and Lightning cables. €1.00 every 30 minutes, never more than €20.'],
+                 ['Return it, done', 'Put it in a free slot at a Goat Space station. We only charge the time used. Returned within 8 min, you pay nothing.'],
+                 ['Good to know', 'If the rental goes over €5, we charge the difference at return. If it is not returned within 6 days, we charge the €20 maximum.']] },
   es: { title: ['Alquila una powerbank', 'en segundos.'], per: 'cada 30 min', free: 'Primeros 8 min gratis',
         cap: 'Máximo 20 € por alquiler', hold: 'Reserva en la tarjeta (no es un cobro)', card: 'Pagar con tarjeta',
         or: 'o', wallet: 'Pago rápido', terms: ['Al pagar aceptas los ', 'Términos y Privacidad', '.'],
         how: 'Cómo funciona', loading: 'Preparando el pago…',
-        slides: [['Paga con un toque', 'Google Pay, Apple Pay o tarjeta. Reservamos 5 € y cobramos solo el tiempo usado.'],
+        slides: [['Paga con un toque', 'Google Pay, Apple Pay o tarjeta. Reservamos 5 € en tu tarjeta: es una reserva, no un cobro.'],
                  ['Sale la powerbank', 'La máquina suelta una powerbank cargada. Cógela de la ranura que se ilumine.'],
-                 ['Carga donde quieras', 'Cables USB-C y Lightning incorporados. Llévala contigo.'],
-                 ['Devuélvela y listo', 'Ponla en cualquier ranura libre. El resto de la reserva se libera.']] },
+                 ['Carga donde quieras', 'Cables USB-C y Lightning incorporados. 1,00 € cada 30 minutos, nunca más de 20 €.'],
+                 ['Devuélvela y listo', 'Ponla en una ranura libre de una estación Goat Space. Cobramos solo el tiempo usado. Si la devuelves en 8 min, no pagas nada.'],
+                 ['No lo olvides', 'Si el alquiler supera los 5 €, cobramos la diferencia al devolverla. Si no la devuelves en 6 días, cobramos el máximo de 20 €.']] },
 };
 
 // Apple Pay / Google Pay buttons (Stripe Express Checkout Element). Shows
@@ -918,6 +921,7 @@ function HowItWorks({ accent, lang, bare }) {
     <><rect x="7" y="2" width="10" height="20" rx="2" /><path d="M12 6v6 M9 9l3 3 3-3" /></>,
     <><rect x="8" y="3" width="8" height="14" rx="2" /><path d="M12 17v4" /><path d="M11 9l-1 3h4l-1 3" /></>,
     <><path d="M4 12a8 8 0 1 0 3-6.2" /><path d="M4 4v4h4" /></>,
+    <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>,
   ];
   const arrow = (d) => (
     <button onClick={() => go(d)} aria-label={d < 0 ? 'Anterior' : 'Seguinte'} style={{
@@ -1144,7 +1148,7 @@ function ScreenRent({ accent, t, lang, setLang, active, flow, loadingFlow, onCar
               [L('Utilização', 'Uso', 'Use'), L('1 por pessoa', '1 por persona', '1 per person')],
               [L('0–100% (est.)', '0–100% (est.)', '0–100% (est.)'), '60 min'],
               [L('Velocidade', 'Velocidad', 'Speed'), (lang !== 'en' ? '≈ 1,7 % / min' : '≈ 1.7 % / min')],
-              [L('Cabos', 'Cables', 'Cables'), L('Todos os telemóveis', 'Todos los móviles', 'All phones')],
+              [L('Cabos', 'Cables', 'Cables'), 'USB-C · Lightning'],
             ].map(([k, v]) => (
               <div key={k}>
                 <div style={{ fontSize: 11.5, color: 'rgba(17,17,17,0.62)' }}>{k}</div>
@@ -1170,7 +1174,7 @@ function ScreenRent({ accent, t, lang, setLang, active, flow, loadingFlow, onCar
               </div>))}
           </div>
           <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, fontSize: 12.5, color: PAL.bone3, margin: '12px 0 14px' }}>
-            <span>{L('Os primeiros ' + FREE_MIN + ' min são grátis', 'Los primeros ' + FREE_MIN + ' min son gratis', 'The first ' + FREE_MIN + ' min are free')}</span>
+            <span>{L('Devolvida em até ' + FREE_MIN + ' min é grátis', 'Devuelta en ' + FREE_MIN + ' min es gratis', 'Free if returned within ' + FREE_MIN + ' min')}</span>
             <span style={{ whiteSpace: 'nowrap' }}>{L('Máx. 20 € · Reserva ', 'Máx. 20 € · Reserva ', 'Max €20 · Hold ') + depStr(lang)}</span>
           </div>
           {loadingFlow && !flow && (
@@ -3243,7 +3247,7 @@ function BrandHome({ lang, setLang }) {
   const ico = bhIco, I = BH_I;
   const stats = [
     [L('Preço', 'Precio', 'Price'), eur(1), L('por cada 30 min', 'cada 30 min', 'per 30 min')],
-    [L('Grátis', 'Gratis', 'Free'), '8 min', L('para começar', 'para empezar', 'to start')],
+    [L('Grátis', 'Gratis', 'Free'), '8 min', L('se devolveres até lá', 'si la devuelves antes', 'if returned by then')],
     [L('Máximo', 'Máximo', 'Maximum'), lang !== 'en' ? '20 €' : '€20', L('por aluguer', 'por alquiler', 'per rental')],
     [L('Fundada', 'Fundada', 'Founded'), '2024', L('em Portugal', 'en Portugal', 'in Portugal')],
   ];
@@ -3296,7 +3300,7 @@ function BrandHome({ lang, setLang }) {
           {steps.map(([t, d], i) => (
             <div key={t}><div className="bh-sn"><b>{i + 1}</b><i /></div><div className="bh-ft" style={{ marginTop: 16 }}>{t}</div><div className="bh-fd">{d}</div></div>))}
         </div>
-        <div className="bh-note">{eur(1)} / 30 min · {L('8 min grátis', '8 min gratis', '8 min free')} · {L('máximo 20 €', 'máximo 20 €', '€20 max')}</div>
+        <div className="bh-note">{eur(1)} / 30 min · {L('grátis se devolveres em 8 min', 'gratis si la devuelves en 8 min', 'free if returned within 8 min')} · {L('máximo 20 €', 'máximo 20 €', '€20 max')}</div>
       </div></section>
 
       <section className="bh-dark bh-sec" id="espacos"><div className="bh-w">
