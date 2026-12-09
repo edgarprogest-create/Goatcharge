@@ -1050,7 +1050,7 @@ function ScreenRent({ accent, t, lang, setLang, active, flow, loadingFlow, onCar
         padding: 'calc(env(safe-area-inset-top, 0px) + 12px) 22px calc(env(safe-area-inset-bottom, 0px) + 16px)' }}>
         {/* green hero, full width up to the top, with logo + language inside */}
         <div style={{ flex: '1 1 0', minHeight: 0, maxHeight: 560, display: 'flex', flexDirection: 'column',
-          margin: 'calc(-1 * (env(safe-area-inset-top, 0px) + 12px)) -22px 18px',
+          margin: 'calc(-1 * (env(safe-area-inset-top, 0px) + 12px)) -22px 16px',
           padding: 'calc(env(safe-area-inset-top, 0px) + 12px) 22px 14px', borderRadius: '0 0 30px 30px',
           background: 'radial-gradient(120% 95% at 75% 5%, #E8F7EC 0%, #C7E9D0 45%, #98D2A8 100%)' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
@@ -1062,23 +1062,22 @@ function ScreenRent({ accent, t, lang, setLang, active, flow, loadingFlow, onCar
               style={{ position: 'absolute', left: '50%', top: '50%', transform: 'translate(-50%,-50%)', height: '96%', maxWidth: '96%', objectFit: 'contain',
                 filter: 'drop-shadow(0 12px 16px rgba(20,70,35,0.22))' }} />}
           </div>
-          <div style={{ textAlign: 'center', fontSize: 10.5, color: 'rgba(17,17,17,0.5)', marginTop: 4, letterSpacing: '0.01em' }}>
+          {/* status, inside the green hero */}
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', flexWrap: 'wrap', gap: 8, fontSize: 12.5, color: 'rgba(17,17,17,0.62)', whiteSpace: 'nowrap', marginTop: 6 }}>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '5px 11px', borderRadius: 99, fontWeight: 600,
+              background: '#fff', color: offline ? '#C0392B' : '#23803C', boxShadow: '0 4px 12px rgba(20,70,35,0.10)' }}>
+              <span style={{ width: 7, height: 7, borderRadius: 99, background: offline ? '#D14343' : '#2B9A48' }} />
+              {offline ? L('Cabine indisponível', 'Estación no disponible', 'Cabinet unavailable') : L('Disponível', 'Disponible', 'Available')}
+            </span>
+            <span>{cabinet ? cabinet.id + ' · ' : ''}USB-C · Lightning</span>
+          </div>
+          <div style={{ textAlign: 'center', fontSize: 10.5, color: 'rgba(17,17,17,0.5)', marginTop: 8, letterSpacing: '0.01em' }}>
             © {new Date().getFullYear()} GOAT Charge · {L('Todos os direitos reservados', 'Todos los derechos reservados', 'All rights reserved')}
           </div>
         </div>
 
-        {/* status */}
-        <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 8, fontSize: 12.5, color: PAL.bone3, whiteSpace: 'nowrap' }}>
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '5px 10px', borderRadius: 99, fontWeight: 500,
-            background: offline ? 'rgba(209,67,67,0.08)' : 'rgba(43,154,72,0.09)', color: offline ? '#C0392B' : '#23803C' }}>
-            <span style={{ width: 7, height: 7, borderRadius: 99, background: offline ? '#D14343' : '#2B9A48' }} />
-            {offline ? L('Cabine indisponível', 'Estación no disponible', 'Cabinet unavailable') : L('Disponível', 'Disponible', 'Available')}
-          </span>
-          <span>{cabinet ? cabinet.id + ' · ' : ''}USB-C · Lightning</span>
-        </div>
-
         {/* title */}
-        <FitLine max={30} min={16} style={{ fontFamily: '"Montserrat", "Inter", system-ui', fontWeight: 800, letterSpacing: '-0.03em', lineHeight: 1.15, marginTop: 12 }}>
+        <FitLine max={30} min={16} style={{ fontFamily: '"Montserrat", "Inter", system-ui', fontWeight: 800, letterSpacing: '-0.03em', lineHeight: 1.15 }}>
           {L('Bem-vindo ao espaço Goat', 'Bienvenido al espacio Goat', 'Welcome to Goat Space')}
         </FitLine>
         <div style={{ fontSize: 14.5, color: PAL.bone2, lineHeight: 1.4, marginTop: 5 }}>
@@ -1096,7 +1095,7 @@ function ScreenRent({ accent, t, lang, setLang, active, flow, loadingFlow, onCar
             </button>))}
         </div>
 
-        <div style={{ flex: '0 1 40px', minHeight: 16 }} />
+        <div style={{ flex: '0 1 24px', minHeight: 12 }} />
 
         {offline && (
           <div style={{ fontSize: 13, color: '#C0392B', background: 'rgba(209,67,67,0.07)', borderRadius: 14, padding: '10px 14px', marginBottom: 10 }}>
