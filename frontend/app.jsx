@@ -1079,7 +1079,7 @@ function ScreenRent({ accent, t, lang, setLang, active, flow, loadingFlow, onCar
 
         {/* title */}
         <FitLine max={30} min={16} style={{ fontFamily: '"Montserrat", "Inter", system-ui', fontWeight: 800, letterSpacing: '-0.03em', lineHeight: 1.15, marginTop: 12 }}>
-          {L('Bem-vindo ao Espaço Goat', 'Bienvenido al Espacio Goat', 'Welcome to Goat Space')}
+          {L('Bem-vindo ao espaço Goat', 'Bienvenido al espacio Goat', 'Welcome to Goat Space')}
         </FitLine>
         <div style={{ fontSize: 14.5, color: PAL.bone2, lineHeight: 1.4, marginTop: 5 }}>
           {L('Carrega onde estiveres. Devolve numa estação Goat Space.', 'Carga donde estés. Devuélvela en una estación Goat Space.', 'Charge on the go. Return it at a Goat Space station.')}
