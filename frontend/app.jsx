@@ -1209,17 +1209,20 @@ function ScreenRent({ accent, t, lang, setLang, active, flow, loadingFlow, onCar
         </div>
 
         <div style={{ flex: '0 0 auto', padding: '18px 22px calc(env(safe-area-inset-bottom, 0px) + 16px)' }}>
-          <div style={{ fontSize: 18, fontWeight: 600, letterSpacing: '-0.02em' }}>{L('Planos', 'Planes', 'Plans')}</div>
+          <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 10 }}>
+            <div style={{ fontSize: 18, fontWeight: 600, letterSpacing: '-0.02em' }}>{L('Preço', 'Precio', 'Price')}</div>
+            <div style={{ fontSize: 12.5, color: PAL.bone3 }}>{L('Pagas só o tempo que usares', 'Pagas solo el tiempo que uses', 'You only pay for the time you use')}</div>
+          </div>
           <div style={{ display: 'flex', gap: 10, marginTop: 12 }}>
             {[
-              ['30 min', eur(1), null, true],
-              [L('1 hora', '1 hora', '1 hour'), eur(2), L('Mais usado', 'Más usado', 'Most popular'), false],
-            ].map(([k, v, badge, main]) => (
+              [L('Cada 30 min', 'Cada 30 min', 'Every 30 min'), eur(1), null],
+              [L('1 hora', '1 hora', '1 hour'), eur(2), L('Exemplo', 'Ejemplo', 'Example')],
+            ].map(([k, v, badge]) => (
               <div key={k} style={{ flex: 1, position: 'relative', borderRadius: 18, padding: '12px 14px 14px',
-                border: main ? '1.5px solid #111' : `1px solid ${PAL.line2}`, boxShadow: main ? 'none' : '0 6px 18px rgba(0,0,0,0.05)' }}>
+                border: `1px solid ${PAL.line2}`, background: 'rgba(17,17,17,0.025)' }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6 }}>
                   <span style={{ fontSize: 13, color: PAL.bone2, fontWeight: 500 }}>{k}</span>
-                  {badge && <span style={{ fontSize: 10.5, fontWeight: 600, color: '#23803C', background: 'rgba(43,154,72,0.12)', borderRadius: 99, padding: '3px 8px', whiteSpace: 'nowrap' }}>{badge}</span>}
+                  {badge && <span style={{ fontSize: 10.5, fontWeight: 600, color: PAL.bone2, background: 'rgba(17,17,17,0.06)', borderRadius: 99, padding: '3px 8px', whiteSpace: 'nowrap' }}>{badge}</span>}
                 </div>
                 <div style={{ fontSize: 24, fontWeight: 700, letterSpacing: '-0.04em', marginTop: 14 }}>{v}</div>
               </div>))}
