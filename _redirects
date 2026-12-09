@@ -6,5 +6,10 @@
 /partners   /parceiros  301
 /socios     /parceiros  301
 
+# Franchise landing page (rendered by the webapp)
+/franchising   /index.html  200
+/franchise     /franchising 301
+/franquia      /franchising 301
+
 # Bare domain → root
 /     /index.html  200
