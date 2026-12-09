@@ -300,7 +300,7 @@ const ACCENT_OPTIONS = ["#2B9A48", "#FF5B2E", "#7C5CFF", "#F4F2E9"];
   if (document.getElementById('gc-font')) return;
   const l = document.createElement('link');
   l.id = 'gc-font'; l.rel = 'stylesheet';
-  l.href = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@700;800&display=swap';
+  l.href = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700;800&display=swap';
   document.head.appendChild(l);
 })();
 
@@ -2915,7 +2915,7 @@ function StationArt({ small }) {
 }
 
 const BH_CSS = `
-    .bh{min-height:100vh;background:#fff;color:#111;font-family:"Inter",system-ui,sans-serif}
+    .bh{min-height:100vh;background:#fff;color:#111;font-family:"Montserrat","Inter",system-ui,sans-serif}
     .bh *,.bh *:before,.bh *:after{box-sizing:border-box}
     .bh-stats.s4{grid-template-columns:repeat(4,1fr)}
     .bh-fr .bh-stats.s4,.bh-w>.bh-stats.s4:first-child{margin:0}
@@ -2933,7 +2933,7 @@ const BH_CSS = `
     .bh-k{background:#111;color:#fff!important;height:40px;padding:0 16px;font-size:14px}
     .bh-ow{border:1.5px solid rgba(255,255,255,.35);color:#fff!important}
     .bh-hero{text-align:center;padding-top:84px;padding-bottom:30px}
-    .bh-h1{font-size:clamp(40px,6.2vw,76px);font-weight:600;letter-spacing:-.04em;line-height:1.04;margin:0 auto;max-width:900px}
+    .bh-h1{font-size:clamp(40px,6.2vw,76px);font-weight:600;letter-spacing:-.03em;line-height:1.04;margin:0 auto;max-width:900px}
     .bh-lead{font-size:clamp(16px,1.5vw,19px);color:rgba(17,17,17,.6);line-height:1.55;max-width:600px;margin:22px auto 0}
     .bh-ctas{display:flex;justify-content:center;flex-wrap:wrap;gap:12px;margin-top:30px}
     .bh-mq{overflow:hidden;padding:34px 0 28px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
@@ -2942,13 +2942,13 @@ const BH_CSS = `
     .bh-vis{position:relative;border-radius:22px;overflow:hidden;background:radial-gradient(120% 90% at 70% 10%,#dff3e4 0%,#bfe3c9 40%,#8fcb9f 100%);padding:60px 20px 120px}
     .bh-stats{position:relative;margin:-84px 24px 0;z-index:1;background:#fff;border-radius:16px;box-shadow:0 20px 50px rgba(0,0,0,.10);display:grid;grid-template-columns:repeat(5,1fr);padding:26px 30px;gap:18px}
     .bh-st-k{font-size:11.5px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:rgba(17,17,17,.5)}
-    .bh-st-v{font-size:clamp(26px,3vw,40px);font-weight:600;letter-spacing:-.04em;margin:8px 0 4px}
+    .bh-st-v{font-size:clamp(26px,3vw,40px);font-weight:600;letter-spacing:-.03em;margin:8px 0 4px}
     .bh-st-d{font-size:13.5px;color:rgba(17,17,17,.55)}
     .bh-dark{background:#0d0d0d;color:#fff}
     .bh-sec{padding:96px 0}
     .bh-eye{font-size:14px;font-weight:500;margin-bottom:12px}
     .bh-dark .bh-eye{color:rgba(255,255,255,.6)}
-    .bh-h2{font-size:clamp(30px,3.8vw,48px);font-weight:600;letter-spacing:-.035em;line-height:1.1;margin:0}
+    .bh-h2{font-size:clamp(30px,3.8vw,48px);font-weight:600;letter-spacing:-.025em;line-height:1.1;margin:0}
     .bh-p{font-size:16px;color:rgba(17,17,17,.6);line-height:1.6;margin:16px 0 0}
     .bh-dark .bh-p{color:rgba(255,255,255,.62)}
     .bh-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:34px}
@@ -3018,7 +3018,7 @@ const BH_CSS = `
     .bh-soft{background:#F6F7F6}
     .bh-trust{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:40px;text-align:center}
     .bh-trust>div{display:flex;flex-direction:column;gap:6px}
-    .bh-trust b{font-size:clamp(30px,3.4vw,44px);font-weight:600;letter-spacing:-.04em;color:#2B9A48}
+    .bh-trust b{font-size:clamp(30px,3.4vw,44px);font-weight:600;letter-spacing:-.03em;color:#2B9A48}
     .bh-trust span{font-size:14.5px;color:rgba(17,17,17,.6)}
     .bh-eco{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:34px}
     .bh-pill{display:inline-block;padding:5px 11px;border-radius:99px;background:#111;color:#fff;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
@@ -3092,7 +3092,7 @@ const BH_CSS = `
     .bh-path.p1 img{position:absolute;top:16px;left:50%;transform:translateX(-50%);height:58%;width:auto;max-width:92%;object-fit:contain}
     .bh-path.p1:after,.bh-path.p3:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 45%,rgba(0,0,0,.88) 72%);z-index:1}
     .bh-path.p2{background:#1b1b1b;border:1px solid rgba(255,255,255,.1)}
-    .bh-path.p2 .big{position:absolute;top:26px;left:24px;font-size:60px;font-weight:600;letter-spacing:-.05em;line-height:1;z-index:2}
+    .bh-path.p2 .big{position:absolute;top:26px;left:24px;font-size:60px;font-weight:600;letter-spacing:-.03em;line-height:1;z-index:2}
     .bh-path.p2 .big small{display:block;font-size:14px;font-weight:500;letter-spacing:0;color:rgba(255,255,255,.6);margin-top:8px}
     .bh-path.p3{background:linear-gradient(160deg,#2a2a2a,#111)}
     .bh-path.p3 img{position:absolute;top:22px;left:50%;transform:translateX(-50%) rotate(-4deg);width:150px;height:56%;object-fit:cover;object-position:top;border-radius:18px;border:5px solid #000;box-shadow:0 20px 40px rgba(0,0,0,.5)}
@@ -3253,7 +3253,7 @@ function FranchiseVis({ lang }) {
       <div>
         <span className="bh-pill" style={{ background: '#2B9A48' }}>Franchising</span>
         <div style={{ fontSize: 14, color: 'rgba(255,255,255,.6)', marginTop: 22 }}>{L('Começa a partir de', 'Empieza desde', 'Start from')}</div>
-        <div style={{ fontSize: 'clamp(48px,6vw,72px)', fontWeight: 600, letterSpacing: '-.05em', lineHeight: 1 }}>{lang !== 'en' ? '800 €' : '€800'}</div>
+        <div style={{ fontSize: 'clamp(48px,6vw,72px)', fontWeight: 600, letterSpacing: '-.03em', lineHeight: 1 }}>{lang !== 'en' ? '800 €' : '€800'}</div>
         <div style={{ fontSize: 14, color: 'rgba(255,255,255,.6)', marginTop: 6 }}>{L('por estação', 'por estación', 'per station')}</div>
       </div>
       <div className="bh-fr-list" style={{ display: 'grid', gap: 8, marginTop: 28 }}>
