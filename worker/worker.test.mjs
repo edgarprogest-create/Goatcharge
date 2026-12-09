@@ -139,11 +139,11 @@ test("start: nothing is charged, the 5€ stays reserved", async () => {
   assert.equal((await state(env, orderId)).state, "active");
 });
 
-test("30 min use → captures 2€ from the hold, 3€ released, no refund needed", async () => {
+test("40 min use (2 × 30 min) → captures 2€ from the hold, 3€ released, no refund needed", async () => {
   reset(); const env = makeEnv();
   const { orderId, piId } = await payAndEject(env);
   S.orders.T1.borrowTime = "x";
-  advance(30 * 60); returnNow();
+  advance(40 * 60); returnNow();
   await tick(env);
   const st = await state(env, orderId);
   assert.equal(st.state, "ended");
@@ -177,11 +177,11 @@ test("no charges while the powerbank is out (5 h, many cron runs)", async () => 
   assert.equal(S.captures, 0);
 });
 
-test("return at 2h30 → 5€ from the hold + one extra charge of 1€ = 6€", async () => {
+test("return at 3h (6 × 30 min) → 5€ from the hold + one extra charge of 1€ = 6€", async () => {
   reset(); const env = makeEnv();
   const { orderId, piId } = await payAndEject(env);
   S.orders.T1.borrowTime = "x";
-  advance(2 * 3600 + 30 * 60); returnNow();
+  advance(3 * 3600); returnNow();
   await tick(env);
   const st = await state(env, orderId);
   assert.equal(st.priceCents, 600);
@@ -309,7 +309,7 @@ test("return detected twice (callback + cron) + late status=0 → settled once",
   reset(); const env = makeEnv();
   const { orderId } = await payAndEject(env);
   S.orders.T1.borrowTime = "x";
-  advance(20 * 60); returnNow();
+  advance(40 * 60); returnNow();
   const cb = new URL(S.lastCallback);
   await Promise.all([
     call(env, cb.pathname + cb.search + "&status=2&tradeNo=T1"),
@@ -423,7 +423,7 @@ test("partner: sees active rental live, then 30% of what was billed", async () =
   assert.equal(d.activeNow, 1);
   assert.equal(d.periods.today.grossCents, 0);
   assert.equal(d.recent[0].status, "active");
-  advance(2 * 3600 + 30 * 60); returnNow();   // 6€
+  advance(3 * 3600); returnNow();   // 6€
   await tick(env);
   assert.equal((await state(env, orderId)).chargedCents, 600);
   d = (await pcall(env, `/partner?k=${k}`)).data;
@@ -437,7 +437,7 @@ test("partner: sees active rental live, then 30% of what was billed", async () =
   assert.equal(d.daily.length, 14);
   assert.equal(d.daily.at(-1).partnerCents, 180);
   assert.equal(d.recent[0].status, "ended");
-  assert.equal(d.recent[0].minutes, 150);
+  assert.equal(d.recent[0].minutes, 180);
   assert.equal(d.recent[0].partnerCents, 180);
   assert.ok(!("orderId" in d.recent[0]), "order ids are not exposed");
   assert.equal(d.devices.find(x => x.deviceId === "BJM12610").online, true);
@@ -459,7 +459,7 @@ test("partner: reindex rebuilds the machine logs from history", async () => {
   const k = await makePartner(env);
   await payAndEject(env);
   S.orders.T1.borrowTime = "x";
-  advance(30 * 60); returnNow(); await tick(env);
+  advance(40 * 60); returnNow(); await tick(env);
   env.RENTALS.m.delete("devlog:BJM12610");
   assert.equal((await pcall(env, `/partner?k=${k}`)).data.periods.all.rentals, 0);
   const r = await call(env, "/admin/partner/reindex?t=adm", { method: "POST" });
@@ -479,7 +479,7 @@ test("partner: 'pedir saldo' emails once, admin marks paid, balance drops", asyn
   assert.equal(r.status, 400); assert.equal(r.data.error, "no_balance");
   await payAndEject(env);
   S.orders.T1.borrowTime = "x";
-  advance(2 * 3600 + 30 * 60); returnNow(); await tick(env);     // 6€ → 1,80€
+  advance(3 * 3600); returnNow(); await tick(env);     // 6€ → 1,80€
   assert.equal((await pcall(env, `/partner?k=${k}`)).data.balanceCents, 180);
   r = await pcall(env, `/partner/payout?k=${k}`, { method: "POST" });
   assert.equal(r.data.ok, true); assert.equal(r.data.emailed, true);
@@ -506,7 +506,7 @@ test("partner: payout request without email binding is still saved as alert", as
   const k = await makePartner(env);
   await payAndEject(env);
   S.orders.T1.borrowTime = "x";
-  advance(30 * 60); returnNow(); await tick(env);
+  advance(40 * 60); returnNow(); await tick(env);
   const r = await pcall(env, `/partner/payout?k=${k}`, { method: "POST" });
   assert.equal(r.data.ok, true); assert.equal(r.data.emailed, false);
   const alerts = (await call(env, "/admin/alerts?t=adm")).data.alerts;
@@ -605,4 +605,15 @@ test("retry: neither try ejects → hold released at 10 min as before", async ()
   assert.equal(st.state, "failed");
   assert.equal(S.pis[piId].status, "canceled");
   assert.equal(S.captures, 0);
+});
+
+test("v5.9 price: 1€ per started 30 min, max 20€", async () => {
+  for (const [min, cents] of [[9, 100], [30, 100], [31, 200], [61, 300], [600, 2000]]) {
+    reset(); const env = makeEnv();
+    const { orderId } = await payAndEject(env);
+    S.orders.T1.borrowTime = "x";
+    advance(min * 60); returnNow();
+    await tick(env);
+    assert.equal((await state(env, orderId)).priceCents, cents, `${min} min`);
+  }
 });

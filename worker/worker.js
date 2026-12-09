@@ -84,7 +84,10 @@ const QR_TO_DEVICE = {
 
 // Pricing (cents, EUR)
 const DEPOSIT_CENTS       = 500;    // 5,00€ hold at checkout
-const RATE_CENTS_PER_HOUR = 200;    // 2,00€ per started hour
+const RATE_CENTS_PER_HOUR = 200;    // 2,00€ per hour (kept for reports / metadata)
+// v5.9: billed per started half hour: 1,00€ every 30 min.
+const BLOCK_SEC           = 30 * 60;
+const RATE_CENTS_PER_BLOCK = 100;
 const DAILY_MAX_CENTS     = 2000;   // 20,00€ safety cap per rental
 // Returned within this time = free (failed / not-taken ejection, or changed mind).
 const FREE_SECONDS        = 8 * 60;
@@ -706,10 +709,10 @@ async function captureHold(env, r, max) {
   return ok ? amt : 0;
 }
 
-// Price: 2€ per started hour, hard cap of 20€ per rental (never more, any duration).
+// Price: 1€ per started 30 min, hard cap of 20€ per rental (never more, any duration).
 function rentalPrice(startTs, endTs) {
-  const hours = Math.max(1, Math.ceil((endTs - startTs) / 3600));
-  return Math.min(hours * RATE_CENTS_PER_HOUR, DAILY_MAX_CENTS);
+  const blocks = Math.max(1, Math.ceil((endTs - startTs) / BLOCK_SEC));
+  return Math.min(blocks * RATE_CENTS_PER_BLOCK, DAILY_MAX_CENTS);
 }
 
 // What the customer pays for a rental that ran from startTs to endTs.
@@ -867,7 +870,7 @@ export default {
     if (p === "") p = "/";
 
     if (p === "/" && req.method === "GET")
-      return json({ ok: true, name: "goatcharge-api", version: "5.8" });
+      return json({ ok: true, name: "goatcharge-api", version: "5.9" });
 
     if (p === "/status" && req.method === "GET")
       return json({

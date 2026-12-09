@@ -1,10 +1,10 @@
 /* Goat Spaces — 2026 redesign
    Multi-screen flow: scan → terms → payment → success.
-   Aesthetic: warm ink + acid lime accent · Space Grotesk + JetBrains Mono.
+   Aesthetic: white + GOAT green accent · Montserrat.
 */
 
 const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
-  "accent": "#D4FF3D",
+  "accent": "#2B9A48",
   "screen": 0,
   "lang": "pt",
   "light": false
@@ -50,24 +50,24 @@ const STRINGS = {
     rateService: 'Avaliar o serviço',
     finalDone: 'Concluir',
     foundTitle: ['Encontrámos uma', 'powerbank perto de ti.'],
-    rateUnit: '/ hora',
+    rateUnit: '/ 30 min',
     minutes: 'Tempo ilimitado',
-    after: '2,00 € por hora iniciada · máximo 20 €',
+    after: '1,00 € a cada 30 min · máximo 20 €',
     planHourly: 'Por hora',
     planDaily: '24 horas',
     planHourlyDesc: 'Para uso curto',
     planDailyDesc: 'Dia inteiro fixo',
-    perHour: 'por hora',
+    perHour: 'a cada 30 min',
     per24h: 'por 24h',
     bestValue: 'Melhor valor',
     deposit: 'Reserva no cartão',
-    depositHint: 'A utilização é limitada ao horário do estabelecimento. Ao alugar, reservamos 5 € no teu cartão (não é uma cobrança). Na devolução cobramos só o tempo usado: 2,00 € por hora iniciada, e o resto da reserva é libertado. Devolvida em menos de 8 minutos não pagas nada. Nunca pagas mais de 20 € por aluguer.',
+    depositHint: 'A utilização é limitada ao horário do estabelecimento. Ao alugar, reservamos 5 € no teu cartão (não é uma cobrança). Na devolução cobramos só o tempo usado: 1,00 € a cada 30 minutos iniciados, e o resto da reserva é libertado. Devolvida em menos de 8 minutos não pagas nada. Nunca pagas mais de 20 € por aluguer.',
     battery: 'Bateria', cables: 'Cabos',
     continue: 'Continuar depósito', cancel: 'Cancelar',
     step02: 'Passo 02 · condições',
     termsTitle: ['Como funciona o', 'aluguer.'],
     term1Title: 'Apenas no local', term1Body: 'A powerbank deve permanecer dentro do estabelecimento onde foi levantada. Não pode sair do espaço.',
-    term2Title: 'Tempo ilimitado', term2Body: 'Podes usar pelo tempo que quiseres. Pagas 2,00 € por cada hora iniciada, cobrados só na devolução: até 5 € saem da reserva feita no início e o resto é libertado. Máximo de 20 € por aluguer.',
+    term2Title: 'Tempo ilimitado', term2Body: 'Podes usar pelo tempo que quiseres. Pagas 1,00 € por cada 30 minutos iniciados, cobrados só na devolução: até 5 € saem da reserva feita no início e o resto é libertado. Máximo de 20 € por aluguer.',
     term3Title: 'Responsabilidade', term3Body: 'És responsável por danos ou má utilização do equipamento.',
     term4Title: 'Devolução obrigatória', term4Body: 'Se a powerbank não for devolvida em 6 dias, é cobrado o máximo de 20 € por aluguer.',
     alerts: 'Alertas durante o uso',
@@ -144,24 +144,24 @@ const STRINGS = {
     rateService: 'Rate the service',
     finalDone: 'Done',
     foundTitle: ['We found a', 'powerbank nearby.'],
-    rateUnit: '/ hour',
+    rateUnit: '/ 30 min',
     minutes: 'Unlimited time',
-    after: '€2.00 per started hour · max €20',
+    after: '€1.00 every 30 min · max €20',
     planHourly: 'Hourly',
     planDaily: '24 hours',
     planHourlyDesc: 'For short use',
     planDailyDesc: 'Flat day rate',
-    perHour: 'per hour',
+    perHour: 'every 30 min',
     per24h: 'per 24h',
     bestValue: 'Best value',
     deposit: 'Card hold',
-    depositHint: 'Use is limited to the venue’s opening hours. When you rent, we reserve €5 on your card (not a charge). At return we only charge the time used: €2.00 per started hour, and the rest of the hold is released. Returned within 8 minutes, you pay nothing. You never pay more than €20 per rental.',
+    depositHint: 'Use is limited to the venue’s opening hours. When you rent, we reserve €5 on your card (not a charge). At return we only charge the time used: €1.00 per started 30 minutes, and the rest of the hold is released. Returned within 8 minutes, you pay nothing. You never pay more than €20 per rental.',
     battery: 'Battery', cables: 'Cables',
     continue: 'Continue deposit', cancel: 'Cancel',
     step02: 'Step 02 · terms',
     termsTitle: ['How the rental', 'works.'],
     term1Title: 'On-site use only', term1Body: 'The powerbank must stay inside the venue where you picked it up. It cannot leave the premises.',
-    term2Title: 'Unlimited time', term2Body: 'Use it for as long as you want. You pay €2.00 per started hour, charged only at return: up to €5 comes from the hold made at the start and the rest is released. Maximum €20 per rental.',
+    term2Title: 'Unlimited time', term2Body: 'Use it for as long as you want. You pay €1.00 per started 30 minutes, charged only at return: up to €5 comes from the hold made at the start and the rest is released. Maximum €20 per rental.',
     term3Title: 'Responsibility', term3Body: 'You are responsible for damage or misuse of the device.',
     term4Title: 'Return required', term4Body: 'If the powerbank is not returned within 6 days, the maximum of €20 per rental is charged.',
     alerts: 'Alerts during use',
@@ -235,24 +235,24 @@ const STRINGS = {
     rateService: 'Valorar el servicio',
     finalDone: 'Terminar',
     foundTitle: ['Hemos encontrado una', 'powerbank cerca de ti.'],
-    rateUnit: '/ hora',
+    rateUnit: '/ 30 min',
     minutes: 'Tiempo ilimitado',
-    after: '2,00 € por hora iniciada · máximo 20 €',
+    after: '1,00 € cada 30 min · máximo 20 €',
     planHourly: 'Por hora',
     planDaily: '24 horas',
     planHourlyDesc: 'Para uso corto',
     planDailyDesc: 'Tarifa diaria fija',
-    perHour: 'por hora',
+    perHour: 'cada 30 min',
     per24h: 'por 24h',
     bestValue: 'Mejor precio',
     deposit: 'Reserva en la tarjeta',
-    depositHint: 'El uso está limitado al horario del local. Al alquilar, reservamos 5 € en tu tarjeta (no es un cobro). Al devolver cobramos solo el tiempo usado: 2,00 € por hora iniciada, y el resto de la reserva se libera. Si la devuelves en menos de 8 minutos no pagas nada. Nunca pagas más de 20 € por alquiler.',
+    depositHint: 'El uso está limitado al horario del local. Al alquilar, reservamos 5 € en tu tarjeta (no es un cobro). Al devolver cobramos solo el tiempo usado: 1,00 € cada 30 minutos iniciados, y el resto de la reserva se libera. Si la devuelves en menos de 8 minutos no pagas nada. Nunca pagas más de 20 € por alquiler.',
     battery: 'Batería', cables: 'Cables',
     continue: 'Continuar depósito', cancel: 'Cancelar',
     step02: 'Paso 02 · condiciones',
     termsTitle: ['Cómo funciona', 'el alquiler.'],
     term1Title: 'Solo en el local', term1Body: 'La powerbank debe quedarse dentro del local donde la recogiste. No puede salir del establecimiento.',
-    term2Title: 'Tiempo ilimitado', term2Body: 'Úsala el tiempo que quieras. Pagas 2,00 € por cada hora iniciada, cobrados solo al devolverla: hasta 5 € salen de la reserva hecha al inicio y el resto se libera. Máximo de 20 € por alquiler.',
+    term2Title: 'Tiempo ilimitado', term2Body: 'Úsala el tiempo que quieras. Pagas 1,00 € por cada 30 minutos iniciados, cobrados solo al devolverla: hasta 5 € salen de la reserva hecha al inicio y el resto se libera. Máximo de 20 € por alquiler.',
     term3Title: 'Responsabilidad', term3Body: 'Eres responsable de los daños o del mal uso del dispositivo.',
     term4Title: 'Devolución obligatoria', term4Body: 'Si la powerbank no se devuelve en 6 días, se cobra el máximo de 20 € por alquiler.',
     alerts: 'Avisos durante el uso',
@@ -293,17 +293,28 @@ const STRINGS = {
   }
 };
 
-const ACCENT_OPTIONS = ["#D4FF3D", "#FF5B2E", "#7C5CFF", "#F4F2E9"];
+const ACCENT_OPTIONS = ["#2B9A48", "#FF5B2E", "#7C5CFF", "#F4F2E9"];
+
+// Montserrat (same font as the GOAT Charge logo and the partner panel).
+(function () {
+  if (document.getElementById('gc-font')) return;
+  const l = document.createElement('link');
+  l.id = 'gc-font'; l.rel = 'stylesheet';
+  l.href = 'https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap';
+  document.head.appendChild(l);
+})();
 
 const PAL = {
-  ink: '#0D0D0B',
-  ink2: '#161613',
-  ink3: '#1F1F1B',
-  line: 'rgba(244,242,233,0.08)',
-  line2: 'rgba(244,242,233,0.14)',
-  bone: '#F4F2E9',
-  bone2: 'rgba(244,242,233,0.62)',
-  bone3: 'rgba(244,242,233,0.40)'
+  // Light theme (v2): ink = page background and text on the green accent,
+  // bone = main text colour.
+  ink: '#FFFFFF',
+  ink2: '#F5F5F2',
+  ink3: '#ECECE7',
+  line: 'rgba(17,17,17,0.08)',
+  line2: 'rgba(17,17,17,0.14)',
+  bone: '#111111',
+  bone2: 'rgba(17,17,17,0.66)',
+  bone3: 'rgba(17,17,17,0.50)'
 };
 
 // ── Backend (Cloudflare Worker) ──────────────────────────────
@@ -360,9 +371,9 @@ if (PROMO) {
   });
 }
 
-// Same price rule as the Worker: free up to 8 min, then 2 € per started
-// hour (min. 1 h), max. 20 € (promo: 2 € flat).
-const priceFor = (sec) => sec <= 8 * 60 ? 0 : PROMO ? 2 : Math.min(Math.max(1, Math.ceil(sec / 3600)) * 2, 20);
+// Same price rule as the Worker: free up to 8 min, then 1 € per started
+// 30 min (min. 30 min), max. 20 € (promo: 2 € flat).
+const priceFor = (sec) => sec <= 8 * 60 ? 0 : PROMO ? 2 : Math.min(Math.max(1, Math.ceil(sec / 1800)) * 1, 20);
 const L3 = (lang, pt, es, en) => lang === 'es' ? es : lang === 'pt' ? pt : en;
 
 // Error codes from the Worker → message the customer can act on.
@@ -408,11 +419,11 @@ function RentalStatusScreen({ accent, lang, rental, restart }) {
       }}>
         {failed ? (
           <div style={{
-            width: 96, height: 96, borderRadius: 99, background: 'rgba(255,138,107,0.12)',
-            border: '1px solid rgba(255,138,107,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center'
+            width: 96, height: 96, borderRadius: 99, background: 'rgba(209,67,67,0.12)',
+            border: '1px solid rgba(209,67,67,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center'
           }}>
             <svg width="40" height="40" viewBox="0 0 24 24" fill="none">
-              <path d="M6 6 L18 18 M18 6 L6 18" stroke="#FF8A6B" strokeWidth="2.6" strokeLinecap="round" />
+              <path d="M6 6 L18 18 M18 6 L6 18" stroke="#D14343" strokeWidth="2.6" strokeLinecap="round" />
             </svg>
           </div>
         ) : <Spinner color={accent} size={72} />}
@@ -423,7 +434,7 @@ function RentalStatusScreen({ accent, lang, rental, restart }) {
               : L3(lang, 'A libertar a powerbank…', 'Liberando la powerbank…', 'Releasing your powerbank…')}
           </Display>
           <div style={{
-            fontFamily: '"Space Grotesk", system-ui', fontSize: 15, color: PAL.bone2,
+            fontFamily: '"Montserrat", system-ui', fontSize: 15, color: PAL.bone2,
             marginTop: 10, lineHeight: 1.45, letterSpacing: '-0.01em'
           }}>
             {failed
@@ -501,16 +512,16 @@ const SCREENS = ['scan', 'terms', 'pay', 'success'];
 // ── primitives ────────────────────────────────────────────────
 const Mono = ({ children, style }) =>
 <span style={{
-  fontFamily: '"JetBrains Mono", ui-monospace, monospace',
-  fontSize: 10, letterSpacing: '0.08em', textTransform: 'uppercase',
+  fontFamily: '"Montserrat", system-ui, sans-serif',
+  fontSize: 10.5, fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase',
   color: PAL.bone3, ...style
 }}>{children}</span>;
 
 
 const Display = ({ children, size = 56, weight = 500, style }) =>
 <span style={{
-  fontFamily: '"Space Grotesk", system-ui',
-  fontSize: size, fontWeight: weight, letterSpacing: '-0.04em',
+  fontFamily: '"Montserrat", system-ui',
+  fontSize: size, fontWeight: Math.max(weight, 600), letterSpacing: '-0.02em',
   lineHeight: 0.95, color: PAL.bone, ...style
 }}>{children}</span>;
 
@@ -589,28 +600,28 @@ function LangSwitcher({ lang, setLang }) {
       <button onClick={() => setOpen((v) => !v)} aria-haspopup="listbox" aria-expanded={open} aria-label="Idioma / Language" style={{
         display: 'flex', alignItems: 'center', gap: 8, height: 44, padding: '0 10px 0 8px',
         borderRadius: 12, cursor: 'pointer', color: PAL.bone,
-        background: '#0a0a08', border: `1px solid ${open ? 'rgba(212,255,61,0.5)' : PAL.line2}`,
-        boxShadow: 'inset 0 1px 6px rgba(0,0,0,0.6)', transition: 'border-color 200ms'
+        background: '#FFFFFF', border: `1px solid ${open ? 'rgba(43,154,72,0.5)' : PAL.line2}`,
+        boxShadow: 'none', transition: 'border-color 200ms'
       }}>
         <span style={{ position: 'relative', height: ROW, overflow: 'hidden', display: 'block', width: 54 }}>
           <span style={{ display: 'flex', flexDirection: 'column', transform: `translateY(${-idx * ROW}px)`, transition: 'transform 520ms cubic-bezier(.65,0,.25,1)' }}>
             {opts.map((o) => (
-              <span key={o.id} style={{ height: ROW, display: 'flex', alignItems: 'center', gap: 7, fontFamily: '"JetBrains Mono", monospace', fontSize: 13, fontWeight: 600, letterSpacing: '0.1em', color: '#D4FF3D', textShadow: '0 0 8px rgba(212,255,61,0.55)' }}>
+              <span key={o.id} style={{ height: ROW, display: 'flex', alignItems: 'center', gap: 7, fontFamily: '"Montserrat", system-ui, sans-serif', fontSize: 13, fontWeight: 600, letterSpacing: '0.1em', color: '#2B9A48', textShadow: '0 0 8px rgba(43,154,72,0.55)' }}>
                 <span style={{ display: 'flex', borderRadius: 3, overflow: 'hidden' }}>{o.flag}</span>{o.label}
               </span>
             ))}
           </span>
         </span>
         <svg width="10" height="14" viewBox="0 0 10 14" aria-hidden="true">
-          <path d="M5 1 9 5H1z" fill={open ? '#D4FF3D' : PAL.bone3}></path>
-          <path d="M5 13 1 9h8z" fill={open ? '#D4FF3D' : PAL.bone3}></path>
+          <path d="M5 1 9 5H1z" fill={open ? '#2B9A48' : PAL.bone3}></path>
+          <path d="M5 13 1 9h8z" fill={open ? '#2B9A48' : PAL.bone3}></path>
         </svg>
       </button>
       {/* Other floors slide down from the display */}
       <div role="listbox" style={{
         position: 'absolute', top: 'calc(100% + 6px)', left: 0, minWidth: '100%',
         display: 'flex', flexDirection: 'column', gap: 4, padding: 4, borderRadius: 12,
-        background: '#0a0a08', border: `1px solid ${PAL.line2}`,
+        background: '#FFFFFF', border: `1px solid ${PAL.line2}`,
         clipPath: open ? 'inset(0 0 0 0 round 12px)' : 'inset(0 0 100% 0 round 12px)',
         opacity: open ? 1 : 0, pointerEvents: open ? 'auto' : 'none',
         transition: 'clip-path 380ms cubic-bezier(.65,0,.25,1), opacity 200ms'
@@ -618,8 +629,8 @@ function LangSwitcher({ lang, setLang }) {
         {others.map((o, k) => (
           <button key={o.id} role="option" aria-selected="false" onClick={() => { setLang(o.id); setOpen(false); }} style={{
             display: 'flex', alignItems: 'center', gap: 7, minHeight: 40, padding: '0 10px',
-            borderRadius: 8, border: 0, cursor: 'pointer', background: 'rgba(244,242,233,0.04)', color: PAL.bone2,
-            fontFamily: '"JetBrains Mono", monospace', fontSize: 12, fontWeight: 600, letterSpacing: '0.1em',
+            borderRadius: 8, border: 0, cursor: 'pointer', background: 'rgba(17,17,17,0.04)', color: PAL.bone2,
+            fontFamily: '"Montserrat", system-ui, sans-serif', fontSize: 12, fontWeight: 600, letterSpacing: '0.1em',
             transform: open ? 'none' : 'translateY(-8px)', transition: `transform 380ms cubic-bezier(.65,0,.25,1) ${60 + k * 60}ms`
           }}>
             <span style={{ display: 'flex', borderRadius: 3, overflow: 'hidden', opacity: 0.9 }}>{o.flag}</span>{o.label}
@@ -706,7 +717,7 @@ function Toggle({ on, onChange, accent }) {
   return (
     <button onClick={() => onChange(!on)} style={{
       width: 44, height: 26, borderRadius: 99, border: 0, padding: 0,
-      background: on ? accent : 'rgba(244,242,233,0.12)',
+      background: on ? accent : 'rgba(17,17,17,0.12)',
       position: 'relative', cursor: 'pointer',
       transition: 'background 180ms ease'
     }}>
@@ -739,7 +750,7 @@ function TopBar({ onBack, step, accent, lang }) {
     }}>
       <button onClick={onBack} disabled={!onBack} style={{
         width: 38, height: 38, borderRadius: 99,
-        background: 'rgba(244,242,233,0.06)',
+        background: 'rgba(17,17,17,0.06)',
         border: `1px solid ${PAL.line2}`,
         color: PAL.bone, cursor: onBack ? 'pointer' : 'default',
         opacity: onBack ? 1 : 0.4,
@@ -759,7 +770,7 @@ function TopBar({ onBack, step, accent, lang }) {
             return (
               <div key={i} style={{
                 width: i === bookingIdx ? 16 : 6, height: 6, borderRadius: 99,
-                background: i <= bookingIdx ? accent : 'rgba(244,242,233,0.15)',
+                background: i <= bookingIdx ? accent : 'rgba(17,17,17,0.15)',
                 transition: 'all 240ms ease'
               }} />);
 
@@ -770,7 +781,7 @@ function TopBar({ onBack, step, accent, lang }) {
         <div style={{
           display: 'inline-flex', alignItems: 'center', gap: 6,
           padding: '4px 10px', borderRadius: 99,
-          background: 'rgba(212,255,61,0.08)',
+          background: 'rgba(43,154,72,0.08)',
           border: `1px solid ${accent}44`
         }}>
             <span style={{
@@ -779,7 +790,7 @@ function TopBar({ onBack, step, accent, lang }) {
             animation: 'pulse 1.2s ease-in-out infinite'
           }} />
             <span style={{
-            fontFamily: '"JetBrains Mono", monospace', fontSize: 9, fontWeight: 600,
+            fontFamily: '"Montserrat", system-ui, sans-serif', fontSize: 9, fontWeight: 600,
             color: PAL.bone, letterSpacing: '0.12em', textTransform: 'uppercase'
           }}>LIVE</span>
           </div>
@@ -788,7 +799,7 @@ function TopBar({ onBack, step, accent, lang }) {
         <div style={{
           display: 'inline-flex', alignItems: 'center', gap: 4,
           padding: '4px 9px 4px 6px', borderRadius: 99,
-          background: 'rgba(244,242,233,0.06)',
+          background: 'rgba(17,17,17,0.06)',
           border: `1px solid ${PAL.line2}`,
           color: PAL.bone3
         }}>
@@ -796,7 +807,7 @@ function TopBar({ onBack, step, accent, lang }) {
               <path d="M5 12 l5 5 l9-11" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
             <span style={{
-            fontFamily: '"JetBrains Mono", monospace', fontSize: 9, fontWeight: 600,
+            fontFamily: '"Montserrat", system-ui, sans-serif', fontSize: 9, fontWeight: 600,
             letterSpacing: '0.12em', textTransform: 'uppercase'
           }}>{lang === 'es' ? 'FIN' : lang === 'pt' ? 'FIM' : 'DONE'}</span>
           </div>
@@ -810,11 +821,11 @@ function CTAButton({ accent, onClick, label, sub, disabled, busy, leadIcon }) {
   return (
     <button onClick={onClick} disabled={disabled || busy} style={{
       width: '100%', border: 0, borderRadius: 22,
-      background: disabled ? 'rgba(244,242,233,0.15)' : accent,
+      background: disabled ? 'rgba(17,17,17,0.15)' : accent,
       color: disabled ? PAL.bone3 : PAL.ink,
       padding: '18px 22px', cursor: disabled ? 'not-allowed' : busy ? 'wait' : 'pointer',
       display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-      fontFamily: '"Space Grotesk", system-ui',
+      fontFamily: '"Montserrat", system-ui',
       boxShadow: disabled ? 'none' : `0 18px 40px ${accent}40, inset 0 1px 0 rgba(255,255,255,0.35)`,
       transition: 'all 200ms ease'
     }}>
@@ -838,7 +849,7 @@ function CTAButton({ accent, onClick, label, sub, disabled, busy, leadIcon }) {
 
 // ── Screen 1 (v2): one screen to rent — price, Apple/Google Pay, card, how it works ──
 const RENT_STR = {
-  pt: { title: ['Aluga uma powerbank', 'em segundos.'], per: 'por hora', free: 'Primeiros 8 min grátis',
+  pt: { title: ['Aluga uma powerbank', 'em segundos.'], per: 'a cada 30 min', free: 'Primeiros 8 min grátis',
         cap: 'Máximo 20 € por aluguer', hold: 'Reserva no cartão (não é cobrança)', card: 'Pagar com cartão',
         or: 'ou', wallet: 'Pagamento rápido', terms: ['Ao pagar aceitas os ', 'Termos e Privacidade', '.'],
         how: 'Como funciona', loading: 'A preparar o pagamento…',
@@ -846,7 +857,7 @@ const RENT_STR = {
                  ['A powerbank sai', 'A máquina solta uma powerbank carregada. Tira-a da ranhura que acender.'],
                  ['Carrega onde quiseres', 'Cabos USB-C e Lightning incorporados. Leva-a contigo.'],
                  ['Devolve e pronto', 'Volta a pô-la numa ranhura livre da máquina. O resto da reserva é libertado.']] },
-  en: { title: ['Rent a powerbank', 'in seconds.'], per: 'per hour', free: 'First 8 min free',
+  en: { title: ['Rent a powerbank', 'in seconds.'], per: 'every 30 min', free: 'First 8 min free',
         cap: 'Never more than €20 per rental', hold: 'Card hold (not a charge)', card: 'Pay with card',
         or: 'or', wallet: 'Quick pay', terms: ['By paying you accept the ', 'Terms & Privacy', '.'],
         how: 'How it works', loading: 'Preparing payment…',
@@ -854,7 +865,7 @@ const RENT_STR = {
                  ['The powerbank pops out', 'The machine releases a charged powerbank. Take it from the lit slot.'],
                  ['Charge anywhere', 'Built-in USB-C and Lightning cables. Take it with you.'],
                  ['Return it, done', 'Put it back in any free slot. The rest of the hold is released.']] },
-  es: { title: ['Alquila una powerbank', 'en segundos.'], per: 'por hora', free: 'Primeros 8 min gratis',
+  es: { title: ['Alquila una powerbank', 'en segundos.'], per: 'cada 30 min', free: 'Primeros 8 min gratis',
         cap: 'Máximo 20 € por alquiler', hold: 'Reserva en la tarjeta (no es un cobro)', card: 'Pagar con tarjeta',
         or: 'o', wallet: 'Pago rápido', terms: ['Al pagar aceptas los ', 'Términos y Privacidad', '.'],
         how: 'Cómo funciona', loading: 'Preparando el pago…',
@@ -911,14 +922,14 @@ function HowItWorks({ accent, lang }) {
   const arrow = (d) => (
     <button onClick={() => go(d)} aria-label={d < 0 ? 'Anterior' : 'Seguinte'} style={{
       width: 40, height: 40, borderRadius: 99, flexShrink: 0, cursor: 'pointer',
-      background: 'rgba(244,242,233,0.06)', border: `1px solid ${PAL.line2}`, color: PAL.bone,
+      background: 'rgba(17,17,17,0.06)', border: `1px solid ${PAL.line2}`, color: PAL.bone,
       display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d={d < 0 ? 'M15 5 L8 12 L15 19' : 'M9 5 L16 12 L9 19'} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
     </button>);
   return (
     <div style={{ marginTop: 22 }}>
       <div style={{ fontSize: 18, fontWeight: 600, letterSpacing: '-0.02em', textAlign: 'center', marginBottom: 12 }}>{R.how}</div>
-      <div style={{ background: 'rgba(244,242,233,0.04)', border: `1px solid ${PAL.line}`, borderRadius: 22, padding: '18px 12px 14px' }}>
+      <div style={{ background: 'rgba(17,17,17,0.04)', border: `1px solid ${PAL.line}`, borderRadius: 22, padding: '18px 12px 14px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           {arrow(-1)}
           <div style={{ flex: 1, textAlign: 'center', minHeight: 132 }} aria-live="polite">
@@ -936,7 +947,7 @@ function HowItWorks({ accent, lang }) {
           {R.slides.map((_, k) => (
             <button key={k} onClick={() => setI(k)} aria-label={String(k + 1)} style={{
               width: k === i ? 16 : 6, height: 6, borderRadius: 99, border: 0, padding: 0, cursor: 'pointer',
-              background: k === i ? accent : 'rgba(244,242,233,0.18)', transition: 'all 200ms' }} />))}
+              background: k === i ? accent : 'rgba(17,17,17,0.18)', transition: 'all 200ms' }} />))}
         </div>
       </div>
     </div>);
@@ -945,9 +956,9 @@ function HowItWorks({ accent, lang }) {
 function ScreenRent({ accent, t, lang, setLang, active, flow, loadingFlow, onCard, onWalletSuccess, onWalletError, cardBusy }) {
   const R = RENT_STR[lang] || RENT_STR.pt;
   const [wallet, setWallet] = React.useState(null);   // null = checking, true/false
-  const price = lang !== 'en' ? '2,00' : '2.00';
+  const price = PROMO ? (lang !== 'en' ? '2,00' : '2.00') : (lang !== 'en' ? '1,00' : '1.00');
   return (
-    <div style={{ height: '100%', display: 'flex', flexDirection: 'column', color: PAL.bone, fontFamily: '"Space Grotesk", system-ui' }}>
+    <div style={{ height: '100%', display: 'flex', flexDirection: 'column', color: PAL.bone, fontFamily: '"Montserrat", system-ui' }}>
       <div style={{ flex: 1, overflowY: 'auto', padding: '4px 22px 30px' }}>
         <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 6 }}><LangSwitcher lang={lang} setLang={setLang} /></div>
         <div style={{ fontSize: 26, fontWeight: 500, letterSpacing: '-0.025em', lineHeight: 1.1, marginBottom: 16 }}>
@@ -996,14 +1007,14 @@ function ScreenScan({ accent, next, t, lang, setLang, plan, setPlan, light, togg
   return (
     <div style={{
       height: '100%', display: 'flex', flexDirection: 'column',
-      color: PAL.bone, fontFamily: '"Space Grotesk", system-ui'
+      color: PAL.bone, fontFamily: '"Montserrat", system-ui'
     }}>
       <div style={{ flex: 1, overflowY: 'auto', padding: '4px 24px 16px' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 14 }}>
           <div style={{
             display: 'inline-flex', alignItems: 'center', gap: 8,
             padding: '6px 12px 6px 10px', borderRadius: 99,
-            background: 'rgba(244,242,233,0.05)',
+            background: 'rgba(17,17,17,0.05)',
             border: `1px solid ${PAL.line2}`
           }}>
             <span style={{
@@ -1012,7 +1023,7 @@ function ScreenScan({ accent, next, t, lang, setLang, plan, setPlan, light, togg
               animation: 'pulse 1.8s ease-in-out infinite'
             }} />
             <span style={{
-              fontFamily: '"JetBrains Mono", monospace',
+              fontFamily: '"Montserrat", system-ui, sans-serif',
               fontSize: 10, fontWeight: 600, letterSpacing: '0.08em',
               color: PAL.bone
             }}>Goat Spaces</span>
@@ -1023,7 +1034,7 @@ function ScreenScan({ accent, next, t, lang, setLang, plan, setPlan, light, togg
           title={light ? lang === 'es' ? 'Tema oscuro' : lang === 'pt' ? 'Tema escuro' : 'Dark theme' : lang === 'es' ? 'Tema claro' : lang === 'pt' ? 'Tema claro' : 'Light theme'}
           style={{
             width: 30, height: 30, borderRadius: 99,
-            background: 'rgba(244,242,233,0.05)',
+            background: 'rgba(17,17,17,0.05)',
             border: `1px solid ${PAL.line2}`,
             color: PAL.bone, cursor: 'pointer',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
@@ -1049,7 +1060,7 @@ function ScreenScan({ accent, next, t, lang, setLang, plan, setPlan, light, togg
           <LangSwitcher lang={lang} setLang={setLang} />
         </div>
         <div style={{
-          fontFamily: '"Space Grotesk", system-ui', fontSize: 28, fontWeight: 500,
+          fontFamily: '"Montserrat", system-ui', fontSize: 28, fontWeight: 500,
           color: PAL.bone, letterSpacing: '-0.025em', lineHeight: 1.1, marginBottom: 20
         }}>
           {t.foundTitle[0]}<br />{t.foundTitle[1]}
@@ -1057,13 +1068,13 @@ function ScreenScan({ accent, next, t, lang, setLang, plan, setPlan, light, togg
 
         {/* Hourly price */}
         <div style={{ display: 'flex', alignItems: 'flex-end', gap: 10, marginBottom: 18 }}>
-          <Display size={84} weight={500}>{lang !== 'en' ? '2,00' : '2.00'}</Display>
+          <Display size={84} weight={500}>{PROMO ? (lang !== 'en' ? '2,00' : '2.00') : (lang !== 'en' ? '1,00' : '1.00')}</Display>
           <span style={{
-            fontFamily: '"Space Grotesk", system-ui', fontSize: 22, fontWeight: 400,
+            fontFamily: '"Montserrat", system-ui', fontSize: 22, fontWeight: 400,
             color: PAL.bone2, letterSpacing: '-0.02em', paddingBottom: 8
           }}>€</span>
           <span style={{
-            fontFamily: '"JetBrains Mono", monospace', fontSize: 11, fontWeight: 500,
+            fontFamily: '"Montserrat", system-ui, sans-serif', fontSize: 11, fontWeight: 500,
             color: PAL.bone3, letterSpacing: '0.08em', textTransform: 'uppercase',
             paddingBottom: 12, marginLeft: -2
           }}>{t.perHour}</span>
@@ -1073,7 +1084,7 @@ function ScreenScan({ accent, next, t, lang, setLang, plan, setPlan, light, togg
           <BoltChip accent={accent} size={46} />
           <div>
             <div style={{
-              fontFamily: '"Space Grotesk", system-ui', fontSize: 15, fontWeight: 500,
+              fontFamily: '"Montserrat", system-ui', fontSize: 15, fontWeight: 500,
               color: PAL.bone, letterSpacing: '-0.01em'
             }}>{t.minutes}</div>
             <Mono>{t.after}</Mono>
@@ -1094,7 +1105,7 @@ function ScreenScan({ accent, next, t, lang, setLang, plan, setPlan, light, togg
         {/* Welcome card */}
         <div style={{
           marginTop: 18, padding: '16px 18px',
-          background: 'rgba(244,242,233,0.04)',
+          background: 'rgba(17,17,17,0.04)',
           border: `1px solid ${PAL.line}`,
           borderRadius: 18
         }}>
@@ -1102,26 +1113,26 @@ function ScreenScan({ accent, next, t, lang, setLang, plan, setPlan, light, togg
             {t.welcomeTitle &&
             <div style={{
               marginBottom: 6,
-              fontFamily: '"Space Grotesk", system-ui', fontSize: 16, fontWeight: 600,
+              fontFamily: '"Montserrat", system-ui', fontSize: 16, fontWeight: 600,
               color: PAL.bone, letterSpacing: '-0.015em', lineHeight: 1.2
             }}>
                 {t.welcomeTitle}
               </div>
             }
             <p style={{
-              fontFamily: '"Space Grotesk", system-ui', fontSize: 12.5, fontWeight: 400,
+              fontFamily: '"Montserrat", system-ui', fontSize: 12.5, fontWeight: 400,
               color: PAL.bone2, lineHeight: 1.5, letterSpacing: '-0.005em',
               margin: 0, marginBottom: t.welcomeBody2 ? 8 : 10
             }}>{t.welcomeBody1}</p>
             {t.welcomeBody2 &&
             <p style={{
-              fontFamily: '"Space Grotesk", system-ui', fontSize: 12.5, fontWeight: 400,
+              fontFamily: '"Montserrat", system-ui', fontSize: 12.5, fontWeight: 400,
               color: PAL.bone2, lineHeight: 1.5, letterSpacing: '-0.005em',
               margin: 0, marginBottom: 8
             }}>{t.welcomeBody2}</p>
             }
             <p style={{
-              fontFamily: '"Space Grotesk", system-ui', fontSize: 12.5, fontWeight: 500,
+              fontFamily: '"Montserrat", system-ui', fontSize: 12.5, fontWeight: 500,
               color: PAL.bone, lineHeight: 1.5, letterSpacing: '-0.005em',
               margin: 0
             }}>{t.welcomeBody3}</p>
@@ -1162,7 +1173,7 @@ function ScreenTerms({ accent, next, agreed, setAgreed, notif, setNotif, livePho
   return (
     <div style={{
       height: '100%', display: 'flex', flexDirection: 'column',
-      color: PAL.bone, fontFamily: '"Space Grotesk", system-ui',
+      color: PAL.bone, fontFamily: '"Montserrat", system-ui',
       position: 'relative'
     }}>
       <div
@@ -1176,7 +1187,7 @@ function ScreenTerms({ accent, next, agreed, setAgreed, notif, setNotif, livePho
         }}>
         <Mono style={{ display: 'block', marginBottom: 8 }}>{t.step02}</Mono>
         <div style={{
-          fontFamily: '"Space Grotesk", system-ui', fontSize: 24, fontWeight: 500,
+          fontFamily: '"Montserrat", system-ui', fontSize: 24, fontWeight: 500,
           color: PAL.bone, letterSpacing: '-0.02em', lineHeight: 1.15
         }}>
           {t.termsTitle[0]}<br />{t.termsTitle[1]}
@@ -1191,7 +1202,7 @@ function ScreenTerms({ accent, next, agreed, setAgreed, notif, setNotif, livePho
 
         <button onClick={() => setAgreed(!agreed)} style={{
           width: '100%', padding: '14px 14px', borderRadius: 14,
-          background: agreed ? 'rgba(212,255,61,0.08)' : 'rgba(244,242,233,0.04)',
+          background: agreed ? 'rgba(43,154,72,0.08)' : 'rgba(17,17,17,0.04)',
           border: `1px solid ${agreed ? accent + '55' : PAL.line2}`,
           display: 'flex', alignItems: 'center', gap: 12, cursor: 'pointer',
           textAlign: 'left'
@@ -1210,7 +1221,7 @@ function ScreenTerms({ accent, next, agreed, setAgreed, notif, setNotif, livePho
             }
           </div>
           <span style={{
-            fontFamily: '"Space Grotesk", system-ui', fontSize: 13, fontWeight: 400,
+            fontFamily: '"Montserrat", system-ui', fontSize: 13, fontWeight: 400,
             color: PAL.bone, letterSpacing: '-0.005em', lineHeight: 1.35
           }}>
             {t.accept}
@@ -1225,7 +1236,7 @@ function ScreenTerms({ accent, next, agreed, setAgreed, notif, setNotif, livePho
         transform: 'translateX(-50%)',
         display: 'flex', alignItems: 'center', gap: 6,
         padding: '6px 12px', borderRadius: 99,
-        background: 'rgba(13,13,11,0.85)',
+        background: 'rgba(255,255,255,0.85)',
         border: `1px solid ${PAL.line2}`,
         backdropFilter: 'blur(8px)',
         WebkitBackdropFilter: 'blur(8px)',
@@ -1234,7 +1245,7 @@ function ScreenTerms({ accent, next, agreed, setAgreed, notif, setNotif, livePho
         zIndex: 5
       }}>
           <span style={{
-          fontFamily: '"JetBrains Mono", monospace', fontSize: 9,
+          fontFamily: '"Montserrat", system-ui, sans-serif', fontSize: 9,
           color: PAL.bone2, letterSpacing: '0.08em', textTransform: 'uppercase'
         }}>{lang === 'es' ? 'desliza' : lang === 'pt' ? 'desliza' : 'scroll'}</span>
           <svg width="10" height="10" viewBox="0 0 24 24" fill="none">
@@ -1262,11 +1273,11 @@ function TermItem({ n, title, body }) {
       <Mono style={{ width: 22, paddingTop: 2 }}>0{n}</Mono>
       <div>
         <div style={{
-          fontFamily: '"Space Grotesk", system-ui', fontSize: 14, fontWeight: 500,
+          fontFamily: '"Montserrat", system-ui', fontSize: 14, fontWeight: 500,
           color: PAL.bone, letterSpacing: '-0.005em', marginBottom: 2
         }}>{title}</div>
         <div style={{
-          fontFamily: '"Space Grotesk", system-ui', fontSize: 12.5, fontWeight: 400,
+          fontFamily: '"Montserrat", system-ui', fontSize: 12.5, fontWeight: 400,
           color: PAL.bone2, lineHeight: 1.45, letterSpacing: '-0.005em'
         }}>{body}</div>
       </div>
@@ -1282,7 +1293,7 @@ function NotifRow({ label, sub, on, onChange, accent }) {
     }}>
       <div>
         <div style={{
-          fontFamily: '"Space Grotesk", system-ui', fontSize: 13.5, fontWeight: 500,
+          fontFamily: '"Montserrat", system-ui', fontSize: 13.5, fontWeight: 500,
           color: PAL.bone, letterSpacing: '-0.01em'
         }}>{label}</div>
         <Mono style={{ fontSize: 9 }}>{sub}</Mono>
@@ -1309,7 +1320,7 @@ function ScreenPay({ accent, next, card, mb, method, setMethod, t, lang, demoMod
           <div style={{ display: 'flex', alignItems: 'baseline', gap: 6 }}>
             <Display size={48} weight={500}>{lang !== 'en' ? '5,00' : '5.00'}</Display>
             <span style={{
-              fontFamily: '"Space Grotesk", system-ui', fontSize: 20,
+              fontFamily: '"Montserrat", system-ui', fontSize: 20,
               color: PAL.bone2, fontWeight: 400, letterSpacing: '-0.02em'
             }}>€</span>
           </div>
@@ -1338,10 +1349,10 @@ function ScreenPay({ accent, next, card, mb, method, setMethod, t, lang, demoMod
                 return (
                   <button key={m.id} onClick={() => setMethod(m.id)} style={{
                     padding: '12px 10px', borderRadius: 14,
-                    background: on ? PAL.bone : 'rgba(244,242,233,0.04)',
+                    background: on ? PAL.bone : 'rgba(17,17,17,0.04)',
                     border: `1px solid ${on ? PAL.bone : PAL.line2}`,
                     color: on ? PAL.ink : PAL.bone2,
-                    fontFamily: '"Space Grotesk", system-ui',
+                    fontFamily: '"Montserrat", system-ui',
                     fontSize: 13, fontWeight: 500, letterSpacing: '-0.005em',
                     cursor: 'pointer', transition: 'all 160ms',
                     display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
@@ -1362,7 +1373,7 @@ function ScreenPay({ accent, next, card, mb, method, setMethod, t, lang, demoMod
         ) : (
           <div style={{
             padding: '18px 18px', borderRadius: 18,
-            background: 'rgba(212,255,61,0.05)',
+            background: 'rgba(43,154,72,0.05)',
             border: `1px solid ${accent}33`,
             display: 'flex', gap: 12, alignItems: 'flex-start',
             marginBottom: 16,
@@ -1381,7 +1392,7 @@ function ScreenPay({ accent, next, card, mb, method, setMethod, t, lang, demoMod
             </div>
             <div>
               <div style={{
-                fontFamily: '"Space Grotesk", system-ui', fontSize: 14, fontWeight: 500,
+                fontFamily: '"Montserrat", system-ui', fontSize: 14, fontWeight: 500,
                 color: PAL.bone, letterSpacing: '-0.005em', lineHeight: 1.35,
               }}>
                 {lang === 'es' ? 'Pago seguro con Stripe' : lang === 'pt' ? 'Pagamento seguro pela Stripe' : 'Secure payment via Stripe'}
@@ -1453,7 +1464,7 @@ function MbwayForm({ accent, mb, t }) {
     flex: 1, background: 'transparent',
     border: 0, padding: '14px 4px',
     fontSize: 16, color: PAL.bone, outline: 'none',
-    fontFamily: '"Space Grotesk", system-ui',
+    fontFamily: '"Montserrat", system-ui',
     letterSpacing: '-0.005em', boxSizing: 'border-box'
   };
   return (
@@ -1462,14 +1473,14 @@ function MbwayForm({ accent, mb, t }) {
         <Mono style={{ display: 'block', marginBottom: 6 }}>{t.mbwayPhone}</Mono>
         <div style={{
           display: 'flex', alignItems: 'center',
-          background: 'rgba(244,242,233,0.04)',
+          background: 'rgba(17,17,17,0.04)',
           border: `1px solid ${PAL.line2}`, borderRadius: 14,
           padding: '0 14px'
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, paddingRight: 10, borderRight: `1px solid ${PAL.line2}`, marginRight: 10 }}>
             <FlagPT size={14} />
             <span style={{
-              fontFamily: '"Space Grotesk", system-ui', fontSize: 15,
+              fontFamily: '"Montserrat", system-ui', fontSize: 15,
               color: PAL.bone, letterSpacing: '-0.005em'
             }}>+351</span>
           </div>
@@ -1481,7 +1492,7 @@ function MbwayForm({ accent, mb, t }) {
 
       <div style={{
         padding: '12px 14px', borderRadius: 14,
-        background: 'rgba(212,255,61,0.05)',
+        background: 'rgba(43,154,72,0.05)',
         border: `1px solid ${accent}33`,
         display: 'flex', gap: 10, alignItems: 'flex-start'
       }}>
@@ -1489,10 +1500,10 @@ function MbwayForm({ accent, mb, t }) {
           width: 22, height: 22, borderRadius: 99,
           background: accent, color: PAL.ink, flexShrink: 0,
           display: 'flex', alignItems: 'center', justifyContent: 'center',
-          fontFamily: '"JetBrains Mono", monospace', fontSize: 11, fontWeight: 600
+          fontFamily: '"Montserrat", system-ui, sans-serif', fontSize: 11, fontWeight: 600
         }}>i</div>
         <span style={{
-          fontFamily: '"Space Grotesk", system-ui', fontSize: 12.5, fontWeight: 400,
+          fontFamily: '"Montserrat", system-ui', fontSize: 12.5, fontWeight: 400,
           color: PAL.bone2, lineHeight: 1.45, letterSpacing: '-0.005em'
         }}>{t.mbwayHint}</span>
       </div>
@@ -1502,7 +1513,7 @@ function MbwayForm({ accent, mb, t }) {
 
 function CardForm({ accent, card, t }) {
   const inputStyle = {
-    width: '100%', background: 'rgba(244,242,233,0.04)',
+    width: '100%', background: 'rgba(17,17,17,0.04)',
     border: `1px solid ${PAL.line2}`, borderRadius: 14,
     padding: '14px 16px', fontSize: 14, color: PAL.bone, outline: 'none',
     letterSpacing: '-0.005em', boxSizing: 'border-box'
@@ -1590,7 +1601,7 @@ function ScreenSuccess({ accent, restart, onGoToLive, t, lang, demoMode, rental 
           <div>
             <Display size={36} weight={500}>{t.unlocked}</Display>
             <div style={{
-              fontFamily: '"Space Grotesk", system-ui', fontSize: 15,
+              fontFamily: '"Montserrat", system-ui', fontSize: 15,
               color: PAL.bone2, marginTop: 10, letterSpacing: '-0.01em'
             }}>
               {t.pickupHint}
@@ -1633,7 +1644,7 @@ function ScreenSuccess({ accent, restart, onGoToLive, t, lang, demoMode, rental 
               </div>
               <div style={{ flex: 1, minWidth: 0, textAlign: 'left' }}>
                 <div style={{
-                  fontFamily: '"JetBrains Mono", monospace',
+                  fontFamily: '"Montserrat", system-ui, sans-serif',
                   fontSize: 9, fontWeight: 600, letterSpacing: '0.1em',
                   textTransform: 'uppercase', color: accent,
                   marginBottom: 4,
@@ -1641,7 +1652,7 @@ function ScreenSuccess({ accent, restart, onGoToLive, t, lang, demoMode, rental 
                   {lang === 'es' ? '✦ SORPRESA · SOCIO GOAT SPACES' : lang === 'pt' ? '✦ SURPRESA · PARCEIRO GOAT SPACES' : '✦ SURPRISE · GOAT SPACES PARTNER'}
                 </div>
                 <div style={{
-                  fontFamily: '"Space Grotesk", system-ui',
+                  fontFamily: '"Montserrat", system-ui',
                   fontSize: 12, fontWeight: 400, color: PAL.bone2,
                   lineHeight: 1.4, letterSpacing: '-0.005em',
                 }}>
@@ -1653,16 +1664,16 @@ function ScreenSuccess({ accent, restart, onGoToLive, t, lang, demoMode, rental 
                   marginTop: 8,
                   display: 'inline-flex', alignItems: 'center', gap: 6,
                   padding: '4px 9px', borderRadius: 6,
-                  background: 'rgba(13,13,11,0.55)',
+                  background: 'rgba(255,255,255,0.55)',
                   border: `1px dashed ${accent}77`,
                 }}>
                   <span style={{
-                    fontFamily: '"JetBrains Mono", monospace',
+                    fontFamily: '"Montserrat", system-ui, sans-serif',
                     fontSize: 9, fontWeight: 500, letterSpacing: '0.08em',
                     color: PAL.bone3, textTransform: 'uppercase',
                   }}>{lang === 'es' ? 'código' : lang === 'pt' ? 'código' : 'code'}</span>
                   <span style={{
-                    fontFamily: '"JetBrains Mono", monospace',
+                    fontFamily: '"Montserrat", system-ui, sans-serif',
                     fontSize: 11, fontWeight: 700, letterSpacing: '0.14em',
                     color: accent,
                     textShadow: `0 0 6px ${accent}66`,
@@ -1670,7 +1681,7 @@ function ScreenSuccess({ accent, restart, onGoToLive, t, lang, demoMode, rental 
                 </div>
                 <div style={{
                   marginTop: 8,
-                  fontFamily: '"Space Grotesk", system-ui',
+                  fontFamily: '"Montserrat", system-ui',
                   fontSize: 10.5, fontWeight: 400,
                   color: PAL.bone3, lineHeight: 1.4,
                   letterSpacing: '0.005em',
@@ -1744,19 +1755,19 @@ function SessionLinkSheet({ open, onClose, accent, link, copy, copied, onGoToLiv
         boxShadow: '0 -30px 60px rgba(0,0,0,0.5)',
         border: `1px solid ${PAL.line}`,
         borderBottom: 0,
-        color: PAL.bone, fontFamily: '"Space Grotesk", system-ui'
+        color: PAL.bone, fontFamily: '"Montserrat", system-ui'
       }}>
         {/* grabber */}
         <div style={{
           width: 40, height: 4, borderRadius: 99,
-          background: 'rgba(244,242,233,0.2)',
+          background: 'rgba(17,17,17,0.2)',
           margin: '0 auto 18px'
         }} />
 
         {/* icon */}
         <div style={{
           width: 56, height: 56, borderRadius: 16,
-          background: 'rgba(212,255,61,0.10)',
+          background: 'rgba(43,154,72,0.10)',
           border: `1px solid ${accent}44`,
           display: 'flex', alignItems: 'center', justifyContent: 'center',
           marginBottom: 14
@@ -1772,7 +1783,7 @@ function SessionLinkSheet({ open, onClose, accent, link, copy, copied, onGoToLiv
           {t.sessionLinkTitle}
         </Display>
         <div style={{
-          fontFamily: '"Space Grotesk", system-ui', fontSize: 13.5, fontWeight: 400,
+          fontFamily: '"Montserrat", system-ui', fontSize: 13.5, fontWeight: 400,
           color: PAL.bone2, lineHeight: 1.5, letterSpacing: '-0.005em',
           marginBottom: 16
         }}>
@@ -1783,7 +1794,7 @@ function SessionLinkSheet({ open, onClose, accent, link, copy, copied, onGoToLiv
         <div style={{
           display: 'flex', alignItems: 'center', gap: 10,
           padding: '12px 14px',
-          background: 'rgba(244,242,233,0.04)',
+          background: 'rgba(17,17,17,0.04)',
           border: `1px solid ${PAL.line2}`,
           borderRadius: 14, marginBottom: 12
         }}>
@@ -1792,7 +1803,7 @@ function SessionLinkSheet({ open, onClose, accent, link, copy, copied, onGoToLiv
             <path d="M3 10 H21" stroke={PAL.bone3} strokeWidth="1.8" />
           </svg>
           <span style={{
-            flex: 1, fontFamily: '"JetBrains Mono", monospace',
+            flex: 1, fontFamily: '"Montserrat", system-ui, sans-serif',
             fontSize: 12, fontWeight: 500, color: PAL.bone,
             letterSpacing: '0.01em', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap'
           }}>{link}</span>
@@ -1805,11 +1816,11 @@ function SessionLinkSheet({ open, onClose, accent, link, copy, copied, onGoToLiv
         {/* actions */}
         <button onClick={copy} style={{
           width: '100%', border: 0, borderRadius: 18,
-          background: copied ? 'rgba(244,242,233,0.10)' : accent,
+          background: copied ? 'rgba(17,17,17,0.10)' : accent,
           color: copied ? PAL.bone : PAL.ink,
           padding: '16px 20px', cursor: 'pointer',
           display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10,
-          fontFamily: '"Space Grotesk", system-ui',
+          fontFamily: '"Montserrat", system-ui',
           fontSize: 15, fontWeight: 600, letterSpacing: '-0.01em',
           boxShadow: copied ? 'none' : `0 14px 30px ${accent}40`,
           transition: 'all 220ms'
@@ -1836,11 +1847,11 @@ function SessionLinkSheet({ open, onClose, accent, link, copy, copied, onGoToLiv
         {onGoToLive &&
         <button onClick={onGoToLive} style={{
           width: '100%', border: `1px solid ${PAL.line2}`, borderRadius: 18,
-          background: 'rgba(244,242,233,0.04)',
+          background: 'rgba(17,17,17,0.04)',
           color: PAL.bone,
           padding: '13px 20px', cursor: 'pointer',
           display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10,
-          fontFamily: '"Space Grotesk", system-ui',
+          fontFamily: '"Montserrat", system-ui',
           fontSize: 13.5, fontWeight: 500, letterSpacing: '-0.005em',
           marginTop: 10, transition: 'all 200ms'
         }}>
@@ -1871,7 +1882,7 @@ function RowKV({ k, v, accent, bold }) {
     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
       <Mono>{k}</Mono>
       <span style={{
-        fontFamily: '"Space Grotesk", system-ui',
+        fontFamily: '"Montserrat", system-ui',
         fontSize: bold ? 18 : 14, fontWeight: bold ? 600 : 500,
         color: bold && accent ? accent : PAL.bone,
         letterSpacing: '-0.01em'
@@ -1894,22 +1905,22 @@ function LegalInfo({ accent, lang }) {
     <div style={{ marginTop: 6, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
       <button onClick={() => setOpen((o) => !o)} aria-expanded={open} style={{
         minHeight: 32, padding: '0 8px', background: 'transparent', border: 0, cursor: 'pointer',
-        color: 'rgba(244,242,233,0.32)', fontFamily: '"Space Grotesk", system-ui', fontSize: 10.5,
-        textDecoration: 'underline', textUnderlineOffset: 3, textDecorationColor: 'rgba(244,242,233,0.18)'
+        color: 'rgba(17,17,17,0.32)', fontFamily: '"Montserrat", system-ui', fontSize: 10.5,
+        textDecoration: 'underline', textUnderlineOffset: 3, textDecorationColor: 'rgba(17,17,17,0.18)'
       }}>
         {p(['Información legal', 'Informação legal', 'Legal information'])}
       </button>
       {open &&
-      <div style={{ alignSelf: 'stretch', marginTop: 2, padding: '12px 14px', borderRadius: 12, border: `1px solid ${PAL.line2}`, background: 'rgba(244,242,233,0.03)', display: 'flex', flexDirection: 'column', gap: 8 }}>
+      <div style={{ alignSelf: 'stretch', marginTop: 2, padding: '12px 14px', borderRadius: 12, border: `1px solid ${PAL.line2}`, background: 'rgba(17,17,17,0.03)', display: 'flex', flexDirection: 'column', gap: 8 }}>
         {rows.map(([k, v]) => (
-          <div key={k} style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', fontFamily: '"Space Grotesk", system-ui', fontSize: 13 }}>
+          <div key={k} style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', fontFamily: '"Montserrat", system-ui', fontSize: 13 }}>
             <span style={{ color: PAL.bone3 }}>{k}</span>
             <span style={{ color: PAL.bone, textAlign: 'right', minWidth: 0, overflowWrap: 'anywhere' }}>{v}</span>
           </div>
         ))}
         <div style={{ display: 'flex', gap: 8, marginTop: 6, paddingTop: 10, borderTop: `1px solid ${PAL.line}` }}>
           {[['/legal#termos', p(['Términos y condiciones', 'Termos e Condições', 'Terms & Conditions'])], ['/legal?p=privacidade#privacidade', p(['Política de privacidad', 'Política de Privacidade', 'Privacy Policy'])]].map(([href, label]) => (
-            <a key={href} href={href} style={{ flex: 1, minHeight: 40, display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center', padding: '0 8px', borderRadius: 10, border: `1px solid ${PAL.line2}`, color: PAL.bone, textDecoration: 'none', fontFamily: '"Space Grotesk", system-ui', fontSize: 12.5, fontWeight: 500 }}>{label}</a>
+            <a key={href} href={href} style={{ flex: 1, minHeight: 40, display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center', padding: '0 8px', borderRadius: 10, border: `1px solid ${PAL.line2}`, color: PAL.bone, textDecoration: 'none', fontFamily: '"Montserrat", system-ui', fontSize: 12.5, fontWeight: 500 }}>{label}</a>
           ))}
         </div>
       </div>}
@@ -1952,19 +1963,19 @@ function TypewriterManifesto({ accent, lang }) {
       <button onClick={() => setOpen((o) => !o)} aria-expanded={open} style={{
         display: 'flex', alignItems: 'center', gap: 10, width: '100%', minHeight: 44,
         padding: '10px 14px', borderRadius: 14, cursor: 'pointer',
-        background: open ? 'rgba(212,255,61,0.08)' : 'rgba(244,242,233,0.04)',
+        background: open ? 'rgba(43,154,72,0.08)' : 'rgba(17,17,17,0.04)',
         border: `1px solid ${open ? accent + '55' : PAL.line2}`,
         color: PAL.bone, textAlign: 'left',
-        fontFamily: '"Space Grotesk", system-ui', fontSize: 14, fontWeight: 600, letterSpacing: '-0.01em'
+        fontFamily: '"Montserrat", system-ui', fontSize: 14, fontWeight: 600, letterSpacing: '-0.01em'
       }}>
         <span style={{ color: accent, fontSize: 14 }}>✦</span>
         <span style={{ flex: 1 }}>{label}</span>
-        <span style={{ fontFamily: '"JetBrains Mono", monospace', fontSize: 14, color: accent, transition: 'transform 220ms', transform: open ? 'rotate(45deg)' : 'none' }}>+</span>
+        <span style={{ fontFamily: '"Montserrat", system-ui, sans-serif', fontSize: 14, color: accent, transition: 'transform 220ms', transform: open ? 'rotate(45deg)' : 'none' }}>+</span>
       </button>
       {open &&
       <div style={{ marginTop: 14, paddingLeft: 14, borderLeft: `2px solid ${accent}` }}>
       <div style={{
-        fontFamily: '"Space Grotesk", system-ui',
+        fontFamily: '"Montserrat", system-ui',
         fontStyle: 'italic',
         fontSize: 18,
         fontWeight: 400,
@@ -1996,7 +2007,7 @@ function ScreenIntro({ accent, next, t, lang, setLang, cabinet, demoMode, cabSta
   const isLoading  = showStatus && cabStatus.loading;
   const isOnline   = showStatus && cabStatus.online === true;
   const isOffline  = showStatus && cabStatus.online === false;
-  const statusColor = isOnline ? '#7AD86E' : isOffline ? '#FF8A6B' : '#F4F2E9';
+  const statusColor = isOnline ? '#2B9A48' : isOffline ? '#D14343' : '#111111';
   const statusLabel = isLoading
     ? (lang === 'es' ? 'Comprobando disponibilidad…' : lang === 'pt' ? 'A verificar disponibilidade…' : 'Checking availability…')
     : isOnline
@@ -2005,7 +2016,7 @@ function ScreenIntro({ accent, next, t, lang, setLang, cabinet, demoMode, cabSta
   return (
     <div className="intro-bg" style={{
       height: '100%', display: 'flex', flexDirection: 'column',
-      color: PAL.bone, fontFamily: '"Space Grotesk", system-ui'
+      color: PAL.bone, fontFamily: '"Montserrat", system-ui'
     }}>
       <div style={{ flex: 1, overflowY: 'auto', padding: '22px 24px 20px', display: 'flex', flexDirection: 'column' }}>
         <div style={{
@@ -2021,7 +2032,7 @@ function ScreenIntro({ accent, next, t, lang, setLang, cabinet, demoMode, cabSta
           <div style={{
             display: 'inline-flex', alignItems: 'center', gap: 8,
             padding: '6px 11px 6px 8px', borderRadius: 99,
-            background: 'rgba(212,255,61,0.06)',
+            background: 'rgba(43,154,72,0.06)',
             border: `1px solid ${accent}33`,
             marginBottom: 22,
           }}>
@@ -2032,7 +2043,7 @@ function ScreenIntro({ accent, next, t, lang, setLang, cabinet, demoMode, cabSta
               animation: 'pulse 1.6s ease-in-out infinite',
             }} />
             <span style={{
-              fontFamily: '"JetBrains Mono", monospace',
+              fontFamily: '"Montserrat", system-ui, sans-serif',
               fontSize: 10, fontWeight: 600, letterSpacing: '0.08em',
               color: PAL.bone, textTransform: 'uppercase',
             }}>
@@ -2044,7 +2055,7 @@ function ScreenIntro({ accent, next, t, lang, setLang, cabinet, demoMode, cabSta
         {/* Brand text */}
         <div style={{ marginBottom: 28 }}>
           <div style={{
-            fontFamily: '"JetBrains Mono", monospace',
+            fontFamily: '"Montserrat", system-ui, sans-serif',
             fontSize: 10, fontWeight: 500,
             color: PAL.bone3, letterSpacing: '0.18em',
             textTransform: 'uppercase',
@@ -2058,7 +2069,7 @@ function ScreenIntro({ accent, next, t, lang, setLang, cabinet, demoMode, cabSta
             <span>GoatCharge {lang === 'es' ? 'presenta' : lang === 'pt' ? 'apresenta' : 'presents'}</span>
           </div>
           <div style={{
-            fontFamily: '"Space Grotesk", system-ui',
+            fontFamily: '"Montserrat", system-ui',
             fontSize: 26, fontWeight: 600, color: PAL.bone,
             letterSpacing: '-0.03em', lineHeight: 1
           }}>Goat Spaces</div>
@@ -2074,7 +2085,7 @@ function ScreenIntro({ accent, next, t, lang, setLang, cabinet, demoMode, cabSta
         <TypewriterManifesto accent={accent} lang={lang} />
         <div style={{ marginTop: 18, textAlign: 'center', display: 'flex', flexDirection: 'column', gap: 4 }}>
           <Mono style={{ color: PAL.bone3, fontSize: 9.5 }}>{lang === 'es' ? 'Contacto · Facturas' : lang === 'pt' ? 'Contacto · Faturas' : 'Contact · Invoices'}</Mono>
-          <a href="mailto:goatenergypartners@gmail.com" style={{ color: PAL.bone2, textDecoration: 'none', fontFamily: '"Space Grotesk", system-ui', fontSize: 13, letterSpacing: '-0.005em' }}>goatenergypartners@gmail.com</a>
+          <a href="mailto:goatenergypartners@gmail.com" style={{ color: PAL.bone2, textDecoration: 'none', fontFamily: '"Montserrat", system-ui', fontSize: 13, letterSpacing: '-0.005em' }}>goatenergypartners@gmail.com</a>
         </div>
 
         {/* Partners — link to the partners page */}
@@ -2084,7 +2095,7 @@ function ScreenIntro({ accent, next, t, lang, setLang, cabinet, demoMode, cabSta
           const href = e.currentTarget.href;
           const o = document.createElement('div');
           o.className = 'goat-fade';
-          o.style.cssText = 'position:fixed;inset:0;z-index:9999;background:#0d0d0b;opacity:0;transition:opacity 420ms ease';
+          o.style.cssText = 'position:fixed;inset:0;z-index:9999;background:#FFFFFF;opacity:0;transition:opacity 420ms ease';
           document.body.appendChild(o);
           requestAnimationFrame(() => { o.style.opacity = '1'; });
           setTimeout(() => { window.location.href = href; }, 440);
@@ -2093,20 +2104,20 @@ function ScreenIntro({ accent, next, t, lang, setLang, cabinet, demoMode, cabSta
           padding: '14px 16px', borderRadius: 16, textDecoration: 'none', color: PAL.bone,
           position: 'relative', overflow: 'hidden',
           border: `1px solid ${accent}55`,
-          background: `linear-gradient(135deg, ${accent}14, rgba(244,242,233,0.02) 60%)`
+          background: `linear-gradient(135deg, ${accent}14, rgba(17,17,17,0.02) 60%)`
         }}>
           <span style={{ display: 'flex', flexDirection: 'column', gap: 3, minWidth: 0, position: 'relative', zIndex: 1 }}>
-            <span style={{ fontFamily: '"JetBrains Mono", monospace', fontSize: 9.5, fontWeight: 600, letterSpacing: '0.14em', textTransform: 'uppercase', color: accent }}>
+            <span style={{ fontFamily: '"Montserrat", system-ui, sans-serif', fontSize: 9.5, fontWeight: 600, letterSpacing: '0.14em', textTransform: 'uppercase', color: accent }}>
               {lang === 'es' ? 'Para negocios' : lang === 'pt' ? 'Para negócios' : 'For businesses'}
             </span>
-            <span style={{ fontFamily: '"Space Grotesk", system-ui', fontSize: 16, fontWeight: 600, letterSpacing: '-0.02em', lineHeight: 1.25, textWrap: 'pretty' }}>
+            <span style={{ fontFamily: '"Montserrat", system-ui', fontSize: 16, fontWeight: 600, letterSpacing: '-0.02em', lineHeight: 1.25, textWrap: 'pretty' }}>
               {lang === 'es' ? '¿Quieres un Goat Space en tu negocio?' : lang === 'pt' ? 'Queres uma Goat Space no teu negócio?' : 'Want a Goat Space at your venue?'}
             </span>
           </span>
           <span className="partner-cta-arrow" style={{
             width: 36, height: 36, borderRadius: 99, flexShrink: 0, position: 'relative', zIndex: 1,
             display: 'flex', alignItems: 'center', justifyContent: 'center',
-            background: accent, color: '#0d0d0b', fontFamily: '"JetBrains Mono", monospace', fontSize: 16, fontWeight: 600
+            background: accent, color: '#FFFFFF', fontFamily: '"Montserrat", system-ui, sans-serif', fontSize: 16, fontWeight: 600
           }}>→</span>
         </a>
 
@@ -2174,14 +2185,14 @@ function ScreenLive({ accent, t, lang, onReturn, onBack, sessionStartMs, demoMod
   return (
     <div style={{
       height: '100%', display: 'flex', flexDirection: 'column',
-      color: PAL.bone, fontFamily: '"Space Grotesk", system-ui'
+      color: PAL.bone, fontFamily: '"Montserrat", system-ui'
     }}>
       <div style={{ flex: 1, overflowY: 'auto', padding: '0 24px 16px' }}>
         {/* Live indicator */}
         <div style={{
           display: 'inline-flex', alignItems: 'center', gap: 8,
           padding: '6px 12px 6px 10px', borderRadius: 99,
-          background: 'rgba(212,255,61,0.08)',
+          background: 'rgba(43,154,72,0.08)',
           border: `1px solid ${accent}44`, marginBottom: 18
         }}>
           <span style={{
@@ -2190,7 +2201,7 @@ function ScreenLive({ accent, t, lang, onReturn, onBack, sessionStartMs, demoMod
             animation: 'pulse 1.2s ease-in-out infinite'
           }} />
           <span style={{
-            fontFamily: '"JetBrains Mono", monospace',
+            fontFamily: '"Montserrat", system-ui, sans-serif',
             fontSize: 10, fontWeight: 600, letterSpacing: '0.1em',
             textTransform: 'uppercase', color: PAL.bone
           }}>{t.sessionLiveLabel}</span>
@@ -2199,7 +2210,7 @@ function ScreenLive({ accent, t, lang, onReturn, onBack, sessionStartMs, demoMod
         {/* Big clock */}
         <Mono style={{ display: 'block', marginBottom: 6 }}>{t.elapsed}</Mono>
         <div style={{
-          fontFamily: '"JetBrains Mono", monospace',
+          fontFamily: '"Montserrat", system-ui, sans-serif',
           fontSize: 56, fontWeight: 500, color: PAL.bone,
           letterSpacing: '-0.02em', lineHeight: 1, marginBottom: 22,
           fontVariantNumeric: 'tabular-nums'
@@ -2214,14 +2225,14 @@ function ScreenLive({ accent, t, lang, onReturn, onBack, sessionStartMs, demoMod
             <div>
               <Mono style={{ display: 'block', marginBottom: 4 }}>{t.depositRemaining}</Mono>
               <span style={{
-                fontFamily: '"Space Grotesk", system-ui', fontSize: 28, fontWeight: 600,
+                fontFamily: '"Montserrat", system-ui', fontSize: 28, fontWeight: 600,
                 color: accent, letterSpacing: '-0.025em'
               }}>{fmt(depositLeft)}</span>
             </div>
             <div style={{ textAlign: 'right' }}>
               <Mono style={{ display: 'block', marginBottom: 4 }}>{t.costSoFar}</Mono>
               <span style={{
-                fontFamily: '"Space Grotesk", system-ui', fontSize: 18, fontWeight: 500,
+                fontFamily: '"Montserrat", system-ui', fontSize: 18, fontWeight: 500,
                 color: PAL.bone, letterSpacing: '-0.015em'
               }}>{fmt(cappedCost)}</span>
             </div>
@@ -2230,7 +2241,7 @@ function ScreenLive({ accent, t, lang, onReturn, onBack, sessionStartMs, demoMod
           {/* Progress bar */}
           <div style={{
             position: 'relative', height: 6, borderRadius: 99,
-            background: 'rgba(244,242,233,0.08)', overflow: 'hidden'
+            background: 'rgba(17,17,17,0.08)', overflow: 'hidden'
           }}>
             <div style={{
               position: 'absolute', left: 0, top: 0, bottom: 0,
@@ -2252,8 +2263,8 @@ function ScreenLive({ accent, t, lang, onReturn, onBack, sessionStartMs, demoMod
         {rental && rental.paymentProblem && (
           <div style={{
             marginBottom: 16, padding: '12px 14px', borderRadius: 14,
-            background: 'rgba(255,138,107,0.08)', border: '1px solid rgba(255,138,107,0.4)',
-            color: '#FFB29A', fontSize: 13, lineHeight: 1.4
+            background: 'rgba(209,67,67,0.08)', border: '1px solid rgba(209,67,67,0.4)',
+            color: '#C0392B', fontSize: 13, lineHeight: 1.4
           }}>
             {L3(lang,
               'O último pagamento por hora foi recusado pelo banco. Devolve a powerbank ou verifica o teu cartão.',
@@ -2305,7 +2316,7 @@ function ScreenLive({ accent, t, lang, onReturn, onBack, sessionStartMs, demoMod
           <div style={{
             padding: '14px 16px',
             borderRadius: 14,
-            background: 'rgba(244,242,233,0.03)',
+            background: 'rgba(17,17,17,0.03)',
             border: `1px solid ${PAL.line2}`,
             display: 'flex', gap: 10, alignItems: 'center',
           }}>
@@ -2328,10 +2339,10 @@ function ScreenLive({ accent, t, lang, onReturn, onBack, sessionStartMs, demoMod
 const smallActionBtn = {
   display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
   padding: '12px 10px', borderRadius: 12,
-  background: 'rgba(244,242,233,0.04)',
+  background: 'rgba(17,17,17,0.04)',
   border: `1px solid ${PAL.line2}`,
   color: PAL.bone2, cursor: 'pointer',
-  fontFamily: '"Space Grotesk", system-ui',
+  fontFamily: '"Montserrat", system-ui',
   fontSize: 12, fontWeight: 500, letterSpacing: '-0.005em',
   whiteSpace: 'nowrap'
 };
@@ -2343,11 +2354,11 @@ function ReturnStep({ n, accent, body }) {
         flexShrink: 0, width: 22, height: 22, borderRadius: 99,
         background: accent, color: PAL.ink,
         display: 'flex', alignItems: 'center', justifyContent: 'center',
-        fontFamily: '"JetBrains Mono", monospace',
+        fontFamily: '"Montserrat", system-ui, sans-serif',
         fontSize: 11, fontWeight: 700, marginTop: 1
       }}>{n}</div>
       <span style={{
-        fontFamily: '"Space Grotesk", system-ui', fontSize: 13, fontWeight: 400,
+        fontFamily: '"Montserrat", system-ui', fontSize: 13, fontWeight: 400,
         color: PAL.bone, lineHeight: 1.45, letterSpacing: '-0.005em'
       }}>{body}</span>
     </div>);
@@ -2391,7 +2402,7 @@ function ScreenFinal({ accent, t, lang, sessionStartMs, sessionEndMs, restart, r
   return (
     <div style={{
       height: '100%', display: 'flex', flexDirection: 'column',
-      color: PAL.bone, fontFamily: '"Space Grotesk", system-ui'
+      color: PAL.bone, fontFamily: '"Montserrat", system-ui'
     }}>
       <div style={{ flex: 1, overflowY: 'auto', padding: '0 24px 16px' }}>
         {/* Header */}
@@ -2429,7 +2440,7 @@ function ScreenFinal({ accent, t, lang, sessionStartMs, sessionEndMs, restart, r
             <Mono>{t.receiptHeader}</Mono>
           </div>
           <ReceiptRow k={t.totalTime} v={timeStr} />
-          <ReceiptRow k={t.ratePerHour} v={PROMO ? (lang !== 'en' ? '2,00 € / aluguer' : '€2.00 / rental') : (lang !== 'en' ? '2,00 € / h' : '€2.00 / h')} />
+          <ReceiptRow k={t.ratePerHour} v={PROMO ? (lang !== 'en' ? '2,00 € / aluguer' : '€2.00 / rental') : (lang !== 'en' ? '1,00 € / 30 min' : '€1.00 / 30 min')} />
           <ReceiptRow k={t.totalCost} v={fmt(totalCost)} />
           <div style={{ height: 1, background: PAL.line, margin: '12px 0' }} />
           <ReceiptRow k={t.depositPaid} v={fmt(DEPOSIT)} muted />
@@ -2442,7 +2453,7 @@ function ScreenFinal({ accent, t, lang, sessionStartMs, sessionEndMs, restart, r
           }}>
             <Mono style={{ color: PAL.bone, fontSize: 11 }}>{t.refunded}</Mono>
             <span style={{
-              fontFamily: '"Space Grotesk", system-ui', fontSize: 22, fontWeight: 600,
+              fontFamily: '"Montserrat", system-ui', fontSize: 22, fontWeight: 600,
               color: accent, letterSpacing: '-0.02em'
             }}>{fmt(refund)}</span>
           </div>
@@ -2455,7 +2466,7 @@ function ScreenFinal({ accent, t, lang, sessionStartMs, sessionEndMs, restart, r
         {/* Rating */}
         <div style={{
           padding: '14px 16px', borderRadius: 18,
-          background: 'rgba(244,242,233,0.04)',
+          background: 'rgba(17,17,17,0.04)',
           border: `1px solid ${PAL.line}`,
           marginBottom: 12
         }}>
@@ -2486,10 +2497,10 @@ function ScreenFinal({ accent, t, lang, sessionStartMs, sessionEndMs, restart, r
         {/* Email receipt */}
         <button style={{
           width: '100%', padding: '13px 16px', borderRadius: 14,
-          background: 'rgba(244,242,233,0.04)',
+          background: 'rgba(17,17,17,0.04)',
           border: `1px solid ${PAL.line2}`,
           color: PAL.bone, cursor: 'pointer',
-          fontFamily: '"Space Grotesk", system-ui',
+          fontFamily: '"Montserrat", system-ui',
           fontSize: 13.5, fontWeight: 500, letterSpacing: '-0.005em',
           display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10
         }}>
@@ -2499,7 +2510,7 @@ function ScreenFinal({ accent, t, lang, sessionStartMs, sessionEndMs, restart, r
           </svg>
           {t.emailReceipt}
         </button>
-        <div style={{ marginTop: 12, textAlign: 'center', fontFamily: '"Space Grotesk", system-ui', fontSize: 12.5, lineHeight: 1.45, color: PAL.bone2, textWrap: 'pretty' }}>
+        <div style={{ marginTop: 12, textAlign: 'center', fontFamily: '"Montserrat", system-ui', fontSize: 12.5, lineHeight: 1.45, color: PAL.bone2, textWrap: 'pretty' }}>
           {t.invoiceNote}{' '}
           <a href="mailto:goatenergypartners@gmail.com" style={{ color: accent, textDecoration: 'none', fontWeight: 500 }}>goatenergypartners@gmail.com</a>
         </div>
@@ -2525,7 +2536,7 @@ function ReceiptRow({ k, v, muted }) {
     }}>
       <Mono style={{ color: muted ? PAL.bone3 : PAL.bone2 }}>{k}</Mono>
       <span style={{
-        fontFamily: '"Space Grotesk", system-ui',
+        fontFamily: '"Montserrat", system-ui',
         fontSize: 13.5, fontWeight: 500,
         color: muted ? PAL.bone3 : PAL.bone,
         letterSpacing: '-0.005em'
@@ -2538,7 +2549,7 @@ function ReceiptRow({ k, v, muted }) {
 function Screen({ children }) {
   return <div style={{
     height: '100%', display: 'flex', flexDirection: 'column',
-    color: PAL.bone, fontFamily: '"Space Grotesk", system-ui'
+    color: PAL.bone, fontFamily: '"Montserrat", system-ui'
   }}>{children}</div>;
 }
 
@@ -2561,7 +2572,7 @@ function Stat({ label, value, hint }) {
       <div>
         <Mono style={{ display: 'block', marginBottom: 4 }}>{label}</Mono>
         <span style={{
-          fontFamily: '"Space Grotesk", system-ui', fontSize: 20, fontWeight: 500,
+          fontFamily: '"Montserrat", system-ui', fontSize: 20, fontWeight: 500,
           color: PAL.bone, letterSpacing: '-0.025em'
         }}>{value}</span>
       </div>
@@ -2569,7 +2580,7 @@ function Stat({ label, value, hint }) {
       <div style={{
         paddingTop: 10,
         borderTop: `1px solid ${PAL.line}`,
-        fontFamily: '"Space Grotesk", system-ui',
+        fontFamily: '"Montserrat", system-ui',
         fontSize: 11.5, fontWeight: 400,
         color: PAL.bone2, lineHeight: 1.45,
         letterSpacing: '-0.005em'
@@ -2584,12 +2595,12 @@ function Stat({ label, value, hint }) {
 function MiniStat({ label, value }) {
   return (
     <div style={{
-      background: 'rgba(244,242,233,0.04)', border: `1px solid ${PAL.line}`,
+      background: 'rgba(17,17,17,0.04)', border: `1px solid ${PAL.line}`,
       borderRadius: 14, padding: '10px 14px'
     }}>
       <Mono style={{ display: 'block', marginBottom: 2, fontSize: 9 }}>{label}</Mono>
       <span style={{
-        fontFamily: '"Space Grotesk", system-ui', fontSize: 14, fontWeight: 500,
+        fontFamily: '"Montserrat", system-ui', fontSize: 14, fontWeight: 500,
         color: PAL.bone, letterSpacing: '-0.01em'
       }}>{value}</span>
     </div>);
@@ -2602,11 +2613,11 @@ function PlanCard({ active, onClick, accent, label, desc, price, unit, badge }) 
       position: 'relative', textAlign: 'left',
       padding: '14px 14px 14px',
       borderRadius: 18, cursor: 'pointer',
-      background: active ? 'rgba(212,255,61,0.08)' : 'rgba(244,242,233,0.03)',
+      background: active ? 'rgba(43,154,72,0.08)' : 'rgba(17,17,17,0.03)',
       border: `1.5px solid ${active ? accent : PAL.line2}`,
       color: PAL.bone, transition: 'all 180ms ease',
       display: 'flex', flexDirection: 'column', gap: 8,
-      fontFamily: '"Space Grotesk", system-ui',
+      fontFamily: '"Montserrat", system-ui',
       boxShadow: active ? `0 8px 26px ${accent}22` : 'none'
     }}>
       {/* selection indicator */}
@@ -2630,7 +2641,7 @@ function PlanCard({ active, onClick, accent, label, desc, price, unit, badge }) 
         position: 'absolute', top: -8, left: 12,
         padding: '3px 7px', borderRadius: 99,
         background: accent, color: PAL.ink,
-        fontFamily: '"JetBrains Mono", monospace',
+        fontFamily: '"Montserrat", system-ui, sans-serif',
         fontSize: 8.5, fontWeight: 700, letterSpacing: '0.08em',
         textTransform: 'uppercase'
       }}>{badge}</div>
@@ -2662,7 +2673,7 @@ function PlanCard({ active, onClick, accent, label, desc, price, unit, badge }) 
 // ── App ──────────────────────────────────────────────────────
 function App() {
   // Local state (no Tweaks, no persistence)
-  const accent = '#D4FF3D';
+  const accent = '#2B9A48';
   const [lang, setLang] = React.useState(
     (() => { const n = (navigator.language || 'pt').toLowerCase(); return n.startsWith('pt') ? 'pt' : n.startsWith('es') ? 'es' : 'en'; })()
   );
@@ -2883,9 +2894,9 @@ function App() {
   return (
     <div style={{
       minHeight: '100vh', minHeight: '100dvh',
-      background: '#0d0d0b',
+      background: '#FFFFFF',
       display: 'flex', justifyContent: 'center',
-      fontFamily: '"Space Grotesk", system-ui',
+      fontFamily: '"Montserrat", system-ui',
       color: PAL.bone,
     }}>
       <div className="goat-shell" style={{
@@ -2993,25 +3004,25 @@ function Speedometer({ from, to, accent, onDone }) {
     const r1 = major ? 76 : 81, r2 = 87;
     ticks.push(
       <line key={s} x1={120 + r1 * Math.sin(a)} y1={120 - r1 * Math.cos(a)} x2={120 + r2 * Math.sin(a)} y2={120 - r2 * Math.cos(a)}
-        stroke={s >= 260 ? '#FF5B2E' : s <= v ? accent : 'rgba(244,242,233,0.35)'} strokeWidth={major ? 2.4 : 1.2} strokeLinecap="round" />
+        stroke={s >= 260 ? '#FF5B2E' : s <= v ? accent : 'rgba(17,17,17,0.35)'} strokeWidth={major ? 2.4 : 1.2} strokeLinecap="round" />
     );
     if (major) ticks.push(
       <text key={'l' + s} x={120 + 64 * Math.sin(a)} y={120 - 64 * Math.cos(a) + 3.5} textAnchor="middle"
-        style={{ fontFamily: '"JetBrains Mono", monospace', fontSize: 9, fill: 'rgba(244,242,233,0.55)' }}>{s}</text>
+        style={{ fontFamily: '"Montserrat", system-ui, sans-serif', fontSize: 9, fill: 'rgba(17,17,17,0.55)' }}>{s}</text>
     );
   }
   return (
     <div aria-hidden="true" style={{
       position: 'absolute', inset: 0, zIndex: 50, pointerEvents: 'none',
       display: 'flex', alignItems: 'center', justifyContent: 'center',
-      background: 'radial-gradient(circle at 50% 50%, rgba(13,13,11,0.78), rgba(13,13,11,0.55) 70%)',
+      background: 'radial-gradient(circle at 50% 50%, rgba(255,255,255,0.78), rgba(255,255,255,0.55) 70%)',
       backdropFilter: 'blur(3px)', WebkitBackdropFilter: 'blur(3px)',
       opacity: out ? 0 : 1, transition: 'opacity 340ms ease',
       animation: 'speedoIn 220ms ease-out both'
     }}>
       <div style={{ position: 'relative', width: 240, height: 240, transform: out ? 'scale(1.08)' : 'scale(1)', transition: 'transform 340ms ease' }}>
         <svg width="240" height="240" viewBox="0 0 240 240" style={{ display: 'block', overflow: 'visible' }}>
-          <circle cx="120" cy="120" r={R} fill="none" stroke="rgba(244,242,233,0.10)" strokeWidth="7"
+          <circle cx="120" cy="120" r={R} fill="none" stroke="rgba(17,17,17,0.10)" strokeWidth="7"
             strokeDasharray={`${ARC} ${C}`} transform="rotate(150 120 120)" strokeLinecap="round" />
           <circle cx="120" cy="120" r={R} fill="none" stroke={accent} strokeWidth="7"
             strokeDasharray={`${ARC * frac} ${C}`} transform="rotate(150 120 120)" strokeLinecap="round"
@@ -3020,11 +3031,11 @@ function Speedometer({ from, to, accent, onDone }) {
           <g transform={`rotate(${ang} 120 120)`}>
             <line x1="120" y1="132" x2="120" y2="44" stroke="#FF5B2E" strokeWidth="3" strokeLinecap="round" style={{ filter: 'drop-shadow(0 0 6px rgba(255,91,46,0.8))' }} />
           </g>
-          <circle cx="120" cy="120" r="8" fill="#0d0d0b" stroke="#FF5B2E" strokeWidth="2.5" />
+          <circle cx="120" cy="120" r="8" fill="#FFFFFF" stroke="#FF5B2E" strokeWidth="2.5" />
         </svg>
         <div style={{ position: 'absolute', left: 0, right: 0, top: 150, textAlign: 'center' }}>
-          <div style={{ fontFamily: '"JetBrains Mono", monospace', fontSize: 40, fontWeight: 600, lineHeight: 1, color: PAL.bone, letterSpacing: '-0.04em', fontVariantNumeric: 'tabular-nums', textShadow: `0 0 18px ${accent}66` }}>{Math.round(v)}</div>
-          <div style={{ fontFamily: '"JetBrains Mono", monospace', fontSize: 10, letterSpacing: '0.2em', color: accent, marginTop: 4 }}>KM/H</div>
+          <div style={{ fontFamily: '"Montserrat", system-ui, sans-serif', fontSize: 40, fontWeight: 600, lineHeight: 1, color: PAL.bone, letterSpacing: '-0.04em', fontVariantNumeric: 'tabular-nums', textShadow: `0 0 18px ${accent}66` }}>{Math.round(v)}</div>
+          <div style={{ fontFamily: '"Montserrat", system-ui, sans-serif', fontSize: 10, letterSpacing: '0.2em', color: accent, marginTop: 4 }}>KM/H</div>
         </div>
       </div>
     </div>
@@ -3037,7 +3048,7 @@ function NoCabinetScreen({ accent, qr, lang, setLang }) {
   return (
     <div style={{
       flex: 1, display: 'flex', flexDirection: 'column',
-      color: PAL.bone, fontFamily: '"Space Grotesk", system-ui',
+      color: PAL.bone, fontFamily: '"Montserrat", system-ui',
       paddingTop: 'env(safe-area-inset-top, 18px)',
     }}>
       <div style={{
@@ -3071,7 +3082,7 @@ function NoCabinetScreen({ accent, qr, lang, setLang }) {
         </div>
 
         <div style={{
-          fontFamily: '"Space Grotesk", system-ui',
+          fontFamily: '"Montserrat", system-ui',
           fontSize: 30, fontWeight: 600, letterSpacing: '-0.025em',
           lineHeight: 1.1, marginBottom: 14,
         }}>
@@ -3089,9 +3100,9 @@ function NoCabinetScreen({ accent, qr, lang, setLang }) {
 
         {qr && <div style={{
           padding: '10px 14px', borderRadius: 12,
-          background: 'rgba(244,242,233,0.04)',
+          background: 'rgba(17,17,17,0.04)',
           border: `1px solid ${PAL.line2}`,
-          fontFamily: '"JetBrains Mono", monospace',
+          fontFamily: '"Montserrat", system-ui, sans-serif',
           fontSize: 11, color: PAL.bone3,
           letterSpacing: '0.04em',
         }}>
@@ -3104,7 +3115,7 @@ function NoCabinetScreen({ accent, qr, lang, setLang }) {
           display: 'flex', alignItems: 'center', justifyContent: 'center',
           padding: '16px 18px', borderRadius: 22,
           background: accent, color: PAL.ink, textDecoration: 'none',
-          fontFamily: '"Space Grotesk", system-ui',
+          fontFamily: '"Montserrat", system-ui',
           fontSize: 15, fontWeight: 600, letterSpacing: '-0.01em',
         }}>
           {isES ? 'Ir a goatcharge.com' : isPT ? 'Ir para goatcharge.com' : 'Go to goatcharge.com'}
@@ -3146,7 +3157,7 @@ function PanelWrap({ children }) {
 function PayingOverlay({ accent, t }) {
   return (
     <div style={{
-      position: 'absolute', inset: 0, background: 'rgba(13,13,11,0.85)',
+      position: 'absolute', inset: 0, background: 'rgba(255,255,255,0.85)',
       backdropFilter: 'blur(6px)', display: 'flex', flexDirection: 'column',
       alignItems: 'center', justifyContent: 'center', gap: 16
     }}>
@@ -3190,30 +3201,30 @@ function StripePayOverlay({ accent, t, lang, flow, onSuccess, onCancel }) {
     const elements = stripe.elements({
       clientSecret: flow.clientSecret,
       appearance: {
-        theme: 'night',
+        theme: 'stripe',
         variables: {
-          colorPrimary:      '#D4FF3D',
-          colorBackground:   '#161614',
-          colorText:         '#F4F2E9',
-          colorTextSecondary:'#B8B5A7',
-          colorDanger:       '#FF8A6B',
-          fontFamily:        '"Space Grotesk", system-ui, sans-serif',
+          colorPrimary:      '#2B9A48',
+          colorBackground:   '#FFFFFF',
+          colorText:         '#111111',
+          colorTextSecondary:'#5F5F5A',
+          colorDanger:       '#D14343',
+          fontFamily:        '"Montserrat", system-ui, sans-serif',
           fontSizeBase:      '15px',
           spacingUnit:       '4px',
           borderRadius:      '12px',
         },
         rules: {
           '.Input': {
-            backgroundColor: 'rgba(244,242,233,0.04)',
-            border:          '1px solid rgba(244,242,233,0.10)',
-            color:           '#F4F2E9',
+            backgroundColor: 'rgba(17,17,17,0.04)',
+            border:          '1px solid rgba(17,17,17,0.10)',
+            color:           '#111111',
           },
           '.Input:focus': {
-            borderColor: '#D4FF3D',
-            boxShadow:   '0 0 0 1px #D4FF3D',
+            borderColor: '#2B9A48',
+            boxShadow:   '0 0 0 1px #2B9A48',
           },
           '.Label': {
-            color:         '#B8B5A7',
+            color:         '#5F5F5A',
             fontSize:      '11px',
             textTransform: 'uppercase',
             letterSpacing: '0.08em',
@@ -3280,21 +3291,21 @@ function StripePayOverlay({ accent, t, lang, flow, onSuccess, onCancel }) {
 
   return (
     <div style={{
-      position: 'absolute', inset: 0, background: 'rgba(13,13,11,0.95)',
+      position: 'absolute', inset: 0, background: 'rgba(255,255,255,0.95)',
       backdropFilter: 'blur(10px)', display: 'flex', flexDirection: 'column',
       zIndex: 50, animation: 'pop 220ms ease',
     }}>
       {/* Header */}
       <div style={{
         display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-        padding: '18px 22px 12px', borderBottom: '1px solid rgba(244,242,233,0.08)',
+        padding: '18px 22px 12px', borderBottom: '1px solid rgba(17,17,17,0.08)',
       }}>
         <div>
           <Mono style={{ display: 'block', marginBottom: 4 }}>
             {lang === 'es' ? 'Pago' : lang === 'pt' ? 'Pagamento' : 'Payment'}
           </Mono>
           <div style={{
-            fontFamily: '"Space Grotesk", system-ui', fontSize: 18, fontWeight: 500,
+            fontFamily: '"Montserrat", system-ui', fontSize: 18, fontWeight: 500,
             color: PAL.bone, letterSpacing: '-0.02em',
           }}>{priceLabel}</div>
         </div>
@@ -3326,9 +3337,9 @@ function StripePayOverlay({ accent, t, lang, flow, onSuccess, onCancel }) {
         {error && (
           <div style={{
             marginTop: 14, padding: '12px 14px', borderRadius: 12,
-            background: 'rgba(255,138,107,0.08)',
-            border: '1px solid rgba(255,138,107,0.35)',
-            color: '#FFB29A', fontSize: 13,
+            background: 'rgba(209,67,67,0.08)',
+            border: '1px solid rgba(209,67,67,0.35)',
+            color: '#C0392B', fontSize: 13,
           }}>{error}</div>
         )}
 
@@ -3344,9 +3355,9 @@ function StripePayOverlay({ accent, t, lang, flow, onSuccess, onCancel }) {
       <div style={{ padding: '10px 22px 30px', flexShrink: 0 }}>
         <button onClick={submit} disabled={submitting || loading} style={{
           width: '100%', padding: '16px 18px', borderRadius: 16,
-          background: (submitting || loading) ? 'rgba(212,255,61,0.4)' : accent,
+          background: (submitting || loading) ? 'rgba(43,154,72,0.4)' : accent,
           color: PAL.ink, border: 0, cursor: (submitting || loading) ? 'wait' : 'pointer',
-          fontFamily: '"Space Grotesk", system-ui', fontSize: 16, fontWeight: 600,
+          fontFamily: '"Montserrat", system-ui', fontSize: 16, fontWeight: 600,
           letterSpacing: '-0.01em', display: 'flex', alignItems: 'center',
           justifyContent: 'center', gap: 10, transition: 'all 180ms',
         }}>
@@ -3389,18 +3400,18 @@ function StripeErrorBanner({ message, lang, onDismiss }) {
     <div style={{
       position: 'absolute', left: 18, right: 18, bottom: 110,
       padding: '14px 16px', borderRadius: 14,
-      background: 'rgba(255,138,107,0.08)',
-      border: '1px solid rgba(255,138,107,0.4)',
+      background: 'rgba(209,67,67,0.08)',
+      border: '1px solid rgba(209,67,67,0.4)',
       backdropFilter: 'blur(6px)', display: 'flex', gap: 10, alignItems: 'flex-start',
       animation: 'pop 220ms ease',
     }}>
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" style={{ flexShrink: 0, marginTop: 1 }}>
-        <circle cx="12" cy="12" r="9" stroke="#FFB29A" strokeWidth="2"/>
-        <path d="M12 8 V13 M12 16 V17" stroke="#FFB29A" strokeWidth="2" strokeLinecap="round"/>
+        <circle cx="12" cy="12" r="9" stroke="#C0392B" strokeWidth="2"/>
+        <path d="M12 8 V13 M12 16 V17" stroke="#C0392B" strokeWidth="2" strokeLinecap="round"/>
       </svg>
       <div style={{ flex: 1 }}>
         <div style={{
-          fontFamily: '"Space Grotesk", system-ui', fontSize: 13, color: '#FFB29A',
+          fontFamily: '"Montserrat", system-ui', fontSize: 13, color: '#C0392B',
           letterSpacing: '-0.005em', lineHeight: 1.4, fontWeight: 500,
         }}>
           {friendlyError(message, lang)}
@@ -3408,7 +3419,7 @@ function StripeErrorBanner({ message, lang, onDismiss }) {
         <Mono style={{ marginTop: 4, color: PAL.bone3, fontSize: 9 }}>{String(message)}</Mono>
       </div>
       <button onClick={onDismiss} style={{
-        background: 'transparent', border: 0, padding: 4, cursor: 'pointer', color: '#FFB29A',
+        background: 'transparent', border: 0, padding: 4, cursor: 'pointer', color: '#C0392B',
       }} aria-label="Dismiss">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
           <path d="M6 6 L18 18 M6 18 L18 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
