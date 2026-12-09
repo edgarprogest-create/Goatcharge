@@ -954,13 +954,15 @@ function HowItWorks({ accent, lang, bare }) {
 
 // Brand: "GOAT Charge | Goat Spaces", all black, Montserrat 700.
 function BrandLogo({ size = 20 }) {
-  const txt = { fontFamily: '"Montserrat", system-ui, sans-serif', fontSize: size * 0.8, fontWeight: 700,
-    color: '#111', letterSpacing: '-0.01em', lineHeight: 1 };
+  const font = '"Montserrat", system-ui, sans-serif';
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 10, whiteSpace: 'nowrap' }} aria-label="GOAT Charge | Goat Spaces">
-      <span style={txt}>GOAT Charge</span>
-      <span style={{ width: 1.5, height: size * 1.05, background: 'rgba(17,17,17,0.25)' }} />
-      <span style={txt}>Goat Spaces</span>
+    <div style={{ display: 'flex', alignItems: 'center', gap: 11, whiteSpace: 'nowrap', color: '#111' }} aria-label="GOAT Charge | Goat Spaces">
+      <span style={{ display: 'inline-flex', flexDirection: 'column', alignItems: 'flex-start', fontFamily: font, lineHeight: 1 }}>
+        <span style={{ fontSize: size * 1.35, fontWeight: 800, letterSpacing: '-0.02em' }}>GOAT</span>
+        <span style={{ fontSize: size * 0.55, fontWeight: 600, letterSpacing: '0.14em', marginTop: size * 0.12 }}>Charge</span>
+      </span>
+      <span style={{ width: 1.5, height: size * 1.6, background: 'rgba(17,17,17,0.22)' }} />
+      <span style={{ fontFamily: font, fontSize: size * 0.8, fontWeight: 700, letterSpacing: '-0.01em', lineHeight: 1 }}>Goat Spaces</span>
     </div>);
 }
 
