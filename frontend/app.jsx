@@ -952,19 +952,15 @@ function HowItWorks({ accent, lang, bare }) {
     </div>);
 }
 
-// Brand: "GOAT Charge | Goat Spaces" — same mark as the partner panel
-// (green bar over GOAT black + Charge green, Montserrat 800).
+// Brand: "GOAT Charge | Goat Spaces", all black, Montserrat 700.
 function BrandLogo({ size = 20 }) {
+  const txt = { fontFamily: '"Montserrat", system-ui, sans-serif', fontSize: size * 0.8, fontWeight: 700,
+    color: '#111', letterSpacing: '-0.01em', lineHeight: 1 };
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 10, whiteSpace: 'nowrap' }} aria-label="GOAT Charge | Goat Spaces">
-      <span style={{ display: 'inline-flex', flexDirection: 'column', fontFamily: '"Montserrat", system-ui, sans-serif',
-        fontSize: size * 0.8, fontWeight: 700, letterSpacing: '-0.01em', lineHeight: 1, color: '#111' }}>
-        <span style={{ height: Math.max(3, Math.round(size / 6)), borderRadius: 99, background: '#2B9A48', marginBottom: Math.round(size * 0.28) }} />
-        <span>GOAT Charge</span>
-      </span>
-      <span style={{ width: 1.5, height: size * 1.15, background: 'rgba(17,17,17,0.25)', alignSelf: 'flex-end' }} />
-      <span style={{ fontFamily: '"Montserrat", system-ui, sans-serif', fontSize: size * 0.8, fontWeight: 700,
-        color: '#111', letterSpacing: '-0.01em', lineHeight: 1, alignSelf: 'flex-end' }}>Goat Spaces</span>
+      <span style={txt}>GOAT Charge</span>
+      <span style={{ width: 1.5, height: size * 1.05, background: 'rgba(17,17,17,0.25)' }} />
+      <span style={txt}>Goat Spaces</span>
     </div>);
 }
 
