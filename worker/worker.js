@@ -2,6 +2,12 @@
  * GOAT Spaces — Cloudflare Worker (v6.1)
  * Backend for goatcharge.com — Bajie/ChargeNow OpenAPI + Stripe
  *
+ * v6.2 — /checkout abuse protection (card testing):
+ *   - Rate limit per IP: at most CHECKOUT_RL_MAX checkouts per 10 min.
+ *   - Cloudflare Turnstile: when the TURNSTILE_SECRET secret is set, every
+ *     checkout must carry a valid token (body.ts). Without the secret the
+ *     check is skipped, so the site keeps working until it is configured.
+ *
  * v6.1 — audit follow-up:
  *   - Card hold is now 10€ (covers up to 5 h), so fewer rentals depend on an
  *     off-session charge at return.
@@ -138,6 +144,11 @@ const WORKER_ORIGIN         = "https://worker.goatcharge.com";
 // How long (seconds) to trust the KV-cached machine status before re-querying Bajie.
 // Set low enough that a machine that comes back online isn't blocked for long.
 const STATUS_CACHE_TTL_SEC = 120;
+
+// v6.2: /checkout protection.
+const CHECKOUT_RL_MAX    = 30;    // per IP per window (a busy café shares one IP)
+const CHECKOUT_RL_WINDOW = 600;   // seconds
+const TURNSTILE_VERIFY   = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
 
 const CORS = {
   "Access-Control-Allow-Origin":  "*",
@@ -286,6 +297,41 @@ async function alert(env, kind, data = {}) {
         [`Alerta: ${kind}`, `Hora: ${lisbonTime(nowSec())}`, "", JSON.stringify(data, null, 2), "",
          "Lista completa: GET https://worker.goatcharge.com/admin/alerts (com o token de admin)"].join("\n"));
     } catch (e) { console.log("alert email failed →", String(e)); }
+  }
+}
+
+// ─── /checkout protection (v6.2) ─────────────────────────────────────────
+// Fixed-window counter in KV. Not atomic (KV), but card-testing bots make
+// hundreds of calls, so a few extra slipping through doesn't matter.
+async function rateLimitOk(env, key, max, windowSec) {
+  if (!env.RENTALS) return true;
+  const k = `rl:${key}:${Math.floor(nowSec() / windowSec)}`;
+  const n = Number(await env.RENTALS.get(k)) || 0;
+  if (n >= max) return false;
+  await env.RENTALS.put(k, String(n + 1), { expirationTtl: windowSec + 60 });
+  return true;
+}
+
+// Cloudflare Turnstile. No secret configured → skipped (ok). If Cloudflare
+// itself can't be reached we let the customer through (logged): a bot can't
+// cause that, and a blocked customer means a lost rental.
+async function verifyTurnstile(env, token, ip) {
+  if (!env.TURNSTILE_SECRET) return { ok: true, skipped: true };
+  if (!token) return { ok: false, error: "turnstile_missing" };
+  const ctl = new AbortController();
+  const tid = setTimeout(() => ctl.abort(), 8000);
+  try {
+    const body = new URLSearchParams({ secret: env.TURNSTILE_SECRET, response: String(token) });
+    if (ip) body.set("remoteip", ip);
+    const r = await fetch(TURNSTILE_VERIFY, { method: "POST", body, signal: ctl.signal });
+    const d = await r.json().catch(() => ({}));
+    if (d.success) return { ok: true };
+    return { ok: false, error: "turnstile_failed", codes: d["error-codes"] || [] };
+  } catch (e) {
+    console.log("turnstile unreachable, letting through →", String(e.message || e));
+    return { ok: true, unreachable: true };
+  } finally {
+    clearTimeout(tid);
   }
 }
 
@@ -1060,7 +1106,7 @@ export default {
     if (p === "") p = "/";
 
     if (p === "/" && req.method === "GET")
-      return json({ ok: true, name: "goatcharge-api", version: "6.1" });
+      return json({ ok: true, name: "goatcharge-api", version: "6.2" });
 
     if (p === "/status" && req.method === "GET")
       return json({
@@ -1072,13 +1118,14 @@ export default {
           STRIPE_SECRET_KEY:     !!env.STRIPE_SECRET_KEY,
           STRIPE_WEBHOOK_SECRET: !!env.STRIPE_WEBHOOK_SECRET,
           ADMIN_TOKEN:           !!env.ADMIN_TOKEN,
+          TURNSTILE_SECRET:      !!env.TURNSTILE_SECRET,
           BAJIE_PUSH_TOKEN:      !!env.BAJIE_PUSH_TOKEN,
           RENTALS_KV:            !!env.RENTALS,
           SEND_EMAIL:            !!env.SEND_EMAIL,
         },
         pricing: {
           deposit_cents:         DEPOSIT_CENTS,
-          version:               "6.1",
+          version:               "6.2",
           rate_cents_per_30min:  RATE_CENTS_PER_BLOCK,
           daily_cap_cents:       DAILY_MAX_CENTS,
           free_seconds:          FREE_SECONDS,
@@ -1179,6 +1226,18 @@ export default {
         const qr = String(body.qr || "");
         const deviceId = QR_TO_DEVICE[qr];
         if (!deviceId) return json({ error: "unknown_qr", qr }, 400);
+
+        // v6.2: abuse protection before anything touches Stripe.
+        const ip = req.headers.get("cf-connecting-ip") || "";
+        if (ip && !(await rateLimitOk(env, `co:${ip}`, CHECKOUT_RL_MAX, CHECKOUT_RL_WINDOW))) {
+          console.log("checkout rate-limited →", ip);
+          return json({ error: "too_many_requests" }, 429);
+        }
+        const ts = await verifyTurnstile(env, body.ts, ip);
+        if (!ts.ok) {
+          console.log("checkout blocked by turnstile →", ts.error, JSON.stringify(ts.codes || []));
+          return json({ error: ts.error }, 403);
+        }
 
         // ── v5.1: verify machine is online BEFORE creating a PaymentIntent ──
         // This prevents the user from going through the entire payment flow

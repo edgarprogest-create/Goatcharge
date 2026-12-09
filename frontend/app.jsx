@@ -322,6 +322,49 @@ const PAL = {
 // `worker.goatcharge.com` subdomain (see worker/worker.js).
 const API_BASE = 'https://worker.goatcharge.com';
 
+// Cloudflare Turnstile (anti-bot on /checkout). Public site key from
+// Cloudflare → Turnstile. Empty = off. Set it BEFORE adding TURNSTILE_SECRET
+// to the Worker, otherwise every checkout is refused.
+const TURNSTILE_SITEKEY = '';
+let __tsLoad = null, __tsWidget = null, __tsResolve = null;
+function loadTurnstile() {
+  if (window.turnstile) return Promise.resolve(window.turnstile);
+  if (!__tsLoad) __tsLoad = new Promise((res, rej) => {
+    const sc = document.createElement('script');
+    sc.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+    sc.async = true;
+    sc.onload = () => res(window.turnstile);
+    sc.onerror = () => { __tsLoad = null; rej(new Error('turnstile_load')); };
+    document.head.appendChild(sc);
+  });
+  return __tsLoad;
+}
+// A fresh single-use token (null if Turnstile is off or failed: the Worker decides).
+async function getTurnstileToken() {
+  if (!TURNSTILE_SITEKEY) return null;
+  try {
+    const ts = await loadTurnstile();
+    let box = document.getElementById('gc-ts');
+    if (!box) {
+      box = document.createElement('div'); box.id = 'gc-ts';
+      box.style.cssText = 'position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999';
+      document.body.appendChild(box);
+    }
+    return await new Promise((resolve) => {
+      const timer = setTimeout(() => { __tsResolve = null; resolve(null); }, 20000);
+      __tsResolve = (tok) => { clearTimeout(timer); __tsResolve = null; resolve(tok || null); };
+      if (__tsWidget == null) {
+        __tsWidget = ts.render(box, {
+          sitekey: TURNSTILE_SITEKEY, appearance: 'interaction-only', execution: 'execute',
+          callback: (tok) => __tsResolve && __tsResolve(tok),
+          'error-callback': () => { __tsResolve && __tsResolve(null); return true; },
+        });
+      } else ts.reset(__tsWidget);
+      ts.execute(__tsWidget);
+    });
+  } catch (e) { return null; }
+}
+
 // Stripe publishable key (safe to ship in the frontend — only this can
 // create payments, not capture or refund). The matching secret lives in
 // the Worker as STRIPE_SECRET_KEY.
@@ -392,6 +435,14 @@ function friendlyError(code, lang) {
     'Sem ligação à internet. Verifica a ligação e tenta outra vez.',
     'Sin conexión a internet. Comprueba la conexión e inténtalo de nuevo.',
     'No internet connection. Check your connection and try again.');
+  if (c === 'too_many_requests') return L3(lang,
+    'Demasiadas tentativas seguidas. Espera uns minutos e tenta outra vez.',
+    'Demasiados intentos seguidos. Espera unos minutos e inténtalo de nuevo.',
+    'Too many attempts in a row. Wait a few minutes and try again.');
+  if (c.startsWith('turnstile')) return L3(lang,
+    'Não conseguimos confirmar que és uma pessoa. Atualiza a página e tenta outra vez.',
+    'No pudimos confirmar que eres una persona. Recarga la página e inténtalo de nuevo.',
+    'We could not confirm you are a person. Reload the page and try again.');
   if (c === 'payment_failed') return L3(lang,
     'O pagamento não foi concluído e não te cobrámos nada. Tenta outra vez ou usa outro cartão.',
     'El pago no se completó y no te hemos cobrado nada. Inténtalo de nuevo o usa otra tarjeta.',
@@ -3493,11 +3544,15 @@ function App() {
   // Prepare the Stripe payment in the background while the customer reads the
   // terms (step 2), so the card form opens instantly when they tap "Pay".
   const prefetchRef = React.useRef(null);
-  const startCheckout = () => fetch(API_BASE + '/checkout', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ qr: payQR, plan: plan === 'daily' ? '24h' : '1h', lang }),
-  }).then(async (r) => ({ ok: r.ok, data: await r.json() }));
+  const startCheckout = async () => {
+    const ts = await getTurnstileToken();   // null when Turnstile is off
+    const r = await fetch(API_BASE + '/checkout', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ qr: payQR, plan: plan === 'daily' ? '24h' : '1h', lang, ...(ts ? { ts } : {}) }),
+    });
+    return { ok: r.ok, data: await r.json() };
+  };
   // v2: the rent screen (step 1) shows Apple/Google Pay right away, so the
   // PaymentIntent is created as soon as the customer lands on it.
   const [walletFlow, setWalletFlow] = React.useState(null);
