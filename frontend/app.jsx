@@ -3076,6 +3076,33 @@ const BH_CSS = `
       .bh-phone img{border-radius:18px}
       .bh-phones .bh-phone:nth-child(2){margin-top:22px}
     }
+    .bh-hero-art{position:relative;display:flex;justify-content:center;align-items:flex-end;gap:0;max-width:560px;margin:0 auto}
+    .bh-hero-st{width:300px;flex:0 0 auto}
+    .bh-hero-st svg{max-width:300px!important}
+    .bh-hero-ph{width:170px!important;max-width:none!important;flex:0 0 auto;margin:0 0 -14px -40px!important;transform:rotate(4deg);position:relative;z-index:2}
+    .bh-paths-sec{margin-top:64px}
+    .bh-paths{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:34px}
+    .bh-path{position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-height:360px;border-radius:20px;overflow:hidden;padding:24px;color:#fff!important;transition:transform .2s}
+    .bh-path:hover{transform:translateY(-3px)}
+    .bh-path .t{font-size:24px;font-weight:600;letter-spacing:-.02em;line-height:1.15}
+    .bh-path .d{font-size:14.5px;color:rgba(255,255,255,.75);line-height:1.5;margin-top:8px}
+    .bh-path .l{display:inline-block;margin-top:14px;font-size:14px;font-weight:600;color:#7CE38F}
+    .bh-path>div{position:relative;z-index:2}
+    .bh-path.p1{background:radial-gradient(120% 90% at 60% 10%,#dff3e4 0%,#a9d9b6 55%,#5fae76 100%)}
+    .bh-path.p1 img{position:absolute;top:16px;left:50%;transform:translateX(-50%);height:58%;width:auto;max-width:92%;object-fit:contain}
+    .bh-path.p1:after,.bh-path.p3:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 45%,rgba(0,0,0,.88) 72%);z-index:1}
+    .bh-path.p2{background:#1b1b1b;border:1px solid rgba(255,255,255,.1)}
+    .bh-path.p2 .big{position:absolute;top:26px;left:24px;font-size:60px;font-weight:600;letter-spacing:-.05em;line-height:1;z-index:2}
+    .bh-path.p2 .big small{display:block;font-size:14px;font-weight:500;letter-spacing:0;color:rgba(255,255,255,.6);margin-top:8px}
+    .bh-path.p3{background:linear-gradient(160deg,#2a2a2a,#111)}
+    .bh-path.p3 img{position:absolute;top:22px;left:50%;transform:translateX(-50%) rotate(-4deg);width:150px;height:56%;object-fit:cover;object-position:top;border-radius:18px;border:5px solid #000;box-shadow:0 20px 40px rgba(0,0,0,.5)}
+    @media (max-width:900px){
+      .bh-paths{grid-template-columns:1fr}
+      .bh-path{min-height:400px}
+      .bh-hero-st{width:200px}
+      .bh-hero-st svg{max-width:200px!important}
+      .bh-hero-ph{width:118px!important;margin-left:-30px!important}
+    }
     @media (max-width:480px){.bh-why-g{grid-template-columns:1fr}}`;
 
 const bhIco = (d, s = 34, c = '#fff') => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke={c} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">{d}</svg>;
@@ -3138,6 +3165,39 @@ function BhFooter({ lang, title, body, cta }) {
         <div className="bh-copy"><span>goatenergypartners@gmail.com</span><span>© {new Date().getFullYear()} GoatCharge. {L('Todos os direitos reservados.', 'Todos los derechos reservados.', 'All rights reserved.')}</span></div>
       </div>
     </footer>);
+}
+
+// Real app screens + accepted payments (home and franchise pages).
+function AppShowcase({ lang, dark }) {
+  const L = (pt, es, en) => L3(lang, pt, es, en);
+  const ico = bhIco, I = BH_I;
+  return (
+    <section className="bh-sec"><div className="bh-w">
+        <div className="bh-app">
+          <div>
+            <div className="bh-eye">{L('Design e inovação', 'Diseño e innovación', 'Design and innovation')}</div>
+            <h2 className="bh-h2">{L('Uma app que os clientes adoram usar', 'Una app que a los clientes les encanta usar', 'An app customers love to use')}</h2>
+            <p className="bh-p">{L('O cliente lê o QR da estação e aluga em segundos, sem instalar nada. Um design moderno, claro e pensado ao detalhe, que transmite confiança e faz mais pessoas alugar.',
+              'El cliente escanea el QR de la estación y alquila en segundos, sin instalar nada. Un diseño moderno, claro y cuidado al detalle, que transmite confianza y hace que más gente alquile.',
+              'Customers scan the station QR and rent in seconds, with nothing to install. A modern, clear design built with care that builds trust and gets more people renting.')}</p>
+            <ul>
+              {[L('Sem app: lê o QR e aluga em segundos', 'Sin app: escanea el QR y alquila en segundos', 'No app: scan the QR and rent in seconds'),
+                L('Pagamento num toque com Apple Pay e Google Pay', 'Pago en un toque con Apple Pay y Google Pay', 'One-tap payment with Apple Pay and Google Pay'),
+                L('Preço claro e sem surpresas, com reserva no cartão em vez de cobrança', 'Precio claro y sin sorpresas, con reserva en la tarjeta en lugar de cobro', 'Clear pricing with no surprises: a card hold, not a charge'),
+                L('Em português, espanhol e inglês, pronta para turistas', 'En portugués, español e inglés, lista para turistas', 'In Portuguese, Spanish and English, ready for tourists')].map((x) => <li key={x}>{ico(I.check, 18, '#2B9A48')}<span>{x}</span></li>)}
+            </ul>
+            <div className="bh-eye" style={{ marginTop: 28, marginBottom: 0 }}>{L('Pagamentos aceites', 'Pagos aceptados', 'Accepted payments')}</div>
+            <div className="bh-pays">{['Apple Pay', 'Google Pay', 'Visa', 'Mastercard', L('Cartões de débito e crédito', 'Tarjetas de débito y crédito', 'Debit and credit cards')].map((x) => <span key={x}>{x}</span>)}</div>
+          </div>
+          <div className="bh-phones">
+            {[['/img/app-inicio.webp', L('Início', 'Inicio', 'Home')], ['/img/app-preco.webp', L('Preço e aluguer', 'Precio y alquiler', 'Price and rent')], ['/img/app-como-funciona.webp', L('Como funciona', 'Cómo funciona', 'How it works')]].map(([src, cap]) => (
+              <figure key={src} className="bh-phone" style={{ margin: 0 }}>
+                <img src={src} alt={L('Ecrã da app GOAT Charge: ', 'Pantalla de la app GOAT Charge: ', 'GOAT Charge app screen: ') + cap} width="540" height="1169" loading="lazy" />
+                <figcaption>{cap}</figcaption>
+              </figure>))}
+          </div>
+        </div>
+      </div></section>);
 }
 
 // Dark card used on home + franchise pages: the price to start and what is included.
@@ -3233,32 +3293,7 @@ function FranchisePage({ lang, setLang }) {
         </div>
       </section>
 
-      <section className="bh-sec"><div className="bh-w">
-        <div className="bh-app">
-          <div>
-            <div className="bh-eye">{L('Design e inovação', 'Diseño e innovación', 'Design and innovation')}</div>
-            <h2 className="bh-h2">{L('Uma app que os clientes adoram usar', 'Una app que a los clientes les encanta usar', 'An app customers love to use')}</h2>
-            <p className="bh-p">{L('O cliente lê o QR da estação e aluga em segundos, sem instalar nada. Um design moderno, claro e pensado ao detalhe, que transmite confiança e faz mais pessoas alugar.',
-              'El cliente escanea el QR de la estación y alquila en segundos, sin instalar nada. Un diseño moderno, claro y cuidado al detalle, que transmite confianza y hace que más gente alquile.',
-              'Customers scan the station QR and rent in seconds, with nothing to install. A modern, clear design built with care that builds trust and gets more people renting.')}</p>
-            <ul>
-              {[L('Sem app: lê o QR e aluga em segundos', 'Sin app: escanea el QR y alquila en segundos', 'No app: scan the QR and rent in seconds'),
-                L('Pagamento num toque com Apple Pay e Google Pay', 'Pago en un toque con Apple Pay y Google Pay', 'One-tap payment with Apple Pay and Google Pay'),
-                L('Preço claro e sem surpresas, com reserva no cartão em vez de cobrança', 'Precio claro y sin sorpresas, con reserva en la tarjeta en lugar de cobro', 'Clear pricing with no surprises: a card hold, not a charge'),
-                L('Em português, espanhol e inglês, pronta para turistas', 'En portugués, español e inglés, lista para turistas', 'In Portuguese, Spanish and English, ready for tourists')].map((x) => <li key={x}>{ico(I.check, 18, '#2B9A48')}<span>{x}</span></li>)}
-            </ul>
-            <div className="bh-eye" style={{ marginTop: 28, marginBottom: 0 }}>{L('Pagamentos aceites', 'Pagos aceptados', 'Accepted payments')}</div>
-            <div className="bh-pays">{['Apple Pay', 'Google Pay', 'Visa', 'Mastercard', L('Cartões de débito e crédito', 'Tarjetas de débito y crédito', 'Debit and credit cards')].map((x) => <span key={x}>{x}</span>)}</div>
-          </div>
-          <div className="bh-phones">
-            {[['/img/app-inicio.webp', L('Início', 'Inicio', 'Home')], ['/img/app-preco.webp', L('Preço e aluguer', 'Precio y alquiler', 'Price and rent')], ['/img/app-como-funciona.webp', L('Como funciona', 'Cómo funciona', 'How it works')]].map(([src, cap]) => (
-              <figure key={src} className="bh-phone" style={{ margin: 0 }}>
-                <img src={src} alt={L('Ecrã da app GOAT Charge: ', 'Pantalla de la app GOAT Charge: ', 'GOAT Charge app screen: ') + cap} width="540" height="1169" loading="lazy" />
-                <figcaption>{cap}</figcaption>
-              </figure>))}
-          </div>
-        </div>
-      </div></section>
+      <AppShowcase lang={lang} />
 
       <section className="bh-sec" style={{ textAlign: 'center' }}><div className="bh-w">
         <span className="bh-pill" style={{ background: '#F3F3F3', color: '#111', textTransform: 'none', letterSpacing: 0, fontSize: 13, fontWeight: 500 }}>{L('Porquê a GOAT Charge', 'Por qué GOAT Charge', 'Why GOAT Charge')}</span>
@@ -3381,7 +3416,14 @@ function BrandHome({ lang, setLang }) {
       </header>
 
       <section className="bh-w">
-        <div className="bh-vis"><StationArt /></div>
+        <div className="bh-vis">
+          <div className="bh-hero-art">
+            <div className="bh-hero-st"><StationArt /></div>
+            <figure className="bh-phone bh-hero-ph" style={{ margin: 0 }}>
+              <img src="/img/app-inicio.webp" alt={L('A app GOAT Charge no telemóvel', 'La app GOAT Charge en el móvil', 'The GOAT Charge app on a phone')} width="540" height="1169" />
+            </figure>
+          </div>
+        </div>
         <div className="bh-stats s4">
           {stats.map(([k, v, d]) => <div key={k}><div className="bh-st-k">{k}</div><div className="bh-st-v">{v}</div><div className="bh-st-d">{d}</div></div>)}
         </div>
@@ -3392,6 +3434,31 @@ function BrandHome({ lang, setLang }) {
         </div>
       </section>
 
+      <section className="bh-dark bh-sec bh-paths-sec"><div className="bh-w">
+        <div className="bh-eye">{L('Começa aqui', 'Empieza aquí', 'Start here')}</div>
+        <h2 className="bh-h2">{L('O que te traz aqui?', '¿Qué te trae por aquí?', 'What brings you here?')}</h2>
+        <div className="bh-paths">
+          <a href="/parceiros" className="bh-path p1">
+            <img src="/cafe.webp" alt="" aria-hidden="true" />
+            <div><div className="t">{L('Tenho um espaço', 'Tengo un local', 'I have a venue')}</div>
+              <div className="d">{L('Recebe uma estação sem investimento e ganha em cada aluguer.', 'Recibe una estación sin inversión y gana en cada alquiler.', 'Get a station with no investment and earn on every rental.')}</div>
+              <span className="l">{L('Pedir uma estação', 'Pedir una estación', 'Request a station')} →</span></div>
+          </a>
+          <a href="/franchising" className="bh-path p2">
+            <div className="big">{lang !== 'en' ? '800 €' : '€800'}<small>{L('por estação', 'por estación', 'per station')}</small></div>
+            <div><div className="t">{L('Quero ser franchisado', 'Quiero ser franquiciado', 'I want a franchise')}</div>
+              <div className="d">{L('Compra estações e cria a tua própria rede com a nossa plataforma.', 'Compra estaciones y crea tu propia red con nuestra plataforma.', 'Buy stations and build your own network on our platform.')}</div>
+              <span className="l">{L('Saber mais', 'Saber más', 'Learn more')} →</span></div>
+          </a>
+          <a href="#alugar" className="bh-path p3">
+            <img src="/img/app-preco.webp" alt="" aria-hidden="true" />
+            <div><div className="t">{L('Preciso de carregar', 'Necesito cargar', 'I need to charge')}</div>
+              <div className="d">{L('Lê o QR da estação, paga num toque e leva uma powerbank.', 'Escanea el QR, paga en un toque y llévate una powerbank.', 'Scan the station QR, pay in one tap and grab a powerbank.')}</div>
+              <span className="l">{L('Como alugar', 'Cómo alquilar', 'How to rent')} →</span></div>
+          </a>
+        </div>
+      </div></section>
+
       <section className="bh-sec" id="alugar"><div className="bh-w">
         <div className="bh-eye">{L('Para quem aluga', 'Para quien alquila', 'For renters')}</div>
         <h2 className="bh-h2">{L('Nunca mais fiques sem bateria', 'Nunca más te quedes sin batería', 'Never run out of battery again')}</h2>
@@ -3401,6 +3468,8 @@ function BrandHome({ lang, setLang }) {
         </div>
         <div className="bh-note">{eur(1)} / 30 min · {L('grátis se devolveres em 60 segundos', 'gratis si la devuelves en 60 segundos', 'free if returned within 60 seconds')} · {L('máximo 20 €', 'máximo 20 €', '€20 max')}</div>
       </div></section>
+
+      <AppShowcase lang={lang} />
 
       <section className="bh-dark bh-sec" id="espacos"><div className="bh-w">
         <div className="bh-split">
