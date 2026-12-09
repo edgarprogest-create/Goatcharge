@@ -300,7 +300,7 @@ const ACCENT_OPTIONS = ["#2B9A48", "#FF5B2E", "#7C5CFF", "#F4F2E9"];
   if (document.getElementById('gc-font')) return;
   const l = document.createElement('link');
   l.id = 'gc-font'; l.rel = 'stylesheet';
-  l.href = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap';
+  l.href = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@700;800&display=swap';
   document.head.appendChild(l);
 })();
 
@@ -761,7 +761,7 @@ function TopBar({ onBack, step, accent, lang }) {
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
           <path d="M15 5 L8 12 L15 19" stroke={PAL.bone} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
-      </button> : <span style={{ fontSize: 15, fontWeight: 600, letterSpacing: '-0.02em' }}>Goat Spaces</span>}
+      </button> : <BrandLogo size={16} />}
       <div style={{ flex: 1 }} />
       <div style={{ display: 'flex', alignItems: 'center', gap: 6, minWidth: 64, justifyContent: 'flex-end' }}>
         {step === 0 && null}
@@ -952,6 +952,22 @@ function HowItWorks({ accent, lang }) {
     </div>);
 }
 
+// Brand: "GOAT Charge | Goat Spaces" — same mark as the partner panel
+// (green bar over GOAT black + Charge green, Montserrat 800).
+function BrandLogo({ size = 20 }) {
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', gap: 10, whiteSpace: 'nowrap' }} aria-label="GOAT Charge | Goat Spaces">
+      <span style={{ display: 'inline-flex', flexDirection: 'column', fontFamily: '"Montserrat", system-ui, sans-serif',
+        fontSize: size, fontWeight: 800, letterSpacing: '-0.01em', lineHeight: 1, color: '#111' }}>
+        <span style={{ height: Math.max(3, Math.round(size / 6)), borderRadius: 99, background: '#2B9A48', marginBottom: Math.round(size * 0.32) }} />
+        <span>GOAT <span style={{ color: '#2B9A48' }}>Charge</span></span>
+      </span>
+      <span style={{ width: 1.5, height: size * 1.15, background: 'rgba(17,17,17,0.25)', alignSelf: 'flex-end' }} />
+      <span style={{ fontFamily: '"Montserrat", system-ui, sans-serif', fontSize: size * 0.8, fontWeight: 700,
+        color: '#111', letterSpacing: '-0.01em', lineHeight: 1, alignSelf: 'flex-end' }}>Goat Spaces</span>
+    </div>);
+}
+
 function ScreenRent({ accent, t, lang, setLang, active, flow, loadingFlow, onCard, onWalletSuccess, onWalletError, cardBusy, cabinet, cabStatus, demoMode }) {
   const offline = !demoMode && cabStatus && cabStatus.online === false && !cabStatus.loading;
   const R = RENT_STR[lang] || RENT_STR.pt;
@@ -971,10 +987,13 @@ function ScreenRent({ accent, t, lang, setLang, active, flow, loadingFlow, onCar
   return (
     <div style={{ height: '100%', display: 'flex', flexDirection: 'column', color: PAL.bone, fontFamily: '"Inter", system-ui' }}>
       <div style={{ flex: 1, overflowY: 'auto', padding: 'calc(env(safe-area-inset-top, 0px) + 14px) 0 26px' }}>
+        <div style={{ padding: '4px 22px 18px' }}><BrandLogo size={18} /></div>
         {/* grey product header */}
         <div style={{ background: PAL.ink2, margin: '0 14px', borderRadius: 28, padding: '10px 20px 20px', position: 'relative' }}>
-          <div style={{ display: 'flex', justifyContent: 'flex-end' }}><LangSwitcher lang={lang} setLang={setLang} /></div>
-          <div style={{ fontSize: 26, fontWeight: 600, letterSpacing: '-0.03em', marginTop: 4 }}>Powerbank Goat</div>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, paddingTop: 8 }}>
+            <div style={{ fontSize: 24, fontWeight: 600, letterSpacing: '-0.03em', whiteSpace: 'nowrap' }}>Powerbank Goat</div>
+            <LangSwitcher lang={lang} setLang={setLang} />
+          </div>
           <div style={{ display: 'flex', flexWrap: 'wrap', columnGap: 14, rowGap: 4, marginTop: 6, fontSize: 12.5, color: PAL.bone2, whiteSpace: 'nowrap' }}>
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
               <span style={{ width: 7, height: 7, borderRadius: 99, background: offline ? '#D14343' : '#2B9A48' }} />
