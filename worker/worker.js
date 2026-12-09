@@ -888,6 +888,8 @@ export default {
         },
         pricing: {
           deposit_cents:         DEPOSIT_CENTS,
+          version:               "5.9",
+          rate_cents_per_30min:  RATE_CENTS_PER_BLOCK,
           hourly_rate_cents:     RATE_CENTS_PER_HOUR,
           daily_cap_cents:       DAILY_MAX_CENTS,
           free_seconds:          FREE_SECONDS,
