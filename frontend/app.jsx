@@ -1030,7 +1030,7 @@ function ScreenRent({ accent, t, lang, setLang, active, flow, loadingFlow, onCar
         {/* title */}
         <div style={{ fontSize: 30, fontWeight: 700, letterSpacing: '-0.035em', lineHeight: 1.1, marginTop: 12 }}>Powerbank Goat</div>
         <div style={{ fontSize: 14.5, color: PAL.bone2, lineHeight: 1.4, marginTop: 5 }}>
-          {L('Carrega onde estiveres. Devolve em qualquer Goat Space.', 'Carga donde estés. Devuélvela en cualquier Goat Space.', 'Charge on the go. Return it at any Goat Space.')}
+          {L('Carrega onde estiveres. Devolve numa estação Goat Space.', 'Carga donde estés. Devuélvela en una estación Goat Space.', 'Charge on the go. Return it at a Goat Space station.')}
         </div>
 
         {/* price */}
@@ -2717,6 +2717,151 @@ function PlanCard({ active, onClick, accent, label, desc, price, unit, badge }) 
 
 }
 
+// ── Brand website (goatcharge.com without a QR code) ─────────────
+function BrandHome({ lang, setLang }) {
+  const L = (pt, es, en) => L3(lang, pt, es, en);
+  const eur = (n) => lang !== 'en' ? n.toFixed(2).replace('.', ',') + ' €' : '€' + n.toFixed(2);
+  const G = '#2B9A48';
+  const css = `
+    .bh{min-height:100vh;background:#fff;color:#111;font-family:"Inter",system-ui,sans-serif}
+    .bh a{color:inherit}
+    .bh-wrap{max-width:1080px;margin:0 auto;padding:0 22px}
+    .bh-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 0}
+    .bh-nav{display:flex;align-items:center;gap:10px}
+    .bh-nav a.lnk{font-size:14px;font-weight:500;text-decoration:none;padding:10px 4px}
+    .bh-hero{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center;padding:56px 0 64px}
+    .bh-h1{font-size:clamp(38px,6vw,64px);font-weight:700;letter-spacing:-.045em;line-height:1.02;margin:16px 0 0}
+    .bh-lead{font-size:clamp(16px,1.6vw,19px);color:rgba(17,17,17,.62);line-height:1.5;margin:18px 0 0;max-width:520px}
+    .bh-ctas{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+    .bh-btn{display:inline-flex;align-items:center;gap:10px;height:52px;padding:0 22px;border-radius:16px;font-size:15px;font-weight:500;text-decoration:none}
+    .bh-btn.dark{background:#161616;color:#fff!important;box-shadow:0 10px 24px rgba(0,0,0,.14)}
+    .bh-btn.light{background:#F3F3F3}
+    .bh-card{background:#F3F3F3;border-radius:28px;padding:26px;position:relative;overflow:hidden}
+    .bh-sec{padding:56px 0;border-top:1px solid rgba(17,17,17,.08)}
+    .bh-h2{font-size:clamp(26px,3.4vw,38px);font-weight:700;letter-spacing:-.035em;line-height:1.1;margin:0}
+    .bh-sub{font-size:15.5px;color:rgba(17,17,17,.6);margin:10px 0 0;line-height:1.5;max-width:560px}
+    .bh-grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:28px}
+    .bh-tile{border:1px solid rgba(17,17,17,.1);border-radius:22px;padding:22px}
+    .bh-num{width:34px;height:34px;border-radius:99px;background:#161616;color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600}
+    .bh-t{font-size:17px;font-weight:600;letter-spacing:-.015em;margin:16px 0 6px}
+    .bh-d{font-size:14px;color:rgba(17,17,17,.6);line-height:1.5}
+    .bh-big{font-size:38px;font-weight:700;letter-spacing:-.045em;line-height:1}
+    .bh-band{background:#111;color:#fff;border-radius:30px;padding:38px;display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap}
+    .bh-foot{padding:34px 0 44px;display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center;justify-content:space-between;font-size:13px;color:rgba(17,17,17,.55)}
+    @keyframes bhPulse{0%,100%{opacity:1}50%{opacity:.35}}
+    @media (max-width:760px){
+      .bh-hero{grid-template-columns:1fr;gap:30px;padding:30px 0 44px}
+      .bh-grid3{grid-template-columns:1fr}
+      .bh-nav a.lnk{display:none}
+      .bh-band{padding:28px}
+      .bh-sec{padding:44px 0}
+    }`;
+  const steps = [
+    [L('Lê o QR code', 'Escanea el QR', 'Scan the QR code'), L('Aponta a câmara ao QR da estação Goat Space.', 'Apunta la cámara al QR de la estación Goat Space.', 'Point your camera at the Goat Space station QR.')],
+    [L('Paga num toque', 'Paga con un toque', 'Pay in one tap'), L('Google Pay, Apple Pay ou cartão. Sem apps nem registos.', 'Google Pay, Apple Pay o tarjeta. Sin apps ni registros.', 'Google Pay, Apple Pay or card. No app, no sign-up.')],
+    [L('Carrega e devolve', 'Carga y devuelve', 'Charge and return'), L('Leva a powerbank e devolve-a numa estação quando acabares.', 'Llévate la powerbank y devuélvela en una estación al terminar.', 'Take the powerbank and return it to a station when you are done.')],
+  ];
+  const prices = [
+    [L('Grátis', 'Gratis', 'Free'), L('Primeiros 8 minutos', 'Primeros 8 minutos', 'First 8 minutes')],
+    [eur(1), L('Por cada 30 minutos', 'Por cada 30 minutos', 'Per 30 minutes')],
+    [lang !== 'en' ? '20 €' : '€20', L('Máximo por aluguer', 'Máximo por alquiler', 'Maximum per rental')],
+  ];
+  return (
+    <div className="bh">
+      <style>{css}</style>
+      <div className="bh-wrap">
+        <header className="bh-head">
+          <BrandLogo size={18} />
+          <nav className="bh-nav">
+            <a className="lnk" href="#como">{L('Como funciona', 'Cómo funciona', 'How it works')}</a>
+            <a className="lnk" href="#precos">{L('Preços', 'Precios', 'Pricing')}</a>
+            <a className="lnk" href="/parceiros">{L('Parceiros', 'Socios', 'Partners')}</a>
+            <LangSwitcher lang={lang} setLang={setLang} />
+          </nav>
+        </header>
+
+        <section className="bh-hero">
+          <div>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '6px 12px', borderRadius: 99, background: 'rgba(43,154,72,.09)', color: '#23803C', fontSize: 13, fontWeight: 500 }}>
+              <span style={{ width: 7, height: 7, borderRadius: 99, background: G, animation: 'bhPulse 1.8s ease-in-out infinite' }} />
+              {L('Powerbanks partilhadas 24/7', 'Powerbanks compartidas 24/7', 'Shared powerbanks 24/7')}
+            </span>
+            <h1 className="bh-h1">{L('Energia onde', 'Energía donde', 'Power wherever')}<br />{L('estiveres.', 'estés.', 'you are.')}</h1>
+            <p className="bh-lead">{L('Estações GOAT Charge em cafés, bares e espaços da cidade. Lê o QR, leva uma powerbank e continua o teu dia.',
+              'Estaciones GOAT Charge en cafeterías, bares y espacios de la ciudad. Escanea el QR, llévate una powerbank y sigue con tu día.',
+              'GOAT Charge stations in cafés, bars and spaces around the city. Scan the QR, grab a powerbank and keep going.')}</p>
+            <div className="bh-ctas">
+              <a className="bh-btn dark" href="#como">{L('Como alugar', 'Cómo alquilar', 'How to rent')} <span aria-hidden="true">→</span></a>
+              <a className="bh-btn light" href="/parceiros">{L('Ter uma Goat Space', 'Tener un Goat Space', 'Get a Goat Space')}</a>
+            </div>
+          </div>
+          <div className="bh-card">
+            <div style={{ fontSize: 13, color: 'rgba(17,17,17,.55)' }}>Powerbank Goat</div>
+            <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginTop: 8 }}>
+              <span style={{ fontSize: 60, fontWeight: 700, letterSpacing: '-.05em', lineHeight: 1 }}>{eur(1)}</span>
+              <span style={{ fontSize: 17, color: 'rgba(17,17,17,.5)', fontWeight: 500 }}>/ 30 min</span>
+            </div>
+            <div style={{ display: 'grid', gap: 10, marginTop: 24 }}>
+              {[[L('Primeiros 8 min grátis', 'Primeros 8 min gratis', 'First 8 min free')],
+                [L('USB-C e Lightning incluídos', 'USB-C y Lightning incluidos', 'USB-C and Lightning built in')],
+                [L('Google Pay, Apple Pay ou cartão', 'Google Pay, Apple Pay o tarjeta', 'Google Pay, Apple Pay or card')],
+                [L('Máximo 20 € por aluguer', 'Máximo 20 € por alquiler', '€20 maximum per rental')]].map(([x]) => (
+                <div key={x} style={{ display: 'flex', alignItems: 'center', gap: 10, background: '#fff', borderRadius: 14, padding: '12px 14px', fontSize: 14.5, fontWeight: 500 }}>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={G} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12l5 5L19 7" /></svg>{x}
+                </div>))}
+            </div>
+          </div>
+        </section>
+
+        <section className="bh-sec" id="como">
+          <h2 className="bh-h2">{L('Como funciona', 'Cómo funciona', 'How it works')}</h2>
+          <p className="bh-sub">{L('Três passos, menos de um minuto.', 'Tres pasos, menos de un minuto.', 'Three steps, under a minute.')}</p>
+          <div className="bh-grid3">
+            {steps.map(([t, d], i) => (
+              <div key={t} className="bh-tile"><div className="bh-num">{i + 1}</div><div className="bh-t">{t}</div><div className="bh-d">{d}</div></div>))}
+          </div>
+        </section>
+
+        <section className="bh-sec" id="precos">
+          <h2 className="bh-h2">{L('Preços simples', 'Precios simples', 'Simple pricing')}</h2>
+          <p className="bh-sub">{L('Reservamos 5 € no cartão e cobramos só o tempo que usares. O resto é libertado.', 'Reservamos 5 € en la tarjeta y cobramos solo el tiempo que uses. El resto se libera.', 'We hold €5 on your card and only charge the time you use. The rest is released.')}</p>
+          <div className="bh-grid3">
+            {prices.map(([v, k]) => (
+              <div key={k} className="bh-tile"><div className="bh-big">{v}</div><div className="bh-d" style={{ marginTop: 10 }}>{k}</div></div>))}
+          </div>
+        </section>
+
+        <section className="bh-sec">
+          <h2 className="bh-h2">{L('Melhor para o planeta', 'Mejor para el planeta', 'Better for the planet')}</h2>
+          <p className="bh-sub">{L('Uma powerbank partilhada substitui dezenas de carregadores comprados à pressa.', 'Una powerbank compartida sustituye decenas de cargadores comprados con prisa.', 'One shared powerbank replaces dozens of chargers bought in a hurry.')}</p>
+          <div style={{ maxWidth: 720, marginTop: 28 }}><EcoBenefits lang={lang} bare /></div>
+        </section>
+
+        <section style={{ padding: '8px 0 24px' }}>
+          <div className="bh-band">
+            <div style={{ maxWidth: 560 }}>
+              <div style={{ fontSize: 13, color: 'rgba(255,255,255,.55)' }}>{L('Para negócios', 'Para negocios', 'For businesses')}</div>
+              <div style={{ fontSize: 'clamp(24px,3vw,34px)', fontWeight: 700, letterSpacing: '-.035em', lineHeight: 1.12, marginTop: 8 }}>
+                {L('Tens um café, bar, ginásio ou hotel?', '¿Tienes una cafetería, bar, gimnasio u hotel?', 'Run a café, bar, gym or hotel?')}</div>
+              <div style={{ fontSize: 15, color: 'rgba(255,255,255,.65)', marginTop: 10, lineHeight: 1.5 }}>
+                {L('Instala uma estação Goat Space e dá energia aos teus clientes.', 'Instala una estación Goat Space y da energía a tus clientes.', 'Install a Goat Space station and keep your customers charged.')}</div>
+            </div>
+            <a className="bh-btn" href="/parceiros" style={{ background: '#fff', color: '#111' }}>{L('Saber mais', 'Saber más', 'Learn more')} <span aria-hidden="true">→</span></a>
+          </div>
+        </section>
+
+        <footer className="bh-foot">
+          <BrandLogo size={14} />
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px 20px' }}>
+            <a href="mailto:goatenergypartners@gmail.com">goatenergypartners@gmail.com</a>
+            <a href="/legal">{L('Termos e Privacidade', 'Términos y Privacidad', 'Terms & Privacy')}</a>
+            <span>© {new Date().getFullYear()} GoatCharge · Porto</span>
+          </div>
+        </footer>
+      </div>
+    </div>);
+}
+
 // ── App ──────────────────────────────────────────────────────
 function App() {
   // Local state (no Tweaks, no persistence)
@@ -2774,6 +2919,8 @@ function App() {
     if (route.paid === 'succeeded' && !o.paid) { const p = { ...o, paid: true }; saveOrder(p); return p; }
     return o.paid ? o : null;
   });
+  // goatcharge.com with no QR and no rental on this phone shows the brand website.
+  const isHome = !route.qr && !order && !route.paid;
   const [rental, setRental] = React.useState(null);
   const restoredRef = React.useRef(!!order && !route.paid);
 
@@ -2868,7 +3015,7 @@ function App() {
   const [walletFlow, setWalletFlow] = React.useState(null);
   const [loadingFlow, setLoadingFlow] = React.useState(false);
   React.useEffect(() => {
-    if (step === 1 && !prefetchRef.current && !walletFlow) {
+    if (!isHome && step === 1 && !prefetchRef.current && !walletFlow) {
       setLoadingFlow(true);
       try { if (typeof window.Stripe === 'function' && !window.__goatStripe) window.__goatStripe = window.Stripe(STRIPE_PUBLISHABLE_KEY); } catch (e) {}
       prefetchRef.current = startCheckout().catch(() => null);
@@ -2936,6 +3083,9 @@ function App() {
     setSessionStartMs(null); setSessionEndMs(null);
     goto(1);
   };
+
+  // goatcharge.com without a QR (and no rental on this phone): brand website.
+  if (isHome) return <BrandHome lang={lang} setLang={setLang} />;
 
   // Full-page white surface: content keeps a 480 px column on wide screens,
   // with no frame or shadow (looks like a normal page, not a phone mock-up).
