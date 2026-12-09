@@ -957,11 +957,16 @@ function BrandLogo({ size = 20 }) {
   const font = '"Montserrat", system-ui, sans-serif';
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 11, whiteSpace: 'nowrap', color: '#111' }} aria-label="GOAT Charge | Goat Spaces">
-      <span style={{ display: 'inline-flex', flexDirection: 'column', alignItems: 'flex-start', fontFamily: font, lineHeight: 1 }}>
-        <span style={{ fontSize: size * 1.35, fontWeight: 800, letterSpacing: '-0.02em' }}>GOAT</span>
-        <span style={{ fontSize: size * 0.55, fontWeight: 600, letterSpacing: '0.14em', marginTop: size * 0.12 }}>Charge</span>
+      {/* GOAT and Charge form one block of equal width; the divider matches its height */}
+      <span style={{ display: 'inline-flex', alignItems: 'stretch', gap: 11 }}>
+        <span style={{ display: 'inline-flex', flexDirection: 'column', fontFamily: font, lineHeight: 1 }}>
+          <span style={{ fontSize: size * 1.35, fontWeight: 800, letterSpacing: '-0.02em', marginLeft: '-0.04em' }}>GOAT</span>
+          <span aria-hidden="true" style={{ display: 'flex', justifyContent: 'space-between', fontSize: size * 0.64, fontWeight: 600, marginTop: size * 0.12 }}>
+            {'Charge'.split('').map((c, i) => <span key={i}>{c}</span>)}
+          </span>
+        </span>
+        <span style={{ width: 1.5, background: 'rgba(17,17,17,0.22)' }} />
       </span>
-      <span style={{ width: 1.5, height: size * 1.6, background: 'rgba(17,17,17,0.22)' }} />
       <span style={{ fontFamily: font, fontSize: size * 0.8, fontWeight: 700, letterSpacing: '-0.01em', lineHeight: 1 }}>Goat Spaces</span>
     </div>);
 }
