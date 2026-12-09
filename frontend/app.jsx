@@ -989,6 +989,31 @@ function BrandLogo({ size = 20, color = '#111', still = false }) {
     </div>);
 }
 
+// One line of text, font shrunk until it fits the width (refits on resize and font load).
+function FitLine({ max = 30, min = 14, style, children }) {
+  const ref = React.useRef(null);
+  const [size, setSize] = React.useState(max);
+  React.useLayoutEffect(() => {
+    const el = ref.current; if (!el) return;
+    const fit = () => {
+      let f = max; el.style.fontSize = f + 'px';
+      while (f > min && el.scrollWidth > el.clientWidth + 0.5) { f -= 0.5; el.style.fontSize = f + 'px'; }
+      setSize(f);
+    };
+    fit();
+    const fonts = document.fonts;
+    if (fonts) {
+      const fam = (style && style.fontFamily || '').split(',')[0].replace(/"/g, '').trim();
+      if (fam && fonts.load) fonts.load(`${(style && style.fontWeight) || 400} ${max}px "${fam}"`).then(fit, () => {});
+      fonts.ready && fonts.ready.then(fit);
+      fonts.addEventListener && fonts.addEventListener('loadingdone', fit);
+    }
+    window.addEventListener('resize', fit);
+    return () => { window.removeEventListener('resize', fit); fonts && fonts.removeEventListener && fonts.removeEventListener('loadingdone', fit); };
+  }, [children, max, min]);
+  return <div ref={ref} style={{ ...style, fontSize: size, whiteSpace: 'nowrap', overflow: 'hidden' }}>{children}</div>;
+}
+
 function ScreenRent({ accent, t, lang, setLang, active, flow, loadingFlow, onCard, onWalletSuccess, onWalletError, cardBusy, cabinet, cabStatus, demoMode }) {
   const offline = !demoMode && cabStatus && cabStatus.online === false && !cabStatus.loading;
   const R = RENT_STR[lang] || RENT_STR.pt;
@@ -1053,7 +1078,9 @@ function ScreenRent({ accent, t, lang, setLang, active, flow, loadingFlow, onCar
         </div>
 
         {/* title */}
-        <div style={{ fontSize: 30, fontWeight: 700, letterSpacing: '-0.035em', lineHeight: 1.1, marginTop: 12 }}>Powerbank Goat</div>
+        <FitLine max={30} min={16} style={{ fontFamily: '"Montserrat", "Inter", system-ui', fontWeight: 800, letterSpacing: '-0.03em', lineHeight: 1.15, marginTop: 12 }}>
+          {L('Bem-vindo ao espaço Goat', 'Bienvenido al espacio Goat', 'Welcome to Goat Space')}
+        </FitLine>
         <div style={{ fontSize: 14.5, color: PAL.bone2, lineHeight: 1.4, marginTop: 5 }}>
           {L('Carrega onde estiveres. Devolve numa estação Goat Space.', 'Carga donde estés. Devuélvela en una estación Goat Space.', 'Charge on the go. Return it at a Goat Space station.')}
         </div>
@@ -1082,7 +1109,8 @@ function ScreenRent({ accent, t, lang, setLang, active, flow, loadingFlow, onCar
       <div aria-hidden={view !== 'plans'} style={{ position: 'absolute', inset: 0, zIndex: 20, background: '#fff', display: 'flex', flexDirection: 'column', overflowY: 'auto',
         transform: view === 'plans' ? 'translateX(0)' : 'translateX(100%)', visibility: view === 'plans' ? 'visible' : 'hidden',
         transition: 'transform 320ms cubic-bezier(.2,.8,.2,1), visibility 320ms' }}>
-        <div style={{ flex: '1 0 auto', display: 'flex', flexDirection: 'column', background: '#F1F2F0', borderRadius: '0 0 30px 30px',
+        <div style={{ flex: '1 0 auto', display: 'flex', flexDirection: 'column', borderRadius: '0 0 30px 30px',
+          background: 'radial-gradient(120% 95% at 75% 5%, #E8F7EC 0%, #C7E9D0 45%, #98D2A8 100%)',
           padding: 'calc(env(safe-area-inset-top, 0px) + 12px) 22px 20px' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <button onClick={() => setView('intro')} style={{ border: 0, background: 'transparent', padding: '6px 0', cursor: 'pointer', color: PAL.bone,
@@ -1093,7 +1121,7 @@ function ScreenRent({ accent, t, lang, setLang, active, flow, loadingFlow, onCar
           </div>
           <div ref={plansImg} style={{ flex: '1 1 0', minHeight: 0, maxHeight: 300, position: 'relative', margin: '4px 0 6px' }}>
             {plansImgH >= 90 && <img src="/cafe.webp" alt="" decoding="async" style={{ position: 'absolute', left: '50%', top: '50%', transform: 'translate(-50%,-50%)',
-              height: '100%', maxWidth: '100%', objectFit: 'contain', filter: 'drop-shadow(0 10px 14px rgba(0,0,0,0.12))' }} />}
+              height: '100%', maxWidth: '100%', objectFit: 'contain', filter: 'drop-shadow(0 12px 16px rgba(20,70,35,0.22))' }} />}
           </div>
           <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 10 }}>
             <div style={{ fontSize: 28, fontWeight: 700, letterSpacing: '-0.035em', lineHeight: 1.05 }}>PowerBank Goat</div>
@@ -1121,7 +1149,7 @@ function ScreenRent({ accent, t, lang, setLang, active, flow, loadingFlow, onCar
               [L('Cabos', 'Cables', 'Cables'), L('Todos os telemóveis', 'Todos los móviles', 'All phones')],
             ].map(([k, v]) => (
               <div key={k}>
-                <div style={{ fontSize: 11.5, color: PAL.bone3 }}>{k}</div>
+                <div style={{ fontSize: 11.5, color: 'rgba(17,17,17,0.62)' }}>{k}</div>
                 <div style={{ fontSize: 15, fontWeight: 600, letterSpacing: '-0.01em', marginTop: 2, lineHeight: 1.2 }}>{v}</div>
               </div>))}
           </div>
