@@ -1082,7 +1082,8 @@ function ScreenRent({ accent, t, lang, setLang, active, flow, loadingFlow, onCar
       <div aria-hidden={view !== 'plans'} style={{ position: 'absolute', inset: 0, zIndex: 20, background: '#fff', display: 'flex', flexDirection: 'column', overflowY: 'auto',
         transform: view === 'plans' ? 'translateX(0)' : 'translateX(100%)', visibility: view === 'plans' ? 'visible' : 'hidden',
         transition: 'transform 320ms cubic-bezier(.2,.8,.2,1), visibility 320ms' }}>
-        <div style={{ flex: '1 0 auto', display: 'flex', flexDirection: 'column', background: '#F1F2F0', borderRadius: '0 0 30px 30px',
+        <div style={{ flex: '1 0 auto', display: 'flex', flexDirection: 'column', borderRadius: '0 0 30px 30px',
+          background: 'radial-gradient(120% 95% at 75% 5%, #E8F7EC 0%, #C7E9D0 45%, #98D2A8 100%)',
           padding: 'calc(env(safe-area-inset-top, 0px) + 12px) 22px 20px' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <button onClick={() => setView('intro')} style={{ border: 0, background: 'transparent', padding: '6px 0', cursor: 'pointer', color: PAL.bone,
@@ -1093,7 +1094,7 @@ function ScreenRent({ accent, t, lang, setLang, active, flow, loadingFlow, onCar
           </div>
           <div ref={plansImg} style={{ flex: '1 1 0', minHeight: 0, maxHeight: 300, position: 'relative', margin: '4px 0 6px' }}>
             {plansImgH >= 90 && <img src="/cafe.webp" alt="" decoding="async" style={{ position: 'absolute', left: '50%', top: '50%', transform: 'translate(-50%,-50%)',
-              height: '100%', maxWidth: '100%', objectFit: 'contain', filter: 'drop-shadow(0 10px 14px rgba(0,0,0,0.12))' }} />}
+              height: '100%', maxWidth: '100%', objectFit: 'contain', filter: 'drop-shadow(0 12px 16px rgba(20,70,35,0.22))' }} />}
           </div>
           <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 10 }}>
             <div style={{ fontSize: 28, fontWeight: 700, letterSpacing: '-0.035em', lineHeight: 1.05 }}>PowerBank Goat</div>
@@ -1121,7 +1122,7 @@ function ScreenRent({ accent, t, lang, setLang, active, flow, loadingFlow, onCar
               [L('Cabos', 'Cables', 'Cables'), L('Todos os telemóveis', 'Todos los móviles', 'All phones')],
             ].map(([k, v]) => (
               <div key={k}>
-                <div style={{ fontSize: 11.5, color: PAL.bone3 }}>{k}</div>
+                <div style={{ fontSize: 11.5, color: 'rgba(17,17,17,0.62)' }}>{k}</div>
                 <div style={{ fontSize: 15, fontWeight: 600, letterSpacing: '-0.01em', marginTop: 2, lineHeight: 1.2 }}>{v}</div>
               </div>))}
           </div>
