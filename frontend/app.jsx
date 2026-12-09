@@ -2846,6 +2846,10 @@ const BH_CSS = `
     .bh-dark .bh-fd{color:rgba(255,255,255,.6)}
     .bh-tick{width:30px;height:30px;border-radius:99px;background:rgba(124,227,143,.12);display:flex;align-items:center;justify-content:center;flex-shrink:0}
     .bh-soft{background:#F6F7F6}
+    .bh-trust{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:40px;text-align:center}
+    .bh-trust>div{display:flex;flex-direction:column;gap:6px}
+    .bh-trust b{font-size:clamp(30px,3.4vw,44px);font-weight:600;letter-spacing:-.04em;color:#2B9A48}
+    .bh-trust span{font-size:14.5px;color:rgba(17,17,17,.6)}
     .bh-eco{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:34px}
     .bh-pill{display:inline-block;padding:5px 11px;border-radius:99px;background:#111;color:#fff;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
     .bh-why{border:1px solid rgba(17,17,17,.1);border-radius:22px;overflow:hidden;margin-top:40px}
@@ -2876,6 +2880,7 @@ const BH_CSS = `
     @media (max-width:900px){
       .bh-why-g{grid-template-columns:1fr 1fr;padding:22px}
       .bh-plans,.bh-fr,.bh-eco{grid-template-columns:1fr}
+      .bh-trust{grid-template-columns:1fr;gap:22px;margin-top:30px}
       .bh-eco{gap:22px}
       .bh-fr-vis{min-height:240px}
       .bh-fr-art{display:none}
@@ -2974,11 +2979,11 @@ function FranchisePage({ lang, setLang }) {
   const stats = [
     [L('Investimento', 'Inversión', 'Investment'), eur(800), L('por estação, para começar', 'por estación, para empezar', 'per station to start')],
     [L('Fundada', 'Fundada', 'Founded'), '2024', L('em Portugal', 'en Portugal', 'in Portugal')],
-    [L('Assistência', 'Asistencia', 'Support'), '24/7', L('para ti e para os teus clientes', 'para ti y tus clientes', 'for you and your customers')],
-    [L('Mercado', 'Mercado', 'Market'), L('Europa', 'Europa', 'Europe'), L('disponível em toda a Europa', 'disponible en toda Europa', 'available across Europe')],
+    [L('Tecnologia', 'Tecnología', 'Technology'), '120+', L('países com a nossa plataforma', 'países con nuestra plataforma', 'countries on our platform')],
+    [L('Parceiros', 'Socios', 'Partners'), '500+', L('parceiros em todo o mundo', 'socios en todo el mundo', 'partners worldwide')],
   ];
   const why = [
-    [I.globe, L('Plataforma', 'Plataforma', 'Platform'), L('Pronta a usar desde o primeiro dia', 'Lista desde el primer día', 'Ready from day one'), L('Aluguer por QR sem app, pagamentos com Google Pay, Apple Pay e cartão, e painel de gestão. Já funciona.', 'Alquiler por QR sin app, pagos con Google Pay, Apple Pay y tarjeta, y panel de gestión. Ya funciona.', 'QR rental with no app, Google Pay, Apple Pay and card payments, and a management dashboard. It already works.')],
+    [I.globe, L('Plataforma', 'Plataforma', 'Platform'), L('Testada em mais de 120 países', 'Probada en más de 120 países', 'Proven in 120+ countries'), L('A tecnologia das nossas estações já funciona em mais de 120 países. Aluguer por QR sem app, pagamentos com Google Pay, Apple Pay e cartão, e painel de gestão.', 'La tecnología de nuestras estaciones ya funciona en más de 120 países. Alquiler por QR sin app, pagos con Google Pay, Apple Pay y tarjeta, y panel de gestión.', 'Our station technology already runs in 120+ countries. QR rental with no app, Google Pay, Apple Pay and card payments, and a management dashboard.')],
     [I.case, L('Propriedade', 'Propiedad', 'Ownership'), L('As máquinas são tuas', 'Las máquinas son tuyas', 'The machines are yours'), L('Investes nas estações, colocas onde quiseres e ficas com a maior percentagem da receita.', 'Inviertes en las estaciones, las colocas donde quieras y te quedas con el mayor porcentaje de los ingresos.', 'You invest in the stations, place them where you want and keep the larger share of revenue.')],
     [I.sliders, L('Simplicidade', 'Simplicidad', 'Simplicity'), L('Sem código, sem complicações', 'Sin código, sin complicaciones', 'No code, no hassle'), L('Software, atualizações e monitorização ficam com a nossa equipa de IT, sem custos.', 'Software, actualizaciones y monitorización corren a cargo de nuestro equipo de IT, sin coste.', 'Software, updates and monitoring are handled by our IT team at no cost.')],
     [I.people, L('Suporte', 'Soporte', 'Support'), L('Não estás sozinho', 'No estás solo', 'You are not alone'), L('Assistência 24h/7d e uma equipa portuguesa que fala contigo no próprio dia.', 'Asistencia 24h/7d y un equipo que te responde el mismo día.', '24/7 support and a team that gets back to you the same day.')],
@@ -3022,9 +3027,9 @@ function FranchisePage({ lang, setLang }) {
           <div>
             <div className="bh-eye">{L('Franchising com a GOAT Charge', 'Franquicia con GOAT Charge', 'Franchising with GOAT Charge')}</div>
             <h1 className="bh-h1" style={{ fontSize: 'clamp(38px,5vw,60px)', margin: 0, textAlign: 'left' }}>{L('Cria o teu próprio negócio de powerbanks', 'Crea tu propio negocio de powerbanks', 'Start your own powerbank business')}</h1>
-            <p className="bh-p" style={{ fontSize: 17 }}>{L('Lança a GOAT Charge na tua cidade a partir de 800 € por estação, numa plataforma e marca que já funcionam. Tu colocas as estações e fazes crescer a rede. Nós tratamos de tudo o que é técnico.',
-              'Lanza GOAT Charge en tu ciudad desde 800 € por estación, en una plataforma y marca que ya funcionan. Tú colocas las estaciones y haces crecer la red. Nosotros nos ocupamos de todo lo técnico.',
-              'Launch GOAT Charge in your city from €800 per station, on a platform and brand that already work. You place the stations and grow the network. We handle everything technical.')}</p>
+            <p className="bh-p" style={{ fontSize: 17 }}>{L('Lança a GOAT Charge na tua cidade a partir de 800 € por estação, com uma tecnologia já presente em mais de 120 países e mais de 500 parceiros em todo o mundo. Tu colocas as estações e fazes crescer a rede. Nós tratamos de tudo o que é técnico.',
+              'Lanza GOAT Charge en tu ciudad desde 800 € por estación, con una tecnología ya presente en más de 120 países y más de 500 socios en todo el mundo. Tú colocas las estaciones y haces crecer la red. Nosotros nos ocupamos de todo lo técnico.',
+              'Launch GOAT Charge in your city from €800 per station, on technology already in 120+ countries with 500+ partners worldwide. You place the stations and grow the network. We handle everything technical.')}</p>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, marginTop: 28 }}>
               <a className="bh-b bh-g" href={BH_APPLY}>{L('Candidata-te aqui', 'Solicítalo aquí', 'Apply here')} →</a>
               <a className="bh-b bh-o" href={BH_MAIL}>{L('Fala connosco', 'Habla con nosotros', 'Talk to us')} →</a>
@@ -3165,6 +3170,11 @@ function BrandHome({ lang, setLang }) {
         <div className="bh-stats s4">
           {stats.map(([k, v, d]) => <div key={k}><div className="bh-st-k">{k}</div><div className="bh-st-v">{v}</div><div className="bh-st-d">{d}</div></div>)}
         </div>
+        <div className="bh-trust">
+          <div><b>120+</b><span>{L('países com a tecnologia das nossas estações', 'países con la tecnología de nuestras estaciones', 'countries using our station technology')}</span></div>
+          <div><b>500+</b><span>{L('parceiros em todo o mundo', 'socios en todo el mundo', 'partners worldwide')}</span></div>
+          <div><b>24/7</b><span>{L('assistência para quem aluga e para os espaços', 'asistencia para quien alquila y para los espacios', 'support for renters and venues')}</span></div>
+        </div>
       </section>
 
       <section className="bh-sec" id="alugar"><div className="bh-w">
@@ -3199,7 +3209,7 @@ function BrandHome({ lang, setLang }) {
           <div>
             <div className="bh-eye">Franchising</div>
             <h2 className="bh-h2">{L('Cria a tua própria rede de powerbanks', 'Crea tu propia red de powerbanks', 'Build your own powerbank network')}</h2>
-            <p className="bh-p">{L('As estações são tuas, a tecnologia é nossa. A partir de 800 € por estação, com plataforma, pagamentos e assistência 24h/7d incluídos.', 'Las estaciones son tuyas, la tecnología es nuestra. Desde 800 € por estación, con plataforma, pagos y asistencia 24h/7d incluidos.', 'You own the stations, we run the technology. From €800 per station, with platform, payments and 24/7 support included.')}</p>
+            <p className="bh-p">{L('As estações são tuas, a tecnologia já está em mais de 120 países. A partir de 800 € por estação, com plataforma, pagamentos e assistência 24h/7d incluídos.', 'Las estaciones son tuyas, la tecnología ya está en más de 120 países. Desde 800 € por estación, con plataforma, pagos y asistencia 24h/7d incluidos.', 'You own the stations, the technology already runs in 120+ countries. From €800 per station, with platform, payments and 24/7 support included.')}</p>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, marginTop: 28 }}>
               <a className="bh-b bh-g" href="/franchising">{L('Saber mais', 'Saber más', 'Learn more')} →</a>
               <a className="bh-b bh-o" href={BH_APPLY}>{L('Candidata-te', 'Solicítalo', 'Apply')}</a>
