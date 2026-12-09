@@ -27,7 +27,7 @@ const PAGES = [
   {
     route: '/', file: 'index.html', url: SITE + '/',
     title: 'GOAT Charge · Aluguer de powerbanks em Portugal',
-    desc: 'GOAT Charge: aluguer de powerbanks partilhadas em Portugal. Lê o QR, paga com Google Pay ou Apple Pay e carrega o telemóvel. 1 € por 30 min, 8 min grátis. Fundada em 2024.',
+    desc: 'GOAT Charge: aluguer de powerbanks partilhadas em Portugal. Lê o QR, paga com Google Pay ou Apple Pay e carrega o telemóvel. 1 € por 30 min, primeiros 60 segundos grátis. Fundada em 2024.',
   },
   {
     route: '/franchising', file: 'franchising.html', url: SITE + '/franchising',

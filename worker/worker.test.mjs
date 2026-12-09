@@ -176,11 +176,11 @@ test("40 min use (2 × 30 min) → captures 2€ from the hold, 8€ released, n
   assert.equal(S.offSession.length, 0);
 });
 
-test("returned within 8 min (ejection not taken / pulled back) → pays nothing", async () => {
+test("returned within 60 s (ejection not taken / pulled back) → pays nothing", async () => {
   reset(); const env = makeEnv();
   const { orderId, piId } = await payAndEject(env);
   S.orders.T1.borrowTime = "x";
-  advance(6 * 60); returnNow();
+  advance(50); returnNow();
   await tick(env);
   const st = await state(env, orderId);
   assert.equal(st.state, "ended");
@@ -389,13 +389,13 @@ test("promo: 2€ flat for any duration, 10€ hold, 8€ released", async () =>
   } finally { clock = saved; }
 });
 
-test("promo: returned within 8 min (failed ejection) still free", async () => {
+test("promo: returned within 60 s (failed ejection) still free", async () => {
   const saved = clock; clock = Date.UTC(2026, 11, 3, 12, 0, 0);
   try {
     reset(); const env = makeEnv();
     const { orderId, piId } = await payAndEject(env);
     S.orders.T1.borrowTime = "x";
-    advance(5 * 60); returnNow();
+    advance(45); returnNow();
     await tick(env);
     assert.equal((await state(env, orderId)).priceCents, 0);
     assert.equal(S.pis[piId].status, "canceled");
@@ -811,7 +811,7 @@ test("v6.1: hold release that fails keeps the rental open and retries", async ()
   reset(); const env = makeEnv();
   const { orderId, piId } = await payAndEject(env);
   S.orders.T1.borrowTime = "x";
-  advance(5 * 60); returnNow();
+  advance(40); returnNow();
   S.failCancel = true;
   await tick(env);
   assert.equal((await state(env, orderId)).state, "active");
