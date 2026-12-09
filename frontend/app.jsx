@@ -956,6 +956,7 @@ function HowItWorks({ accent, lang, bare }) {
 // Energy animation: a green light runs through GOAT from G to T, jumps the
 // divider and powers up "Goat Spaces" (one 4 s loop; off for reduced motion).
 const BRAND_CSS = `
+.gl-ch>span::before{content:attr(data-c)}
 .gl-run{color:transparent;-webkit-background-clip:text;background-clip:text;background-size:300% 100%;background-position:100% 0;
   background-image:linear-gradient(90deg,#111 0%,#111 37%,#1f6e35 46%,#2B9A48 52%,#B5F5C2 55%,#111 58%,#111 100%);}
 .gl-goat{animation:glGoat 4s linear infinite}
@@ -971,14 +972,15 @@ function BrandLogo({ size = 20, color = '#111', still = false }) {
   const font = '"Montserrat", system-ui, sans-serif';
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 11, whiteSpace: 'nowrap', color }} aria-label="GOAT Charge | Goat Spaces">
-      {!still && <style>{BRAND_CSS}</style>}
+      <style>{still ? '.gl-ch>span::before{content:attr(data-c)}' : BRAND_CSS}</style>
       {/* GOAT and Charge form one block of equal width; the divider matches its height */}
       <span style={{ display: 'inline-flex', alignItems: 'stretch', gap: 11 }}>
         <span style={{ display: 'inline-flex', flexDirection: 'column', fontFamily: font, lineHeight: 1 }}>
           <span className={still ? undefined : "gl-run gl-goat"} style={{ fontSize: size * 1.35, fontWeight: 800, letterSpacing: '-0.02em', marginLeft: '-0.04em' }}>GOAT</span>
-          <span aria-hidden="true" style={{ display: 'flex', justifyContent: 'space-between', fontSize: size * 0.64, fontWeight: 600, marginTop: size * 0.12 }}>
-            {'Charge'.split('').map((c, i) => <span key={i}>{c}</span>)}
+          <span className="gl-ch" aria-hidden="true" style={{ display: 'flex', justifyContent: 'space-between', fontSize: size * 0.64, fontWeight: 600, marginTop: size * 0.12 }}>
+            {'Charge'.split('').map((c, i) => <span key={i} data-c={c} />)}
           </span>
+          <span style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap' }}> Charge</span>
         </span>
         <span className={still ? undefined : "gl-bar"} style={{ width: 1.5, borderRadius: 2, background: color === '#111' ? 'rgba(17,17,17,0.22)' : 'rgba(255,255,255,0.3)' }} />
       </span>
@@ -2953,6 +2955,7 @@ function FranchiseVis({ lang }) {
 // /franchising: franchise landing page in the same style as the home page.
 function FranchisePage({ lang, setLang }) {
   const L = (pt, es, en) => L3(lang, pt, es, en);
+  React.useEffect(() => { document.title = L('Franchising de powerbanks · GOAT Charge', 'Franquicia de powerbanks · GOAT Charge', 'Powerbank franchise · GOAT Charge'); }, [lang]);
   const eur = (n) => lang !== 'en' ? n.toLocaleString('pt-PT') + ' €' : '€' + n.toLocaleString('en');
   const ico = bhIco, I = BH_I;
   const stats = [
@@ -3105,6 +3108,7 @@ function FranchisePage({ lang, setLang }) {
 
 function BrandHome({ lang, setLang }) {
   const L = (pt, es, en) => L3(lang, pt, es, en);
+  React.useEffect(() => { document.title = L('GOAT Charge · Aluguer de powerbanks em Portugal', 'GOAT Charge · Alquiler de powerbanks en Portugal', 'GOAT Charge · Powerbank rental in Portugal'); }, [lang]);
   const eur = (n) => lang !== 'en' ? n.toFixed(2).replace('.', ',') + ' €' : '€' + n.toFixed(2);
   const MAIL = 'mailto:goatenergypartners@gmail.com';
   const ico = bhIco, I = BH_I;

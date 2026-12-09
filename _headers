@@ -5,9 +5,16 @@
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
 
-# Long-cache the main HTML for a day, the bundler stamps a hash
+# Main HTML: short cache so new versions show up within minutes
 /index.html
   Cache-Control: public, max-age=300, must-revalidate
+
+/franchising
+  Cache-Control: public, max-age=300, must-revalidate
+
+# Station QR links are for renting, not for search results
+/s/*
+  X-Robots-Tag: noindex
 
 # Partner dashboard: private, never cached
 /painel
