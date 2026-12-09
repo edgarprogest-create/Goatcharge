@@ -99,6 +99,11 @@ const promoAt = (ts) => ts < PROMO_UNTIL;
 const depositNow = () => (promoAt(nowSec()) ? PROMO_DEPOSIT_CENTS : DEPOSIT_CENTS);
 // Card holds expire after 7 days: close unreturned rentals before that.
 const LOST_AFTER_SEC      = 6 * 86400;
+// v5.8: if Bajie said OK but the powerbank didn't come out, ask the machine
+// once more after EJECT_RETRY_AFTER_SEC (the app polls /rental/:id meanwhile).
+const EJECT_RETRY_AFTER_SEC = 30;
+const EJECT_MAX_TRIES       = 2;
+const WORKER_ORIGIN         = "https://worker.goatcharge.com";
 
 // Cron: charge again this many seconds after the last charge.
 // (Set to 3600 for real hourly. Keep some slack in case cron drifts.)
@@ -540,6 +545,65 @@ async function orderDetail(env, tradeNo) {
   return r.data?.code === 0 ? r.data.data : null;
 }
 
+// Every Bajie order made for this rental (first try + retries).
+const tradeNosOf = (r) => [...new Set([...(r.tries || []).map(t => t.tradeNo), r.tradeNo].filter(Boolean))];
+
+async function rentOrder(env, orderId, deviceId, origin = WORKER_ORIGIN) {
+  const k  = await callbackToken(env, orderId);
+  const cb = `${origin}/webhook/bajie-rent?orderId=${encodeURIComponent(orderId)}&k=${k}`;
+  const qs = `deviceId=${encodeURIComponent(deviceId)}&callbackURL=${encodeURIComponent(cb)}`;
+  return await bajieCall(env, `/rent/order/create?${qs}`, { method: "POST" });
+}
+
+// Did a powerbank actually come out for this rental? Checks every try.
+// If an earlier try ejected late, that's the order the customer holds.
+async function confirmBorrow(env, r) {
+  const borrowed = [];
+  for (const t of tradeNosOf(r)) {
+    const d = await orderDetail(env, t);
+    if (d?.borrowTime) borrowed.push(t);
+  }
+  if (!borrowed.length) return false;
+  let changed = false;
+  if (!r.borrowConfirmed) { r.borrowConfirmed = true; changed = true; }
+  if (!borrowed.includes(r.tradeNo)) { r.tradeNo = borrowed[0]; changed = true; }
+  if (borrowed.length > 1 && !r.alertedDouble) {
+    r.alertedDouble = true; changed = true;
+    await alert(env, "double_eject", { orderId: r.orderId, deviceId: r.deviceId, tradeNos: borrowed });
+  }
+  if (changed) await saveRental(env, r);
+  return true;
+}
+
+// Called while the customer waits (app polling). After 30 s without the
+// powerbank leaving, ask the machine once more. Money is untouched: it's
+// still one hold, captured only for the time actually used.
+async function maybeRetryEject(env, r) {
+  if (r.borrowConfirmed || !r.deviceId || !r.tradeNo) return;
+  const tries = r.tries?.length ? r.tries : [{ tradeNo: r.tradeNo, ts: r.startTs }];
+  const last = tries[tries.length - 1];
+  // Ask Bajie at most every 10 s (the app polls more often than that).
+  if (nowSec() - (r.lastCheckTs || 0) >= 10 || nowSec() - last.ts >= EJECT_RETRY_AFTER_SEC) {
+    r.lastCheckTs = nowSec();
+    if (await confirmBorrow(env, r)) return;
+    await saveRental(env, r);
+  }
+  if (nowSec() - last.ts < EJECT_RETRY_AFTER_SEC) return;
+  if (tries.length >= EJECT_MAX_TRIES) return;               // the cron fails it at 10 min
+  const lock = `retry:${r.orderId}`;
+  if (await env.RENTALS.get(lock)) return;                   // another poll is already on it
+  await env.RENTALS.put(lock, "1", { expirationTtl: 60 });
+  const res = await rentOrder(env, r.orderId, r.deviceId, r.cbOrigin || WORKER_ORIGIN);
+  const code = res.data?.code;
+  const tradeNo = res.data?.data?.tradeNo || null;
+  console.log("eject retry →", r.orderId, res.status, JSON.stringify(res.data));
+  r.tries = [...tries, { tradeNo, ts: nowSec(), code: code ?? res.status }];
+  if ((code === 0 || code === "0") && tradeNo) r.tradeNo = tradeNo;
+  r.ejectRetried = true;
+  await saveRental(env, r);
+  await alert(env, "eject_retry", { orderId: r.orderId, deviceId: r.deviceId, firstTradeNo: last.tradeNo, newTradeNo: tradeNo, bajieCode: code ?? null });
+}
+
 async function savePending(env, rec) {
   await env.RENTALS.put(`pending:${rec.orderId}`, JSON.stringify(rec));
 }
@@ -569,6 +633,7 @@ async function startRental(env, orderId, tradeNo, borrowTime, piObj) {
     deviceId: pi.metadata?.deviceId || null, tradeNo: tradeNo || null,
     startTs, lastChargeTs: startTs, chargedCents: 0, depositCents: holdCents, currency: "eur",
     holdOpen: true, holdCents,
+    tries: tradeNo ? [{ tradeNo, ts: nowTs }] : [], borrowConfirmed: !!bt,
   });
   try { await devlogPut(env, pi.metadata?.deviceId, orderId, { st: "active", s: startTs, e: null, c: 0, lost: false }); }
   catch (e) { console.log("devlog write failed →", orderId, String(e)); }
@@ -758,11 +823,17 @@ async function tick(env) {
       }
       continue;
     }
+    // Retried rental: make sure we follow the order the customer actually holds.
+    if (!r.borrowConfirmed && tradeNosOf(r).length > 1) await confirmBorrow(env, r);
     const d = await orderDetail(env, r.tradeNo);
     if (!d) { console.log("Bajie unreachable, skip billing →", r.orderId); continue; }
     if (d.returnTime) { await endRental(env, r.orderId, d); summary.ended++; continue; }
-    // Powerbank never left the cabinet → cancel and refund.
-    if (!d.borrowTime && now - r.startTs > 600) { await failRental(env, r.orderId, "not_taken"); summary.ended++; continue; }
+    // Powerbank never left the cabinet (on any try) → cancel and refund.
+    if (!d.borrowTime && now - r.startTs > 600) {
+      if (tradeNosOf(r).length > 1 && await confirmBorrow(env, r)) continue;  // an earlier try ejected late
+      await failRental(env, r.orderId, "not_taken"); summary.ended++; continue;
+    }
+    if (d.borrowTime && !r.borrowConfirmed) { r.borrowConfirmed = true; await saveRental(env, r); }
     // Not returned after 6 days (the card hold expires at 7): charge the 20€
     // cap and close the rental, flagged as lost.
     if (now - r.startTs > LOST_AFTER_SEC) {
@@ -796,7 +867,7 @@ export default {
     if (p === "") p = "/";
 
     if (p === "/" && req.method === "GET")
-      return json({ ok: true, name: "goatcharge-api", version: "5.7" });
+      return json({ ok: true, name: "goatcharge-api", version: "5.8" });
 
     if (p === "/status" && req.method === "GET")
       return json({
@@ -894,7 +965,11 @@ export default {
           deviceId: h.deviceId, returnCabinet: h.returnCabinet || null,
           depositCents: h.depositCents || DEPOSIT_CENTS });
         const r = await loadRental(env, orderId);
+        if (r && !r.borrowConfirmed && env.BAJIE_ACCOUNT) {
+          try { await maybeRetryEject(env, r); } catch (e) { console.log("retry check failed →", orderId, String(e)); }
+        }
         if (r) return json({ ...base, state: "active", startTs: r.startTs, deviceId: r.deviceId,
+          ejectConfirmed: !!r.borrowConfirmed, ejectRetried: !!r.ejectRetried,
           priceCents: finalPrice(r.startTs, nowSec()), chargedCents: coveredCents(r),
           depositCents: r.depositCents || DEPOSIT_CENTS, promo: promoAt(r.startTs),
           paymentProblem: !!r.lastFailTs });
@@ -1002,10 +1077,7 @@ export default {
             await env.RENTALS.put(lockKey, "1", { expirationTtl: 7 * 86400 });
             await savePending(env, { orderId, deviceId: md.deviceId, tradeNo: null, createdTs: nowSec() });
 
-            const k  = await callbackToken(env, orderId);
-            const cb = `${url.origin}/webhook/bajie-rent?orderId=${encodeURIComponent(orderId)}&k=${k}`;
-            const qs = `deviceId=${encodeURIComponent(md.deviceId)}&callbackURL=${encodeURIComponent(cb)}`;
-            const r = await bajieCall(env, `/rent/order/create?${qs}`, { method: "POST" });
+            const r = await rentOrder(env, orderId, md.deviceId, url.origin);
             console.log("Bajie rent →", orderId, r.status, JSON.stringify(r.data));
             const code = r.data?.code;
             const tradeNo = r.data?.data?.tradeNo || null;
@@ -1054,10 +1126,25 @@ export default {
           }
           await startRental(env, orderId, tradeNo);
           // Rental may have started without a tradeNo (timeout path) → store it now.
+          // With retries, the order that reports "borrowed" is the one the customer holds.
           const r = await loadRental(env, orderId);
-          if (r && !r.tradeNo && tradeNo) { r.tradeNo = tradeNo; await saveRental(env, r); }
+          if (r && tradeNo && (r.tradeNo !== tradeNo || !r.borrowConfirmed)) {
+            r.tradeNo = tradeNo; r.borrowConfirmed = true;
+            if (!tradeNosOf(r).includes(tradeNo)) r.tries = [...(r.tries || []), { tradeNo, ts: nowSec() }];
+            await saveRental(env, r);
+          }
         }
-        if (status === "0") await failRental(env, orderId, "eject_failed");
+        if (status === "0") {
+          const r = await loadRental(env, orderId);
+          if (r && tradeNo && r.tradeNo && r.tradeNo !== tradeNo) {
+            console.log("old try failed, newer try in progress → ignore", orderId, tradeNo);
+          } else if (r && !r.borrowConfirmed && (r.tries?.length || 1) < EJECT_MAX_TRIES) {
+            if (r.tries?.length) r.tries[r.tries.length - 1].ts = 0;   // retry now
+            await maybeRetryEject(env, r);
+          } else {
+            await failRental(env, orderId, "eject_failed");
+          }
+        }
         if (status === "2") {
           const d = tradeNo ? await orderDetail(env, tradeNo) : null;
           await endRental(env, orderId, { ...(d || {}), tradeNo });
