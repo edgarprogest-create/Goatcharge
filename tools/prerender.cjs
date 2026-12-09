@@ -49,6 +49,8 @@ const ORG = {
   foundingLocation: { '@type': 'Place', name: 'Portugal' },
   areaServed: ['Portugal', 'Europe'],
   email: 'goatenergypartners@gmail.com',
+  telephone: '+351 916 488 599',
+  contactPoint: [{ '@type': 'ContactPoint', contactType: 'sales', telephone: '+351 916 488 599', email: 'goatenergypartners@gmail.com', availableLanguage: ['Portuguese', 'Spanish', 'English'] }],
   address: { '@type': 'PostalAddress', streetAddress: 'Apartado 003517, EC Bonfim', postalCode: '4300-999', addressLocality: 'Porto', addressCountry: 'PT' },
   knowsAbout: ['aluguer de powerbanks', 'powerbank sharing', 'carregamento de telemóveis', 'franchising de powerbanks'],
 };
