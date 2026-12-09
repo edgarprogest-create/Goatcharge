@@ -754,8 +754,8 @@ function TopBar({ onBack, step, accent, lang }) {
         {step === 0 && null}
         {step >= 1 && step <= 4 &&
         <div style={{ display: 'flex', gap: 4 }}>
-            {[0, 1, 2, 3].map((i) => {
-            const bookingIdx = step - 1;
+            {[0, 1].map((i) => {
+            const bookingIdx = step >= 4 ? 1 : 0;
             return (
               <div key={i} style={{
                 width: i === bookingIdx ? 16 : 6, height: 6, borderRadius: 99,
@@ -833,6 +833,162 @@ function CTAButton({ accent, onClick, label, sub, disabled, busy, leadIcon }) {
       }
     </button>);
 
+}
+
+
+// ── Screen 1 (v2): one screen to rent — price, Apple/Google Pay, card, how it works ──
+const RENT_STR = {
+  pt: { title: ['Aluga uma powerbank', 'em segundos.'], per: 'por hora', free: 'Primeiros 8 min grátis',
+        cap: 'Máximo 20 € por aluguer', hold: 'Reserva no cartão (não é cobrança)', card: 'Pagar com cartão',
+        or: 'ou', wallet: 'Pagamento rápido', terms: ['Ao pagar aceitas os ', 'Termos e Privacidade', '.'],
+        how: 'Como funciona', loading: 'A preparar o pagamento…',
+        slides: [['Paga num toque', 'Google Pay, Apple Pay ou cartão. Reservamos 5 € e cobramos só o tempo usado.'],
+                 ['A powerbank sai', 'A máquina solta uma powerbank carregada. Tira-a da ranhura que acender.'],
+                 ['Carrega onde quiseres', 'Cabos USB-C e Lightning incorporados. Leva-a contigo.'],
+                 ['Devolve e pronto', 'Volta a pô-la numa ranhura livre da máquina. O resto da reserva é libertado.']] },
+  en: { title: ['Rent a powerbank', 'in seconds.'], per: 'per hour', free: 'First 8 min free',
+        cap: 'Never more than €20 per rental', hold: 'Card hold (not a charge)', card: 'Pay with card',
+        or: 'or', wallet: 'Quick pay', terms: ['By paying you accept the ', 'Terms & Privacy', '.'],
+        how: 'How it works', loading: 'Preparing payment…',
+        slides: [['Pay in one tap', 'Google Pay, Apple Pay or card. We hold €5 and only charge the time used.'],
+                 ['The powerbank pops out', 'The machine releases a charged powerbank. Take it from the lit slot.'],
+                 ['Charge anywhere', 'Built-in USB-C and Lightning cables. Take it with you.'],
+                 ['Return it, done', 'Put it back in any free slot. The rest of the hold is released.']] },
+  es: { title: ['Alquila una powerbank', 'en segundos.'], per: 'por hora', free: 'Primeros 8 min gratis',
+        cap: 'Máximo 20 € por alquiler', hold: 'Reserva en la tarjeta (no es un cobro)', card: 'Pagar con tarjeta',
+        or: 'o', wallet: 'Pago rápido', terms: ['Al pagar aceptas los ', 'Términos y Privacidad', '.'],
+        how: 'Cómo funciona', loading: 'Preparando el pago…',
+        slides: [['Paga con un toque', 'Google Pay, Apple Pay o tarjeta. Reservamos 5 € y cobramos solo el tiempo usado.'],
+                 ['Sale la powerbank', 'La máquina suelta una powerbank cargada. Cógela de la ranura que se ilumine.'],
+                 ['Carga donde quieras', 'Cables USB-C y Lightning incorporados. Llévala contigo.'],
+                 ['Devuélvela y listo', 'Ponla en cualquier ranura libre. El resto de la reserva se libera.']] },
+};
+
+// Apple Pay / Google Pay buttons (Stripe Express Checkout Element). Shows
+// nothing if the phone has no wallet. On success the PaymentIntent is on hold
+// (requires_capture) and the Worker webhook releases the powerbank.
+function ExpressPay({ flow, lang, onSuccess, onAvailable, onError }) {
+  const ref = React.useRef(null);
+  React.useEffect(() => {
+    if (!flow || !flow.clientSecret || typeof window.Stripe !== 'function') return;
+    const stripe = window.__goatStripe || (window.__goatStripe = window.Stripe(STRIPE_PUBLISHABLE_KEY));
+    const elements = stripe.elements({ clientSecret: flow.clientSecret, locale: lang === 'en' ? 'en' : lang });
+    const ece = elements.create('expressCheckout', {
+      buttonHeight: 52,
+      buttonTheme: { applePay: 'white', googlePay: 'white' },
+      buttonType: { applePay: 'plain', googlePay: 'plain' },
+      paymentMethods: { applePay: 'auto', googlePay: 'auto', link: 'never', paypal: 'never', amazonPay: 'never', klarna: 'never' },
+      layout: { maxColumns: 2, maxRows: 1, overflow: 'never' },
+    });
+    ece.on('ready', (e) => onAvailable(!!(e.availablePaymentMethods && (e.availablePaymentMethods.applePay || e.availablePaymentMethods.googlePay))));
+    ece.on('confirm', async () => {
+      const qr = (new URL(window.location.href)).searchParams.get('s') || flow.qr || localStorage.getItem('goat_last_qr') || '';
+      const res = await stripe.confirmPayment({
+        elements,
+        confirmParams: { return_url: window.location.origin + window.location.pathname + '?s=' + encodeURIComponent(qr) },
+        redirect: 'if_required',
+      });
+      if (res.error) onError(res.error.message || 'payment_failed');
+      else onSuccess(res.paymentIntent);
+    });
+    ece.mount(ref.current);
+    return () => { try { ece.unmount(); } catch (e) {} };
+  }, [flow && flow.clientSecret]);
+  return <div ref={ref} />;
+}
+
+function HowItWorks({ accent, lang }) {
+  const R = RENT_STR[lang] || RENT_STR.pt;
+  const [i, setI] = React.useState(0);
+  const n = R.slides.length;
+  const go = (d) => setI((i + d + n) % n);
+  const icons = [
+    <path d="M3 7h18v10H3z M3 11h18" />,
+    <><rect x="7" y="2" width="10" height="20" rx="2" /><path d="M12 6v6 M9 9l3 3 3-3" /></>,
+    <><rect x="8" y="3" width="8" height="14" rx="2" /><path d="M12 17v4" /><path d="M11 9l-1 3h4l-1 3" /></>,
+    <><path d="M4 12a8 8 0 1 0 3-6.2" /><path d="M4 4v4h4" /></>,
+  ];
+  const arrow = (d) => (
+    <button onClick={() => go(d)} aria-label={d < 0 ? 'Anterior' : 'Seguinte'} style={{
+      width: 40, height: 40, borderRadius: 99, flexShrink: 0, cursor: 'pointer',
+      background: 'rgba(244,242,233,0.06)', border: `1px solid ${PAL.line2}`, color: PAL.bone,
+      display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d={d < 0 ? 'M15 5 L8 12 L15 19' : 'M9 5 L16 12 L9 19'} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+    </button>);
+  return (
+    <div style={{ marginTop: 22 }}>
+      <div style={{ fontSize: 18, fontWeight: 600, letterSpacing: '-0.02em', textAlign: 'center', marginBottom: 12 }}>{R.how}</div>
+      <div style={{ background: 'rgba(244,242,233,0.04)', border: `1px solid ${PAL.line}`, borderRadius: 22, padding: '18px 12px 14px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          {arrow(-1)}
+          <div style={{ flex: 1, textAlign: 'center', minHeight: 132 }} aria-live="polite">
+            <div style={{ width: 56, height: 56, borderRadius: 18, margin: '0 auto 12px', background: `${accent}1A`,
+              display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke={accent} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{icons[i]}</svg>
+            </div>
+            <Mono style={{ display: 'block', marginBottom: 6, color: accent }}>{String(i + 1).padStart(2, '0')} / {String(n).padStart(2, '0')}</Mono>
+            <div style={{ fontSize: 16, fontWeight: 600, letterSpacing: '-0.01em', marginBottom: 6 }}>{R.slides[i][0]}</div>
+            <div style={{ fontSize: 13, color: PAL.bone2, lineHeight: 1.5 }}>{R.slides[i][1].replace(/5 €|€5/, depStr(lang))}</div>
+          </div>
+          {arrow(1)}
+        </div>
+        <div style={{ display: 'flex', justifyContent: 'center', gap: 6, marginTop: 12 }}>
+          {R.slides.map((_, k) => (
+            <button key={k} onClick={() => setI(k)} aria-label={String(k + 1)} style={{
+              width: k === i ? 16 : 6, height: 6, borderRadius: 99, border: 0, padding: 0, cursor: 'pointer',
+              background: k === i ? accent : 'rgba(244,242,233,0.18)', transition: 'all 200ms' }} />))}
+        </div>
+      </div>
+    </div>);
+}
+
+function ScreenRent({ accent, t, lang, setLang, active, flow, loadingFlow, onCard, onWalletSuccess, onWalletError, cardBusy }) {
+  const R = RENT_STR[lang] || RENT_STR.pt;
+  const [wallet, setWallet] = React.useState(null);   // null = checking, true/false
+  const price = lang !== 'en' ? '2,00' : '2.00';
+  return (
+    <div style={{ height: '100%', display: 'flex', flexDirection: 'column', color: PAL.bone, fontFamily: '"Space Grotesk", system-ui' }}>
+      <div style={{ flex: 1, overflowY: 'auto', padding: '4px 22px 30px' }}>
+        <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 6 }}><LangSwitcher lang={lang} setLang={setLang} /></div>
+        <div style={{ fontSize: 26, fontWeight: 500, letterSpacing: '-0.025em', lineHeight: 1.1, marginBottom: 16 }}>
+          {R.title[0]}<br />{R.title[1]}
+        </div>
+
+        {/* price card */}
+        <div style={{ background: PAL.ink2, border: `1px solid ${PAL.line}`, borderRadius: 22, padding: '16px 18px' }}>
+          <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
+            <Display size={52} weight={500}>{price}</Display>
+            <span style={{ fontSize: 20, color: PAL.bone2 }}>€</span>
+            <Mono style={{ marginLeft: 2 }}>{t.perHour || R.per}</Mono>
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginTop: 12, paddingTop: 12, borderTop: `1px solid ${PAL.line}`, fontSize: 13, color: PAL.bone2 }}>
+            <span>✓ {R.free}</span>
+            {!PROMO && <span>✓ {R.cap}</span>}
+            <span style={{ display: 'flex', justifyContent: 'space-between', gap: 10 }}><span>✓ {R.hold}</span><span style={{ color: PAL.bone, whiteSpace: 'nowrap' }}>{depStr(lang)}</span></span>
+          </div>
+        </div>
+
+        {/* payment */}
+        <div style={{ marginTop: 16 }}>
+          {loadingFlow && !flow && (
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, padding: '16px 0', color: PAL.bone3 }}>
+              <Spinner color={accent} size={18} /><Mono>{R.loading}</Mono>
+            </div>)}
+          {active && flow && (
+            <div style={{ display: wallet === false ? 'none' : 'block', marginBottom: 10 }}>
+              <ExpressPay flow={flow} lang={lang} onSuccess={onWalletSuccess} onError={onWalletError} onAvailable={setWallet} />
+              {wallet && <div style={{ textAlign: 'center', margin: '10px 0 0' }}><Mono style={{ color: PAL.bone3 }}>{R.or}</Mono></div>}
+            </div>)}
+          <CTAButton accent={accent} onClick={onCard} busy={cardBusy} label={R.card}
+            leadIcon={<svg width="20" height="20" viewBox="0 0 24 24" fill="none"><rect x="3" y="6" width="18" height="13" rx="2" stroke={PAL.ink} strokeWidth="2" /><path d="M3 10h18" stroke={PAL.ink} strokeWidth="2" /></svg>} />
+          <div style={{ textAlign: 'center', fontSize: 11.5, color: PAL.bone3, marginTop: 12, lineHeight: 1.5 }}>
+            {R.terms[0]}<a href="/legal" target="_blank" rel="noopener" style={{ color: PAL.bone2 }}>{R.terms[1]}</a>{R.terms[2]}
+          </div>
+        </div>
+
+        <HowItWorks accent={accent} lang={lang} />
+      </div>
+    </div>);
 }
 
 // ── Screen 1: scan / found ───────────────────────────────────
@@ -2563,7 +2719,7 @@ function App() {
   const [rental, setRental] = React.useState(null);
   const restoredRef = React.useRef(!!order && !route.paid);
 
-  const [step, setStep] = React.useState(() => order ? 4 : route.paid ? 3 : 0);
+  const [step, setStep] = React.useState(() => order ? 4 : route.paid ? 1 : 0);
   const [agreed, setAgreed] = React.useState(false);
   const [plan, setPlan] = React.useState('hourly');
   const [notif, setNotif] = React.useState({ time: false, balance: false, ret: false, live: false });
@@ -2648,10 +2804,24 @@ function App() {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ qr: payQR, plan: plan === 'daily' ? '24h' : '1h', lang }),
   }).then(async (r) => ({ ok: r.ok, data: await r.json() }));
+  // v2: the rent screen (step 1) shows Apple/Google Pay right away, so the
+  // PaymentIntent is created as soon as the customer lands on it.
+  const [walletFlow, setWalletFlow] = React.useState(null);
+  const [loadingFlow, setLoadingFlow] = React.useState(false);
   React.useEffect(() => {
-    if (step === 2 && !prefetchRef.current) {
-      prefetchRef.current = startCheckout().catch(() => null);
+    if (step === 1 && !prefetchRef.current && !walletFlow) {
+      setLoadingFlow(true);
       try { if (typeof window.Stripe === 'function' && !window.__goatStripe) window.__goatStripe = window.Stripe(STRIPE_PUBLISHABLE_KEY); } catch (e) {}
+      prefetchRef.current = startCheckout().catch(() => null);
+      prefetchRef.current.then((res) => {
+        setLoadingFlow(false);
+        if (res && res.ok && res.data && res.data.clientSecret) {
+          setWalletFlow(res.data);
+          saveOrder({ orderId: res.data.orderId, qr: payQR, ts: Date.now(), paid: false });
+        } else if (res && res.data && res.data.error) {
+          setStripeError(res.data.error);
+        }
+      });
     }
   }, [step]);
 
@@ -2659,8 +2829,7 @@ function App() {
     setPaying(true);
     setStripeError(null);
     try {
-      let res = prefetchRef.current ? await prefetchRef.current : null;
-      prefetchRef.current = null;
+      let res = walletFlow ? { ok: true, data: walletFlow } : (prefetchRef.current ? await prefetchRef.current : null);
       if (!res || !res.ok || !res.data?.clientSecret) res = await startCheckout();
       const data = res.data;
       if (!res.ok || !data.clientSecret) {
@@ -2703,6 +2872,7 @@ function App() {
   };
   const restart = () => {
     clearOrder(); setOrder(null); setRental(null); restoredRef.current = false;
+    prefetchRef.current = null; setWalletFlow(null);
     setAgreed(false); setPaying(false);
     setSessionStartMs(null); setSessionEndMs(null);
     goto(0);
@@ -2742,25 +2912,12 @@ function App() {
         <div style={{ flex: 1, position: 'relative', overflow: 'hidden' }}>
           <SlidingTrack step={step} count={7}>
             <PanelWrap><ScreenIntro accent={accent} next={next} t={t} lang={lang} setLang={setLang} cabinet={cabinet} demoMode={demoMode} cabStatus={cabStatus} /></PanelWrap>
-            <PanelWrap><ScreenScan accent={accent} next={next} t={t} lang={lang} setLang={setLang} plan={plan} setPlan={setPlan} light={false} toggleTheme={() => {}} /></PanelWrap>
             <PanelWrap>
-              <ScreenTerms accent={accent} next={next} t={t} lang={lang}
-                agreed={agreed} setAgreed={setAgreed}
-                notif={notif} setNotif={setNotif}
-                livePhone={livePhone} setLivePhone={setLivePhone} />
-            </PanelWrap>
-            <PanelWrap>
-              <ScreenPay accent={accent} next={paying ? null : goPay} t={t} lang={lang}
-                demoMode={demoMode}
-                method={method} setMethod={setMethod}
-                mb={{ phone: mbPhone, setPhone: (v) => setMbPhone(v.replace(/[^\\d ]/g, '').slice(0, 11)) }}
-                card={{
-                  num: cardNum, setNum: (v) => setCardNum(fmtCard(v)),
-                  exp: cardExp, setExp: (v) => setCardExp(fmtExp(v)),
-                  cvv: cardCvv, setCvv: (v) => setCardCvv(v.replace(/\\D/g, '').slice(0, 3)),
-                  name: cardName, setName: setCardName
-                }} />
-              {paying && !stripeFlow && <PayingOverlay accent={accent} t={t} />}
+              <ScreenRent accent={accent} t={t} lang={lang} setLang={setLang} active={step === 1}
+                flow={walletFlow} loadingFlow={loadingFlow} cardBusy={paying && !stripeFlow}
+                onCard={paying ? null : goPay}
+                onWalletSuccess={onStripeSuccess}
+                onWalletError={(m) => setStripeError(m)} />
               {stripeFlow && (
                 <StripePayOverlay
                   accent={accent}
@@ -2779,6 +2936,8 @@ function App() {
                 />
               )}
             </PanelWrap>
+            <PanelWrap>{null}</PanelWrap>
+            <PanelWrap>{null}</PanelWrap>
             <PanelWrap><ScreenSuccess accent={accent} restart={restart} onGoToLive={goToLiveSession} t={t} lang={lang} demoMode={demoMode} rental={rental} /></PanelWrap>
             <PanelWrap>
               <ScreenLive accent={accent} t={t} lang={lang}
