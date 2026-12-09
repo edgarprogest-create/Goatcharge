@@ -989,7 +989,7 @@ function ScreenRent({ accent, t, lang, setLang, active, flow, loadingFlow, onCar
       <div style={{ flex: 1, overflowY: 'auto', padding: 'calc(env(safe-area-inset-top, 0px) + 14px) 0 26px' }}>
         <div style={{ padding: '4px 22px 18px' }}><BrandLogo size={18} /></div>
         {/* grey product header */}
-        <div style={{ background: PAL.ink2, margin: '0 14px', borderRadius: 28, padding: '10px 20px 20px', position: 'relative' }}>
+        <div style={{ padding: '0 22px 6px', position: 'relative' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, paddingTop: 8 }}>
             <div style={{ fontSize: 24, fontWeight: 600, letterSpacing: '-0.03em', whiteSpace: 'nowrap' }}>Powerbank Goat</div>
             <LangSwitcher lang={lang} setLang={setLang} />
