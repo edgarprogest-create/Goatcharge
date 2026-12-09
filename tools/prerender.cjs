@@ -32,7 +32,7 @@ const PAGES = [
   {
     route: '/franchising', file: 'franchising.html', url: SITE + '/franchising',
     title: 'Franchising de powerbanks · GOAT Charge',
-    desc: 'Cria o teu próprio negócio de powerbanks com a GOAT Charge. Franchising a partir de 800 € por estação, com plataforma, pagamentos, equipa de IT e assistência 24h/7d incluídos.',
+    desc: 'Cria o teu próprio negócio de powerbanks com a GOAT Charge. Franchising a partir de 800 € por estação, com tecnologia presente em mais de 120 países, plataforma, pagamentos, equipa de IT e assistência 24h/7d incluídos.',
   },
 ];
 
