@@ -907,7 +907,7 @@ function ExpressPay({ flow, lang, onSuccess, onAvailable, onError }) {
   return <div ref={ref} />;
 }
 
-function HowItWorks({ accent, lang }) {
+function HowItWorks({ accent, lang, bare }) {
   const R = RENT_STR[lang] || RENT_STR.pt;
   const [i, setI] = React.useState(0);
   const n = R.slides.length;
@@ -926,8 +926,8 @@ function HowItWorks({ accent, lang }) {
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d={d < 0 ? 'M15 5 L8 12 L15 19' : 'M9 5 L16 12 L9 19'} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
     </button>);
   return (
-    <div style={{ marginTop: 34 }}>
-      <div style={{ fontSize: 18, fontWeight: 600, letterSpacing: '-0.02em', marginBottom: 12 }}>{R.how}</div>
+    <div style={{ marginTop: bare ? 0 : 34 }}>
+      {!bare && <div style={{ fontSize: 18, fontWeight: 600, letterSpacing: '-0.02em', marginBottom: 12 }}>{R.how}</div>}
       <div style={{ background: PAL.ink2, borderRadius: 22, padding: '18px 12px 14px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           {arrow(-1)}
@@ -979,79 +979,134 @@ function ScreenRent({ accent, t, lang, setLang, active, flow, loadingFlow, onCar
     [L('Máximo', 'Máximo', 'Maximum'), PROMO ? eur(2) : (lang !== 'en' ? '20 €' : '€20')],
     [L('Reserva', 'Reserva', 'Card hold'), depStr(lang)],
   ];
+  const [sheet, setSheet] = React.useState(null);   // 'how' | 'eco' | 'help' | null
+  const E = ECO_STR[lang] || ECO_STR.pt;
+  const tiles = [
+    ['how', R.how, <><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" /></>],
+    ['eco', L('Planeta', 'Planeta', 'Planet'), <path d="M12 3c4 4 6 7 6 10a6 6 0 0 1-12 0c0-3 2-6 6-10z" />],
+    ['help', L('Ajuda', 'Ayuda', 'Help'), <><path d="M4 6h16v12H4z" /><path d="M4 7l8 6 8-6" /></>],
+  ];
+  const sheetTitle = { how: R.how, eco: E.title, help: L('Ajuda e informação', 'Ayuda e información', 'Help & info') };
   return (
-    <div style={{ height: '100%', display: 'flex', flexDirection: 'column', color: PAL.bone, fontFamily: '"Inter", system-ui' }}>
-      <div style={{ flex: 1, overflowY: 'auto', padding: 'calc(env(safe-area-inset-top, 0px) + 14px) 0 26px' }}>
-        <div style={{ padding: '4px 22px 0', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+    <div style={{ height: '100%', position: 'relative', display: 'flex', flexDirection: 'column', color: PAL.bone, fontFamily: '"Inter", system-ui' }}>
+      <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', display: 'flex', flexDirection: 'column',
+        padding: 'calc(env(safe-area-inset-top, 0px) + 12px) 22px calc(env(safe-area-inset-bottom, 0px) + 16px)' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
           <BrandLogo size={17} />
           <LangSwitcher lang={lang} setLang={setLang} />
         </div>
 
-        <div style={{ padding: '26px 22px 0' }}>
-          {/* status */}
-          <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 8, fontSize: 12.5, color: PAL.bone3, whiteSpace: 'nowrap' }}>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '5px 10px', borderRadius: 99, fontWeight: 500,
-              background: offline ? 'rgba(209,67,67,0.08)' : 'rgba(43,154,72,0.09)', color: offline ? '#C0392B' : '#23803C' }}>
-              <span style={{ width: 7, height: 7, borderRadius: 99, background: offline ? '#D14343' : '#2B9A48' }} />
-              {offline ? L('Cabine indisponível', 'Estación no disponible', 'Cabinet unavailable') : L('Disponível', 'Disponible', 'Available')}
-            </span>
-            {cabinet && <span>{cabinet.id}</span>}
-          </div>
+        <div style={{ flex: 1, minHeight: 12, maxHeight: 40 }} />
 
-          {/* title */}
-          <div style={{ fontSize: 30, fontWeight: 700, letterSpacing: '-0.035em', lineHeight: 1.1, marginTop: 14 }}>Powerbank Goat</div>
-          <div style={{ fontSize: 14.5, color: PAL.bone2, lineHeight: 1.45, marginTop: 6 }}>
-            {L('Carrega o telemóvel onde estiveres. Devolve em qualquer Goat Space.', 'Carga el móvil donde estés. Devuélvela en cualquier Goat Space.', 'Charge your phone on the go. Return it at any Goat Space.')}
-          </div>
-
-          {/* price */}
-          <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginTop: 22 }}>
-            <span style={{ fontSize: 54, fontWeight: 700, letterSpacing: '-0.05em', lineHeight: 1 }}>{PROMO ? eur(2) : eur(1)}</span>
-            <span style={{ fontSize: 16, color: PAL.bone3, fontWeight: 500 }}>{PROMO ? L('/ aluguer', '/ alquiler', '/ rental') : '/ 30 min'}</span>
-          </div>
-
-          {/* key facts, one segmented strip */}
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', marginTop: 18, border: `1px solid ${PAL.line2}`, borderRadius: 18 }}>
-            {specs.map(([k, v], i) => (
-              <div key={k} style={{ padding: '12px 12px', borderLeft: i ? `1px solid ${PAL.line2}` : 0 }}>
-                <div style={{ fontSize: 15, fontWeight: 600, letterSpacing: '-0.01em' }}>{v}</div>
-                <div style={{ fontSize: 11.5, color: PAL.bone3, marginTop: 2 }}>{k}</div>
-              </div>))}
-          </div>
-          <div style={{ fontSize: 12.5, color: PAL.bone3, margin: '12px 0 18px', lineHeight: 1.45 }}>
-            {L('Cabos USB-C e Lightning incluídos. Só pagas o tempo que usares.', 'Cables USB-C y Lightning incluidos. Solo pagas el tiempo que uses.', 'USB-C and Lightning cables built in. You only pay for the time you use.')}
-          </div>
-
-          {loadingFlow && !flow && (
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, padding: '10px 0 14px', color: PAL.bone3 }}>
-              <Spinner color={PAL.bone} size={16} /><Mono>{R.loading}</Mono>
-            </div>)}
-          {active && flow && (
-            <div style={{ display: wallet === false ? 'none' : 'block', marginBottom: 10 }}>
-              <ExpressPay flow={flow} lang={lang} onSuccess={onWalletSuccess} onError={onWalletError} onAvailable={setWallet} />
-            </div>)}
-          {offline && (
-            <div style={{ fontSize: 13, color: '#C0392B', background: 'rgba(209,67,67,0.07)', borderRadius: 14, padding: '11px 14px', marginBottom: 10 }}>
-              {L('Esta cabine está sem ligação. Tenta daqui a pouco ou usa outra Goat Space.', 'Esta estación no tiene conexión. Inténtalo en un rato o usa otro Goat Space.', 'This cabinet is offline. Try again shortly or use another Goat Space.')}
-            </div>)}
-          <CTAButton accent={accent} onClick={offline ? null : onCard} disabled={offline} busy={cardBusy} label={wallet ? R.card : L('Alugar agora', 'Alquilar ahora', 'Rent now')} />
-          <div style={{ textAlign: 'center', fontSize: 11.5, color: PAL.bone3, marginTop: 12, lineHeight: 1.5 }}>
-            {R.terms[0]}<a href="/legal" target="_blank" rel="noopener" style={{ color: PAL.bone2 }}>{R.terms[1]}</a>{R.terms[2]}
-          </div>
-          <HowItWorks accent={accent} lang={lang} />
-          <EcoBenefits lang={lang} />
-
-          <a href="/parceiros" style={{ marginTop: 30, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12,
-            padding: '14px 16px', borderRadius: 16, textDecoration: 'none', color: PAL.bone, border: `1px solid ${PAL.line2}` }}>
-            <span style={{ fontSize: 14, fontWeight: 500 }}>{L('Queres uma Goat Space no teu negócio?', '¿Quieres un Goat Space en tu negocio?', 'Want a Goat Space at your venue?')}</span>
-            <span style={{ fontSize: 15 }}>→</span>
-          </a>
-          <div style={{ marginTop: 14, textAlign: 'center', fontSize: 12, color: PAL.bone3, lineHeight: 1.6 }}>
-            {L('Ajuda e faturas: ', 'Ayuda y facturas: ', 'Help & invoices: ')}
-            <a href="mailto:goatenergypartners@gmail.com" style={{ color: PAL.bone2 }}>goatenergypartners@gmail.com</a>
-          </div>
-          <LegalInfo accent={accent} lang={lang} />
+        {/* status */}
+        <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 8, fontSize: 12.5, color: PAL.bone3, whiteSpace: 'nowrap' }}>
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '5px 10px', borderRadius: 99, fontWeight: 500,
+            background: offline ? 'rgba(209,67,67,0.08)' : 'rgba(43,154,72,0.09)', color: offline ? '#C0392B' : '#23803C' }}>
+            <span style={{ width: 7, height: 7, borderRadius: 99, background: offline ? '#D14343' : '#2B9A48' }} />
+            {offline ? L('Cabine indisponível', 'Estación no disponible', 'Cabinet unavailable') : L('Disponível', 'Disponible', 'Available')}
+          </span>
+          <span>{cabinet ? cabinet.id + ' · ' : ''}USB-C · Lightning</span>
         </div>
+
+        {/* title */}
+        <div style={{ fontSize: 30, fontWeight: 700, letterSpacing: '-0.035em', lineHeight: 1.1, marginTop: 12 }}>Powerbank Goat</div>
+        <div style={{ fontSize: 14.5, color: PAL.bone2, lineHeight: 1.4, marginTop: 5 }}>
+          {L('Carrega onde estiveres. Devolve em qualquer Goat Space.', 'Carga donde estés. Devuélvela en cualquier Goat Space.', 'Charge on the go. Return it at any Goat Space.')}
+        </div>
+
+        {/* price */}
+        <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginTop: 18 }}>
+          <span style={{ fontSize: 52, fontWeight: 700, letterSpacing: '-0.05em', lineHeight: 1 }}>{PROMO ? eur(2) : eur(1)}</span>
+          <span style={{ fontSize: 16, color: PAL.bone3, fontWeight: 500 }}>{PROMO ? L('/ aluguer', '/ alquiler', '/ rental') : '/ 30 min'}</span>
+        </div>
+
+        {/* key facts */}
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', marginTop: 16, border: `1px solid ${PAL.line2}`, borderRadius: 18 }}>
+          {specs.map(([k, v], i) => (
+            <div key={k} style={{ padding: '11px 10px 11px 12px', whiteSpace: 'nowrap', borderLeft: i ? `1px solid ${PAL.line2}` : 0 }}>
+              <div style={{ fontSize: 15, fontWeight: 600, letterSpacing: '-0.01em' }}>{v}</div>
+              <div style={{ fontSize: 11, color: PAL.bone3, marginTop: 2 }}>{k}</div>
+            </div>))}
+        </div>
+
+        {/* more info opens in a sheet: no scrolling on this screen */}
+        <div style={{ display: 'flex', gap: 6, marginTop: 10 }}>
+          {tiles.map(([id, label, icon]) => (
+            <button key={id} onClick={() => setSheet(id)} style={{ flex: '1 1 auto', minHeight: 46, border: 0, borderRadius: 14, background: PAL.ink2, cursor: 'pointer',
+              display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, color: PAL.bone,
+              fontFamily: '"Inter", system-ui', fontSize: 13, fontWeight: 500, padding: '0 8px', whiteSpace: 'nowrap' }}>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={id === 'eco' ? '#2B9A48' : 'currentColor'} strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">{icon}</svg>
+              {label}
+            </button>))}
+        </div>
+
+        <div style={{ flex: 2, minHeight: 16 }} />
+
+        {loadingFlow && !flow && (
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, padding: '4px 0 10px', color: PAL.bone3 }}>
+            <Spinner color={PAL.bone} size={16} /><Mono>{R.loading}</Mono>
+          </div>)}
+        {active && flow && (
+          <div style={{ display: wallet === false ? 'none' : 'block', marginBottom: 10 }}>
+            <ExpressPay flow={flow} lang={lang} onSuccess={onWalletSuccess} onError={onWalletError} onAvailable={setWallet} />
+          </div>)}
+        {offline && (
+          <div style={{ fontSize: 13, color: '#C0392B', background: 'rgba(209,67,67,0.07)', borderRadius: 14, padding: '10px 14px', marginBottom: 10 }}>
+            {L('Esta cabine está sem ligação. Tenta daqui a pouco ou usa outra Goat Space.', 'Esta estación no tiene conexión. Inténtalo en un rato o usa otro Goat Space.', 'This cabinet is offline. Try again shortly or use another Goat Space.')}
+          </div>)}
+        <CTAButton accent={accent} onClick={offline ? null : onCard} disabled={offline} busy={cardBusy} label={wallet ? R.card : L('Alugar agora', 'Alquilar ahora', 'Rent now')} />
+        <div style={{ textAlign: 'center', fontSize: 11.5, color: PAL.bone3, marginTop: 10, lineHeight: 1.5 }}>
+          {R.terms[0]}<a href="/legal" target="_blank" rel="noopener" style={{ color: PAL.bone2 }}>{R.terms[1]}</a>{R.terms[2]}
+        </div>
+      </div>
+
+      <InfoSheet open={!!sheet} title={sheet ? sheetTitle[sheet] : ''} onClose={() => setSheet(null)}>
+        {sheet === 'how' && <HowItWorks accent={accent} lang={lang} bare />}
+        {sheet === 'eco' && <EcoBenefits lang={lang} bare />}
+        {sheet === 'help' && (
+          <div>
+            <a href="mailto:goatenergypartners@gmail.com" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12,
+              padding: '14px 16px', borderRadius: 16, textDecoration: 'none', color: PAL.bone, background: PAL.ink2 }}>
+              <span style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
+                <span style={{ fontSize: 14, fontWeight: 600 }}>{L('Ajuda e faturas', 'Ayuda y facturas', 'Help & invoices')}</span>
+                <span style={{ fontSize: 12.5, color: PAL.bone3, overflowWrap: 'anywhere' }}>goatenergypartners@gmail.com</span>
+              </span>
+              <span style={{ fontSize: 15 }}>→</span>
+            </a>
+            <a href="/parceiros" style={{ marginTop: 8, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12,
+              padding: '14px 16px', borderRadius: 16, textDecoration: 'none', color: PAL.bone, background: PAL.ink2 }}>
+              <span style={{ fontSize: 14, fontWeight: 600 }}>{L('Queres uma Goat Space no teu negócio?', '¿Quieres un Goat Space en tu negocio?', 'Want a Goat Space at your venue?')}</span>
+              <span style={{ fontSize: 15 }}>→</span>
+            </a>
+            <LegalInfo accent={accent} lang={lang} />
+          </div>)}
+      </InfoSheet>
+    </div>);
+}
+
+// Bottom sheet over the current screen (keeps screen 1 scroll-free).
+function InfoSheet({ open, title, onClose, children }) {
+  React.useEffect(() => {
+    if (!open) return;
+    const k = (e) => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k);
+  }, [open]);
+  return (
+    <div aria-hidden={!open} style={{ position: 'absolute', inset: 0, zIndex: 30, pointerEvents: open ? 'auto' : 'none' }}>
+      <div onClick={onClose} style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.32)', opacity: open ? 1 : 0, transition: 'opacity 220ms' }} />
+      <div role="dialog" aria-label={title} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, maxHeight: '88%', overflowY: 'auto',
+        background: '#fff', borderRadius: '26px 26px 0 0', padding: '10px 20px calc(env(safe-area-inset-bottom, 0px) + 22px)',
+        transform: open ? 'translateY(0)' : 'translateY(105%)', transition: 'transform 280ms cubic-bezier(.2,.8,.2,1)',
+        boxShadow: '0 -10px 40px rgba(0,0,0,0.12)', fontFamily: '"Inter", system-ui', color: PAL.bone }}>
+        <div style={{ width: 38, height: 4, borderRadius: 99, background: 'rgba(17,17,17,0.15)', margin: '0 auto 12px' }} />
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
+          <div style={{ fontSize: 19, fontWeight: 600, letterSpacing: '-0.02em' }}>{title}</div>
+          <button onClick={onClose} aria-label="Fechar" style={{ width: 34, height: 34, borderRadius: 99, border: 0, background: PAL.ink2, cursor: 'pointer',
+            display: 'flex', alignItems: 'center', justifyContent: 'center', color: PAL.bone }}>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
+          </button>
+        </div>
+        {children}
       </div>
     </div>);
 }
@@ -1062,7 +1117,7 @@ const ECO_STR = {
   es: { title: 'Mejor para el planeta', items: [['Menos baterías', 'Una compartida por muchos'], ['Menos basura', 'Sin cargadores desechables'], ['Duran más', 'Carga inteligente hasta 100%']] },
   en: { title: 'Better for the planet', items: [['Fewer batteries', 'One shared by many'], ['Less waste', 'No throwaway chargers'], ['Last longer', 'Smart charging to 100%']] },
 };
-function EcoBenefits({ lang }) {
+function EcoBenefits({ lang, bare }) {
   const E = ECO_STR[lang] || ECO_STR.pt;
   const icons = [
     <><rect x="7" y="4" width="10" height="16" rx="2" /><path d="M10 2h4" /></>,
@@ -1070,8 +1125,8 @@ function EcoBenefits({ lang }) {
     <><path d="M12 3c4 4 6 7 6 10a6 6 0 0 1-12 0c0-3 2-6 6-10z" /></>,
   ];
   return (
-    <div style={{ marginTop: 30 }}>
-      <div style={{ fontSize: 18, fontWeight: 600, letterSpacing: '-0.02em', marginBottom: 12 }}>{E.title}</div>
+    <div style={{ marginTop: bare ? 0 : 30 }}>
+      {!bare && <div style={{ fontSize: 18, fontWeight: 600, letterSpacing: '-0.02em', marginBottom: 12 }}>{E.title}</div>}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }}>
         {E.items.map(([h, b], i) => (
           <div key={h} style={{ border: `1px solid ${PAL.line2}`, borderRadius: 16, padding: '12px 11px' }}>
