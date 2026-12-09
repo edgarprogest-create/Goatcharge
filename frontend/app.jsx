@@ -2855,7 +2855,7 @@ function BrandHome({ lang, setLang }) {
     [L('Grátis', 'Gratis', 'Free'), '8 min', L('para começar', 'para empezar', 'to start')],
     [L('Máximo', 'Máximo', 'Maximum'), lang !== 'en' ? '20 €' : '€20', L('por aluguer', 'por alquiler', 'per rental')],
     [L('Disponível', 'Disponible', 'Available'), '24/7', L('sem apps nem registos', 'sin apps ni registros', 'no app, no sign-up')],
-    [L('Cabos', 'Cables', 'Cables'), 'USB-C', L('e Lightning incluídos', 'y Lightning incluidos', 'and Lightning built in')],
+    [L('Fundada', 'Fundada', 'Founded'), '2024', L('em Portugal', 'en Portugal', 'in Portugal')],
   ];
   const who = [
     ['/parceiros', L('Tenho um espaço', 'Tengo un local', 'I run a venue'), L('Pedir uma estação', 'Pedir una estación', 'Order a station'), I.shop, grad('#1d3b26', '#0d0d0d')],
@@ -2902,6 +2902,10 @@ function BrandHome({ lang, setLang }) {
       </div></nav>
 
       <header className="bh-w bh-hero">
+        <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '7px 14px', borderRadius: 99, background: 'rgba(43,154,72,.09)', color: '#23803C', fontSize: 14, fontWeight: 500, marginBottom: 22 }}>
+          <span style={{ width: 7, height: 7, borderRadius: 99, background: '#2B9A48' }} />
+          {L('Uma das redes mais inovadoras de Portugal', 'Una de las redes más innovadoras de Portugal', 'One of the most innovative networks in Portugal')}
+        </div>
         <h1 className="bh-h1">{L('Aluga, carrega e', 'Alquila, carga y', 'Rent, recharge &')}<br />{L('continua ligado', 'sigue conectado', 'stay connected')}</h1>
         <p className="bh-lead">{L('Powerbanks partilhadas em cafés, bares e espaços da cidade. Lê o QR, leva uma bateria e continua o teu dia. Para os espaços, os clientes ficam mais tempo.',
           'Powerbanks compartidas en cafeterías, bares y espacios de la ciudad. Escanea el QR, llévate una batería y sigue con tu día. Para los locales, clientes que se quedan más.',
@@ -2938,6 +2942,7 @@ function BrandHome({ lang, setLang }) {
             <p className="bh-p">{L('Ficar sem bateria estraga qualquer plano. Com uma estação Goat Space, os teus clientes carregam o telemóvel sem sair e têm mais uma razão para ficar.',
               'Quedarse sin batería arruina cualquier plan. Con una estación Goat Space, tus clientes cargan el móvil sin irse y tienen otra razón para quedarse.',
               'Running out of battery ruins any plan. With a Goat Space station your guests charge without leaving, and have one more reason to stay.')}</p>
+            <p className="bh-p">{L('Fundada em Portugal em 2024, a GOAT Charge é uma das redes de partilha de powerbanks mais inovadoras a nível nacional.', 'Fundada en Portugal en 2024, GOAT Charge es una de las redes de powerbanks compartidas más innovadoras del país.', 'Founded in Portugal in 2024, GOAT Charge is one of the most innovative powerbank-sharing networks in the country.')}</p>
             <div style={{ marginTop: 28 }}><a className="bh-b bh-g" href="/parceiros">{L('Pedir uma estação', 'Pedir una estación', 'Request a station')}</a></div>
           </div>
           <div className="bh-split-vis" style={{ borderRadius: 20, minHeight: 360, background: 'radial-gradient(90% 80% at 30% 20%,#e8f6ec 0%,#cfe9d7 50%,#a9d8b6 100%)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 30 }}>
@@ -3006,7 +3011,7 @@ function BrandHome({ lang, setLang }) {
           <div className="bh-foot">
             <div>
               <BrandLogo size={15} color="#fff" still />
-              <div style={{ color: 'rgba(255,255,255,.55)', marginTop: 16, lineHeight: 1.7 }}>{L('Aluga, carrega e continua ligado.', 'Alquila, carga y sigue conectado.', 'Rent, recharge & stay connected.')}<br />Apartado 003517, EC Bonfim<br />4300-999 Porto</div>
+              <div style={{ color: 'rgba(255,255,255,.55)', marginTop: 16, lineHeight: 1.7 }}>{L('Aluga, carrega e continua ligado.', 'Alquila, carga y sigue conectado.', 'Rent, recharge & stay connected.')}<br />{L('Fundada em Portugal em 2024.', 'Fundada en Portugal en 2024.', 'Founded in Portugal in 2024.')}<br />Apartado 003517, EC Bonfim<br />4300-999 Porto</div>
             </div>
             <div><h4>GOAT Charge</h4><a href="#alugar">{L('Alugar', 'Alquilar', 'Rent')}</a><a href="#espacos">{L('Para espaços', 'Para locales', 'For venues')}</a><a href="#solucoes">{L('Soluções', 'Soluciones', 'Solutions')}</a></div>
             <div><h4>{L('Parceiros', 'Socios', 'Partners')}</h4><a href="/parceiros">{L('Modelos', 'Modelos', 'Models')}</a><a href={MAIL}>{L('Pedir estação', 'Pedir estación', 'Order a station')}</a></div>
