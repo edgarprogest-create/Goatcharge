@@ -1025,6 +1025,7 @@ function CafeArt({ style }) {
   dot([1.5, 5.9, 3.7], 2.4, '#FFD98A', { style: { filter: 'drop-shadow(0 0 4px #FFC75A)' } });
   // right face (shop front): window + door
   rq(7, 1.4, 3.4, 0.6, 3.3, BR); rq(7, 1.55, 3.25, 0.8, 3.15, '#C9DCE2');
+  line([7, 2.9, 2.2], [7, 2.4, 2.9], 'rgba(255,255,255,.7)', 2); line([7, 2.4, 1.9], [7, 2.0, 2.45], 'rgba(255,255,255,.5)', 1.5);
   rq(7, 1.55, 3.25, 0.8, 1.15, BRl);
   [1.8, 2.3, 2.8].forEach((y) => dot([7, y + 0.15, 1.35], 3.3, '#D9A46C'));
   rq(7, 3.7, 4.9, 0, 3.4, BR); rq(7, 3.9, 4.7, 1.5, 3.15, '#C9DCE2');
@@ -1034,6 +1035,14 @@ function CafeArt({ style }) {
   box(0.8, 7.2, 0.8, 5.7, 5, 6.3, '#D9D0C4', '#7B5132', '#93633F');
   poly([[1.2, 1.2, 6.3], [6.8, 1.2, 6.3], [6.8, 5.3, 6.3], [1.2, 5.3, 6.3]], '#C9BFB2');
   box(2, 2.6, 2, 2.6, 6.3, 7, '#B9BDBF', '#8F9496', '#A4A9AB');
+  // coffee cup sign on the roof
+  { const [cx, cy] = P(7, 3.6, 7.2);
+    out.push(<g key={k++} transform={`translate(${cx.toFixed(1)},${cy.toFixed(1)})`}>
+      <rect x="-1.5" y="10" width="3" height="10" fill={BRd} />
+      <circle r="14" fill={BR} /><circle r="10.5" fill={CR} />
+      <path d="M-5.5 -2.5h9v4a4.5 4.5 0 0 1-9 0z" fill={BR} /><path d="M3.5 -1.2h1.6a1.9 1.9 0 0 1 0 3.8H3" fill="none" stroke={BR} strokeWidth="1.3" />
+      <path d="M-7 5.6h12" stroke={BR} strokeWidth="1.4" strokeLinecap="round" />
+    </g>); }
   // sign text on the front cornice
   { const [tx, ty] = P(7.2, 3.25, 5.3);
     out.push(<text key={k++} transform={`matrix(${C},-0.5,0,1,${tx.toFixed(1)},${ty.toFixed(1)})`} textAnchor="middle"
@@ -1054,6 +1063,10 @@ function CafeArt({ style }) {
     rq(8.9, y0, y0 + 0.22, z0, z0 + 0.32, '#2E2E2E');
     dot([8.9, y0 + 0.11, z0 + 0.42], 1.3, '#3DDC6E', { className: 'gc-led', style: { animationDelay: (r * 2 + c) * 0.25 + 's' } });
   }
+  rq(8.9, 1.2, 1.9, 2.8, 2.9, '#3DDC6E');
+  // menu board
+  rq(8.4, 2.6, 3.4, 0, 1.35, BR); rq(8.4, 2.7, 3.3, 0.25, 1.25, '#2B2B2B');
+  [0.5, 0.75, 1.0].forEach((z) => line([8.4, 3.2, z], [8.4, 2.85, z + 0.02], 'rgba(255,255,255,.55)', 1));
   // terrace: table, chairs, plant
   box(2.0, 2.6, 6.5, 7.1, 0.55, 0.65, BRl, BRd, BR); box(2.0, 2.1, 6.5, 7.1, 0.65, 1.4, BRl, BRd, BR);
   line([2.3, 6.8, 0], [2.3, 6.8, 0.55], BRd, 1.6);
@@ -1081,7 +1094,15 @@ function ScreenRent({ accent, t, lang, setLang, active, flow, loadingFlow, onCar
     [L('Reserva', 'Reserva', 'Card hold'), depStr(lang)],
   ];
   const [sheet, setSheet] = React.useState(null);   // 'how' | 'eco' | 'help' | null
-  const wide = typeof window !== 'undefined' && window.innerWidth >= 700;
+  const heroRef = React.useRef(null);
+  const [heroH, setHeroH] = React.useState(0);
+  React.useEffect(() => {
+    const el = heroRef.current; if (!el) return;
+    const upd = () => setHeroH(el.clientHeight);
+    upd();
+    if (typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(upd); ro.observe(el); return () => ro.disconnect();
+  }, []);
   const E = ECO_STR[lang] || ECO_STR.pt;
   const tiles = [
     ['how', R.how, <><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" /></>],
@@ -1098,8 +1119,13 @@ function ScreenRent({ accent, t, lang, setLang, active, flow, loadingFlow, onCar
           <LangSwitcher lang={lang} setLang={setLang} />
         </div>
 
-        <div style={{ flex: '1 1 0', minHeight: 0, maxHeight: 230, display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '8px 0' }}>
-          <CafeArt style={{ height: '100%', maxHeight: 230, width: 'auto', maxWidth: '100%', display: 'block' }} />
+        <div ref={heroRef} style={{ flex: '1 1 0', minHeight: 12, maxHeight: 330, position: 'relative' }}>
+          {heroH >= 120 && (
+            <div style={{ position: 'absolute', left: 0, right: 0, top: 14, bottom: 16, borderRadius: 26, overflow: 'hidden',
+              background: 'radial-gradient(120% 95% at 75% 5%, #E8F7EC 0%, #C7E9D0 45%, #98D2A8 100%)' }}>
+              <CafeArt style={{ position: 'absolute', left: '50%', top: '52%', transform: 'translate(-50%,-50%)', height: '88%', maxWidth: '92%',
+                filter: 'drop-shadow(0 12px 16px rgba(20,70,35,0.22))' }} />
+            </div>)}
         </div>
 
         {/* status */}
