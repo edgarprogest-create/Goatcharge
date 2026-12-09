@@ -339,6 +339,7 @@ const clearOrder = () => { try { localStorage.removeItem(ORDER_KEY); } catch (e)
 // to normal prices by itself on Saturday.
 const PROMO_UNTIL_MS = Date.UTC(2026, 11, 5);
 const PROMO = Date.now() < PROMO_UNTIL_MS;
+const FREE_MIN = 8;   // must match FREE_SECONDS in the Worker
 const DEPOSIT_EUR = PROMO ? 10 : 5;
 const depStr = (lang) => lang !== 'en' ? DEPOSIT_EUR.toFixed(2).replace('.', ',') + ' €' : '€' + DEPOSIT_EUR.toFixed(2);
 if (PROMO) {
@@ -994,12 +995,14 @@ function ScreenRent({ accent, t, lang, setLang, active, flow, loadingFlow, onCar
   const [wallet, setWallet] = React.useState(null);   // null = checking, true/false
   const eur = (n) => lang !== 'en' ? n.toFixed(2).replace('.', ',') + ' €' : '€' + n.toFixed(2);
   const L = (pt, es, en) => L3(lang, pt, es, en);
-  const specs = [
-    [L('Primeiros 8 min', 'Primeros 8 min', 'First 8 min'), L('Grátis', 'Gratis', 'Free')],
-    [L('Máximo', 'Máximo', 'Maximum'), PROMO ? eur(2) : (lang !== 'en' ? '20 €' : '€20')],
-    [L('Reserva', 'Reserva', 'Card hold'), depStr(lang)],
-  ];
   const [sheet, setSheet] = React.useState(null);   // 'how' | 'eco' | 'help' | null
+  const [view, setView] = React.useState('intro');   // 'intro' | 'plans' (second screen)
+  const plansImg = React.useRef(null);
+  const [plansImgH, setPlansImgH] = React.useState(0);
+  React.useEffect(() => {
+    const el = plansImg.current; if (!el || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(() => setPlansImgH(el.clientHeight)); ro.observe(el); return () => ro.disconnect();
+  }, []);
   const heroRef = React.useRef(null);
   const [heroH, setHeroH] = React.useState(0);
   React.useEffect(() => {
@@ -1025,7 +1028,7 @@ function ScreenRent({ accent, t, lang, setLang, active, flow, loadingFlow, onCar
           <LangSwitcher lang={lang} setLang={setLang} />
         </div>
 
-        <div ref={heroRef} style={{ flex: '1 1 0', minHeight: 12, maxHeight: 330, position: 'relative' }}>
+        <div ref={heroRef} style={{ flex: '1 1 0', minHeight: 12, maxHeight: 480, position: 'relative' }}>
           {heroH >= 120 && (
             <div style={{ position: 'absolute', left: 0, right: 0, top: 14, bottom: 16, borderRadius: 26, overflow: 'hidden',
               background: 'radial-gradient(120% 95% at 75% 5%, #E8F7EC 0%, #C7E9D0 45%, #98D2A8 100%)' }}>
@@ -1051,23 +1054,8 @@ function ScreenRent({ accent, t, lang, setLang, active, flow, loadingFlow, onCar
           {L('Carrega onde estiveres. Devolve numa estação Goat Space.', 'Carga donde estés. Devuélvela en una estación Goat Space.', 'Charge on the go. Return it at a Goat Space station.')}
         </div>
 
-        {/* price */}
-        <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginTop: 18 }}>
-          <span style={{ fontSize: 52, fontWeight: 700, letterSpacing: '-0.05em', lineHeight: 1 }}>{PROMO ? eur(2) : eur(1)}</span>
-          <span style={{ fontSize: 16, color: PAL.bone3, fontWeight: 500 }}>{PROMO ? L('/ aluguer', '/ alquiler', '/ rental') : '/ 30 min'}</span>
-        </div>
-
-        {/* key facts */}
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', marginTop: 16, border: `1px solid ${PAL.line2}`, borderRadius: 18 }}>
-          {specs.map(([k, v], i) => (
-            <div key={k} style={{ padding: '11px 10px 11px 12px', whiteSpace: 'nowrap', borderLeft: i ? `1px solid ${PAL.line2}` : 0 }}>
-              <div style={{ fontSize: 15, fontWeight: 600, letterSpacing: '-0.01em' }}>{v}</div>
-              <div style={{ fontSize: 11, color: PAL.bone3, marginTop: 2 }}>{k}</div>
-            </div>))}
-        </div>
-
         {/* more info opens in a sheet: no scrolling on this screen */}
-        <div style={{ display: 'flex', gap: 6, marginTop: 10 }}>
+        <div style={{ display: 'flex', gap: 6, marginTop: 18 }}>
           {tiles.map(([id, label, icon]) => (
             <button key={id} onClick={() => setSheet(id)} style={{ flex: '1 1 auto', minHeight: 46, border: 0, borderRadius: 14, background: PAL.ink2, cursor: 'pointer',
               display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, color: PAL.bone,
@@ -1079,21 +1067,95 @@ function ScreenRent({ accent, t, lang, setLang, active, flow, loadingFlow, onCar
 
         <div style={{ flex: '0 1 40px', minHeight: 16 }} />
 
-        {loadingFlow && !flow && (
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, padding: '4px 0 10px', color: PAL.bone3 }}>
-            <Spinner color={PAL.bone} size={16} /><Mono>{R.loading}</Mono>
-          </div>)}
-        {active && flow && (
-          <div style={{ display: wallet === false ? 'none' : 'block', marginBottom: 10 }}>
-            <ExpressPay flow={flow} lang={lang} onSuccess={onWalletSuccess} onError={onWalletError} onAvailable={setWallet} />
-          </div>)}
         {offline && (
           <div style={{ fontSize: 13, color: '#C0392B', background: 'rgba(209,67,67,0.07)', borderRadius: 14, padding: '10px 14px', marginBottom: 10 }}>
             {L('Esta cabine está sem ligação. Tenta daqui a pouco ou usa outra Goat Space.', 'Esta estación no tiene conexión. Inténtalo en un rato o usa otro Goat Space.', 'This cabinet is offline. Try again shortly or use another Goat Space.')}
           </div>)}
-        <CTAButton accent={accent} onClick={offline ? null : onCard} disabled={offline} busy={cardBusy} label={wallet ? R.card : L('Alugar agora', 'Alquilar ahora', 'Rent now')} />
-        <div style={{ textAlign: 'center', fontSize: 11.5, color: PAL.bone3, marginTop: 10, lineHeight: 1.5 }}>
-          {R.terms[0]}<a href="/legal" target="_blank" rel="noopener" style={{ color: PAL.bone2 }}>{R.terms[1]}</a>{R.terms[2]}
+        <CTAButton accent={accent} onClick={offline ? null : () => setView('plans')} disabled={offline} label={L('Alugar agora', 'Alquilar ahora', 'Rent now')} />
+      </div>
+
+      {/* second screen: powerbank details + plans + payment */}
+      <div aria-hidden={view !== 'plans'} style={{ position: 'absolute', inset: 0, zIndex: 20, background: '#fff', display: 'flex', flexDirection: 'column', overflowY: 'auto',
+        transform: view === 'plans' ? 'translateX(0)' : 'translateX(100%)', visibility: view === 'plans' ? 'visible' : 'hidden',
+        transition: 'transform 320ms cubic-bezier(.2,.8,.2,1), visibility 320ms' }}>
+        <div style={{ flex: '1 0 auto', display: 'flex', flexDirection: 'column', background: '#F1F2F0', borderRadius: '0 0 30px 30px',
+          padding: 'calc(env(safe-area-inset-top, 0px) + 12px) 22px 20px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+            <button onClick={() => setView('intro')} style={{ border: 0, background: 'transparent', padding: '6px 0', cursor: 'pointer', color: PAL.bone,
+              fontFamily: '"Inter", system-ui', fontSize: 14, fontWeight: 500, display: 'flex', alignItems: 'center', gap: 6 }}>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M15 6l-6 6 6 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+              {L('Voltar', 'Volver', 'Back')}
+            </button>
+          </div>
+          <div ref={plansImg} style={{ flex: '1 1 0', minHeight: 0, maxHeight: 300, position: 'relative', margin: '4px 0 6px' }}>
+            {plansImgH >= 90 && <img src="/cafe.webp" alt="" decoding="async" style={{ position: 'absolute', left: '50%', top: '50%', transform: 'translate(-50%,-50%)',
+              height: '100%', maxWidth: '100%', objectFit: 'contain', filter: 'drop-shadow(0 10px 14px rgba(0,0,0,0.12))' }} />}
+          </div>
+          <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 10 }}>
+            <div style={{ fontSize: 28, fontWeight: 700, letterSpacing: '-0.035em', lineHeight: 1.05 }}>PowerBank Goat</div>
+            <span style={{ width: 38, height: 38, flex: '0 0 auto', borderRadius: 99, background: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="#2B9A48"><path d="M13 2L4 14h7l-1 8 9-12h-7z" /></svg>
+            </span>
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginTop: 8, fontSize: 13, color: PAL.bone2 }}>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+              <svg width="18" height="12" viewBox="0 0 26 14" fill="none"><rect x="1" y="1" width="21" height="12" rx="2.5" stroke="currentColor" strokeWidth="1.6" /><rect x="3.5" y="3.5" width="16" height="7" rx="1" fill="#2B9A48" /><path d="M24 5v4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
+              {L('Bateria 100%', 'Batería 100%', 'Battery 100%')}
+            </span>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="12" cy="5" r="2.5" /><path d="M12 9v6M8 21l4-6 4 6M7 12h10" /></svg>
+              {L(FREE_MIN + ' min grátis', FREE_MIN + ' min gratis', FREE_MIN + ' min free')}
+            </span>
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', columnGap: 10, rowGap: 12, marginTop: 16 }}>
+            {[
+              [L('Capacidade', 'Capacidad', 'Capacity'), '5000 mAh'],
+              [L('Potência', 'Potencia', 'Power'), '10 W'],
+              [L('Utilização', 'Uso', 'Use'), L('1 por pessoa', '1 por persona', '1 per person')],
+              [L('0–100% (est.)', '0–100% (est.)', '0–100% (est.)'), '47 min'],
+              [L('Velocidade', 'Velocidad', 'Speed'), '≈ 2 % / min'],
+              [L('Cabos', 'Cables', 'Cables'), L('Todos os telemóveis', 'Todos los móviles', 'All phones')],
+            ].map(([k, v]) => (
+              <div key={k}>
+                <div style={{ fontSize: 11.5, color: PAL.bone3 }}>{k}</div>
+                <div style={{ fontSize: 15, fontWeight: 600, letterSpacing: '-0.01em', marginTop: 2, lineHeight: 1.2 }}>{v}</div>
+              </div>))}
+          </div>
+        </div>
+
+        <div style={{ flex: '0 0 auto', padding: '18px 22px calc(env(safe-area-inset-bottom, 0px) + 16px)' }}>
+          <div style={{ fontSize: 18, fontWeight: 600, letterSpacing: '-0.02em' }}>{L('Planos', 'Planes', 'Plans')}</div>
+          <div style={{ display: 'flex', gap: 10, marginTop: 12 }}>
+            {[
+              ['30 min', eur(1), null, true],
+              [L('1 hora', '1 hora', '1 hour'), eur(2), L('Mais usado', 'Más usado', 'Most popular'), false],
+            ].map(([k, v, badge, main]) => (
+              <div key={k} style={{ flex: 1, position: 'relative', borderRadius: 18, padding: '12px 14px 14px',
+                border: main ? '1.5px solid #111' : `1px solid ${PAL.line2}`, boxShadow: main ? 'none' : '0 6px 18px rgba(0,0,0,0.05)' }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6 }}>
+                  <span style={{ fontSize: 13, color: PAL.bone2, fontWeight: 500 }}>{k}</span>
+                  {badge && <span style={{ fontSize: 10.5, fontWeight: 600, color: '#23803C', background: 'rgba(43,154,72,0.12)', borderRadius: 99, padding: '3px 8px', whiteSpace: 'nowrap' }}>{badge}</span>}
+                </div>
+                <div style={{ fontSize: 24, fontWeight: 700, letterSpacing: '-0.04em', marginTop: 14 }}>{v}</div>
+              </div>))}
+          </div>
+          <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, fontSize: 12.5, color: PAL.bone3, margin: '12px 0 14px' }}>
+            <span>{L('Os primeiros ' + FREE_MIN + ' min são grátis', 'Los primeros ' + FREE_MIN + ' min son gratis', 'The first ' + FREE_MIN + ' min are free')}</span>
+            <span style={{ whiteSpace: 'nowrap' }}>{L('Máx. 20 € · Reserva ', 'Máx. 20 € · Reserva ', 'Max €20 · Hold ') + depStr(lang)}</span>
+          </div>
+          {loadingFlow && !flow && (
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, padding: '4px 0 10px', color: PAL.bone3 }}>
+              <Spinner color={PAL.bone} size={16} /><Mono>{R.loading}</Mono>
+            </div>)}
+          {active && flow && view === 'plans' && (
+            <div style={{ display: wallet === false ? 'none' : 'block', marginBottom: 10 }}>
+              <ExpressPay flow={flow} lang={lang} onSuccess={onWalletSuccess} onError={onWalletError} onAvailable={setWallet} />
+            </div>)}
+          <CTAButton accent={accent} onClick={offline ? null : onCard} disabled={offline} busy={cardBusy}
+            label={wallet ? R.card : L('Alugar agora', 'Alquilar ahora', 'Rent now')} sub={eur(1) + ' / 30 min'} />
+          <div style={{ textAlign: 'center', fontSize: 11.5, color: PAL.bone3, marginTop: 10, lineHeight: 1.5 }}>
+            {R.terms[0]}<a href="/legal" target="_blank" rel="noopener" style={{ color: PAL.bone2 }}>{R.terms[1]}</a>{R.terms[2]}
+          </div>
         </div>
       </div>
 
