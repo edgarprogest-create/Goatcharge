@@ -1177,7 +1177,7 @@ function ScreenRent({ accent, t, lang, setLang, active, flow, loadingFlow, onCar
               height: '100%', maxWidth: '100%', objectFit: 'contain', filter: 'drop-shadow(0 12px 16px rgba(20,70,35,0.22))' }} />}
           </div>
           <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 10 }}>
-            <div style={{ fontSize: 28, fontWeight: 700, letterSpacing: '-0.035em', lineHeight: 1.05 }}>PowerBank Goat</div>
+            <div style={{ fontFamily: '"Montserrat", "Inter", system-ui', fontSize: 28, fontWeight: 800, letterSpacing: '-0.03em', lineHeight: 1.05 }}>PowerBank GOAT</div>
             <span style={{ width: 38, height: 38, flex: '0 0 auto', borderRadius: 99, background: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               <svg width="17" height="17" viewBox="0 0 24 24" fill="#2B9A48"><path d="M13 2L4 14h7l-1 8 9-12h-7z" /></svg>
             </span>
