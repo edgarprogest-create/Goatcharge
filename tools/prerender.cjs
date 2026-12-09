@@ -9,6 +9,8 @@
 //
 //   index.html        →  /             (brand home, PT)
 //   franchising.html  →  /franchising  (franchise page, PT)
+//   pedir-estacao.html, solucoes.html, powerbank-sharing.html and
+//   powerbanks-para-<tipo>.html → SEO landing pages with a contact form
 //
 // It also adds title, description, canonical, Open Graph and JSON-LD.
 // Visitors still get the full app: it replaces this static copy once loaded.
@@ -23,17 +25,44 @@ const path = require('path');
 const ROOT = path.join(__dirname, '..');
 const SITE = 'https://goatcharge.com';
 
+const SOL = {
+  cafes: ['Carregamento de telemóveis para cafés', 'Estação de powerbanks grátis para o teu café. Os clientes carregam o telemóvel e ficam mais tempo. Instalação e manutenção por nossa conta.'],
+  restaurantes: ['Carregamento de telemóveis para restaurantes', 'Estação de powerbanks grátis para restaurantes. Os clientes carregam o telemóvel à mesa e o restaurante recebe uma parte de cada aluguer.'],
+  bares: ['Carregamento de telemóveis para bares e discotecas', 'Estação de powerbanks grátis para bares e discotecas. Bateria até ao fecho para os teus clientes e receita em cada aluguer.'],
+  hoteis: ['Powerbanks para hotéis e alojamento local', 'Estação de powerbanks para hotéis e alojamento local. Os hóspedes alugam uma powerbank na receção com Apple Pay, Google Pay ou cartão.'],
+  ginasios: ['Estação de powerbanks para ginásios', 'Estação de powerbanks grátis para ginásios. Os sócios treinam com bateria e o ginásio recebe uma parte de cada aluguer.'],
+  eventos: ['Aluguer de powerbanks para eventos e festivais', 'Estações de powerbanks para eventos e festivais em Portugal. Pagamento sem dinheiro e devolução em qualquer estação do recinto.'],
+};
 const PAGES = [
   {
     route: '/', file: 'index.html', url: SITE + '/',
-    title: 'GOAT Charge · Aluguer de powerbanks em Portugal',
-    desc: 'GOAT Charge: aluguer de powerbanks partilhadas em Portugal. Lê o QR, paga com Google Pay ou Apple Pay e carrega o telemóvel. 1 € por 30 min, primeiros 60 segundos grátis. Fundada em 2024.',
+    title: 'Aluguer de powerbanks e powerbank sharing em Portugal | GOAT Charge',
+    desc: 'Aluga uma powerbank em cafés, bares e outros espaços: lê o QR, paga com Apple Pay, Google Pay ou cartão. Tens um espaço? Pede uma estação grátis.',
   },
   {
     route: '/franchising', file: 'franchising.html', url: SITE + '/franchising',
-    title: 'Franchising de powerbanks · GOAT Charge',
-    desc: 'Cria o teu próprio negócio de powerbanks com a GOAT Charge. Franchising a partir de 800 € por estação, com tecnologia presente em mais de 120 países, plataforma, pagamentos, equipa de IT e assistência 24h/7d incluídos.',
+    title: 'Franchising de powerbanks desde 800 € por estação | GOAT Charge',
+    desc: 'Cria o teu negócio de powerbank sharing com a GOAT Charge. Franchising a partir de 800 € por estação, com tecnologia presente em mais de 120 países, pagamentos, equipa de IT e assistência 24h/7d.',
   },
+  {
+    route: '/pedir-estacao', file: 'pedir-estacao.html', url: SITE + '/pedir-estacao',
+    title: 'Pede uma estação de powerbanks grátis para o teu espaço | GOAT Charge',
+    desc: 'Estação de carregamento de telemóveis grátis para cafés, restaurantes, bares, hotéis, ginásios e eventos. Instalamos, tratamos da manutenção e recebes uma parte de cada aluguer.',
+  },
+  {
+    route: '/solucoes', file: 'solucoes.html', url: SITE + '/solucoes',
+    title: 'Estações de powerbanks para cafés, bares, hotéis e eventos | GOAT Charge',
+    desc: 'Vê como uma estação de powerbanks GOAT Charge funciona em cafés, restaurantes, bares, hotéis, ginásios e eventos. Grátis para o espaço.',
+  },
+  {
+    route: '/powerbank-sharing', file: 'powerbank-sharing.html', url: SITE + '/powerbank-sharing',
+    title: 'Powerbank sharing em Portugal: aluga uma powerbank | GOAT Charge',
+    desc: 'O que é powerbank sharing e como funciona: aluga uma powerbank numa estação, usa e devolve. Sem app, com Apple Pay, Google Pay ou cartão.',
+  },
+  ...Object.entries(SOL).map(([slug, [t, d]]) => ({
+    route: '/powerbanks-para-' + slug, file: 'powerbanks-para-' + slug + '.html', url: SITE + '/powerbanks-para-' + slug,
+    title: t + ' | GOAT Charge', desc: d,
+  })),
 ];
 
 const ORG = {
@@ -57,11 +86,20 @@ const ORG = {
 
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
-function headBlock(p) {
+function headBlock(p, extra = {}) {
   const ld = [ORG, {
     '@context': 'https://schema.org', '@type': 'WebPage', name: p.title, url: p.url, description: p.desc,
     inLanguage: 'pt-PT', isPartOf: { '@type': 'WebSite', name: 'GOAT Charge', url: SITE + '/' },
   }];
+  // FAQ and breadcrumbs are read from the rendered page, so they always match it.
+  if (extra.faq && extra.faq.length) ld.push({
+    '@context': 'https://schema.org', '@type': 'FAQPage',
+    mainEntity: extra.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
+  });
+  if (extra.crumbs && extra.crumbs.length > 1) ld.push({
+    '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+    itemListElement: extra.crumbs.map(([name, href], i) => ({ '@type': 'ListItem', position: i + 1, name, ...(href ? { item: SITE + href } : { item: p.url }) })),
+  });
   return `<!--gc:head-->
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>${esc(p.title)}</title>
@@ -84,7 +122,7 @@ function headBlock(p) {
   <meta name="theme-color" content="#ffffff">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700;800&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700;800&display=swap">
   <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>
   <style>
     html:not(.gc-app) body { display: block; align-items: initial; justify-content: initial; }
@@ -103,13 +141,13 @@ function strip(html) {
   return html;
 }
 
-function build(base, p, snapshot) {
+function build(base, p, snapshot, extra) {
   const headEnd = base.indexOf('</head>');
   let head = base.slice(0, headEnd), rest = base.slice(headEnd);
   head = head.replace(/<html[^>]*>/, '<html lang="pt">');
   head = head.replace(/\s*<title>[\s\S]*?<\/title>/, '');
   head = head.replace(/\s*<noscript>[\s\S]*?<\/noscript>/, '');
-  head = head.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n  ' + headBlock(p));
+  head = head.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n  ' + headBlock(p, extra));
   rest = rest.replace('<body>', `<body>\n<!--gc:pre-->${GATE}\n<div id="gc-pre">${snapshot}</div>\n<!--/gc:pre-->`);
   return head + rest;
 }
@@ -132,8 +170,12 @@ function build(base, p, snapshot) {
     await pg.waitForSelector('#root .bh', { timeout: 60000 });
     await pg.waitForTimeout(500);
     const snap = await pg.evaluate(() => document.getElementById('root').innerHTML);
+    const extra = await pg.evaluate(() => ({
+      faq: [...document.querySelectorAll('#root .bh-faq details')].map((d) => [d.querySelector('summary').textContent.trim(), d.querySelector('p').textContent.trim()]),
+      crumbs: [...document.querySelectorAll('#root .bh-crumbs a, #root .bh-crumbs > span:not([aria-hidden])')].map((a) => [a.textContent.trim(), a.getAttribute('href')]),
+    }));
     if (!snap.includes('GOAT')) throw new Error('empty snapshot for ' + p.route);
-    fs.writeFileSync(path.join(ROOT, p.file), build(base, p, snap));
+    fs.writeFileSync(path.join(ROOT, p.file), build(base, p, snap, extra));
     console.log('wrote', p.file, Math.round(snap.length / 1024) + ' KB of HTML');
     await ctx.close();
   }

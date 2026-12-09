@@ -303,6 +303,8 @@ async function alert(env, kind, data = {}) {
 // ─── /checkout protection (v6.2) ─────────────────────────────────────────
 // Fixed-window counter in KV. Not atomic (KV), but card-testing bots make
 // hundreds of calls, so a few extra slipping through doesn't matter.
+const LEAD_RL_MAX    = 5;      // contact form: 5 per IP per hour
+const LEAD_RL_WINDOW = 3600;
 async function rateLimitOk(env, key, max, windowSec) {
   if (!env.RENTALS) return true;
   const k = `rl:${key}:${Math.floor(nowSec() / windowSec)}`;
@@ -1106,7 +1108,7 @@ export default {
     if (p === "") p = "/";
 
     if (p === "/" && req.method === "GET")
-      return json({ ok: true, name: "goatcharge-api", version: "6.2" });
+      return json({ ok: true, name: "goatcharge-api", version: "6.3" });
 
     if (p === "/status" && req.method === "GET")
       return json({
@@ -1125,7 +1127,7 @@ export default {
         },
         pricing: {
           deposit_cents:         DEPOSIT_CENTS,
-          version:               "6.2",
+          version:               "6.3",
           rate_cents_per_30min:  RATE_CENTS_PER_BLOCK,
           daily_cap_cents:       DAILY_MAX_CENTS,
           free_seconds:          FREE_SECONDS,
@@ -1134,6 +1136,38 @@ export default {
           deposit_now_cents:     depositNow(),
         },
       });
+
+    // ── POST /lead — contact form on goatcharge.com (venues, franchise) ──
+    // Saved in KV for a year and emailed. Honeypot field "website" and a
+    // per-IP limit keep bots out; no Stripe / Bajie involved.
+    if (p === "/lead" && req.method === "POST") {
+      const b = await req.json().catch(() => ({}));
+      if (b.website) return json({ ok: true });
+      const one = (v, n) => String(v || "").replace(/[\r\n\t]+/g, " ").trim().slice(0, n);
+      const lead = {
+        type: one(b.type, 20) || "espaco", name: one(b.name, 80), business: one(b.business, 120),
+        city: one(b.city, 80), phone: one(b.phone, 40), email: one(b.email, 120),
+        message: String(b.message || "").trim().slice(0, 1500), page: one(b.page, 200), lang: one(b.lang, 5),
+      };
+      if (!lead.name || (!lead.phone && !lead.email)) return json({ error: "missing_contact" }, 400);
+      if (lead.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(lead.email)) return json({ error: "bad_email" }, 400);
+      const ip = req.headers.get("cf-connecting-ip") || "";
+      if (ip && !(await rateLimitOk(env, `lead:${ip}`, LEAD_RL_MAX, LEAD_RL_WINDOW)))
+        return json({ error: "too_many_requests" }, 429);
+      const ts = nowSec();
+      const id = `lead:${ts}:${Math.random().toString(36).slice(2, 8)}`;
+      if (env.RENTALS) await env.RENTALS.put(id, JSON.stringify({ ...lead, ts }), { expirationTtl: 365 * 86400 });
+      const kind = { espaco: "Espaço", franchising: "Franchising", marca: "Marca própria" }[lead.type] || lead.type;
+      const text = [
+        `Novo contacto pelo site (${kind})`, "",
+        `Nome: ${lead.name}`, `Negócio: ${lead.business || "-"}`, `Cidade: ${lead.city || "-"}`,
+        `Telefone: ${lead.phone || "-"}`, `Email: ${lead.email || "-"}`, "",
+        lead.message ? `Mensagem:\n${lead.message}\n` : "",
+        `Página: ${lead.page || "-"}`, `Data: ${new Date(ts * 1000).toISOString()}`,
+      ].join("\n");
+      const emailed = await sendEmail(env, PAYOUT_EMAIL_TO, `Novo contacto (${kind}): ${lead.business || lead.name}`, text);
+      return json({ ok: true, emailed });
+    }
 
     const needsBajie  = p.startsWith("/cabinet/") || p === "/checkout" ||
                         p.startsWith("/order/")  || p === "/webhook/bajie" ||
@@ -1641,6 +1675,17 @@ export default {
       }
 
       // ── Admin: alerts (things that need a human) ─────────────────────
+      // ── GET /admin/leads — contact form submissions, newest first ──
+      if (p === "/admin/leads" && req.method === "GET") {
+        if (!env.RENTALS) return json({ error: "RENTALS KV not bound" }, 503);
+        const out = [];
+        for (const key of await listKeys(env, "lead:")) {
+          const v = await env.RENTALS.get(key.name, "json");
+          if (v) out.push({ id: key.name, at: new Date(v.ts * 1000).toISOString(), ...v });
+        }
+        out.sort((a, b) => b.ts - a.ts);
+        return json({ ok: true, count: out.length, leads: out });
+      }
       if (p === "/admin/alerts" && req.method === "GET") {
         if (!env.RENTALS) return json({ error: "RENTALS KV not bound" }, 503);
         const out = [];

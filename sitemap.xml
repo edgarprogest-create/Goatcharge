@@ -1,7 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://goatcharge.com/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
+  <url><loc>https://goatcharge.com/pedir-estacao</loc><changefreq>monthly</changefreq><priority>0.9</priority></url>
   <url><loc>https://goatcharge.com/franchising</loc><changefreq>monthly</changefreq><priority>0.9</priority></url>
-  <url><loc>https://goatcharge.com/parceiros</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://goatcharge.com/powerbank-sharing</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://goatcharge.com/solucoes</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://goatcharge.com/powerbanks-para-cafes</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://goatcharge.com/powerbanks-para-restaurantes</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://goatcharge.com/powerbanks-para-bares</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://goatcharge.com/powerbanks-para-hoteis</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://goatcharge.com/powerbanks-para-ginasios</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://goatcharge.com/powerbanks-para-eventos</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://goatcharge.com/parceiros</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://goatcharge.com/legal</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
 </urlset>
