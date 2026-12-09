@@ -532,3 +532,77 @@ test("partner: PIN required, wrong PIN counted, locked after 10 tries", async ()
   await call(env, "/admin/partner?t=adm", { method: "POST", body: JSON.stringify({ k, name: "Café Teste", devices: ["BJM12610"], sharePct: 30 }) });
   assert.equal((await call(env, `/partner?k=${k}`, { headers: { "x-pin": "246810" } })).status, 200);
 });
+
+// ── eject retry (v5.8) ──────────────────────────────────────────────────
+const poll = (env, orderId) => call(env, `/rental/${orderId}`);
+
+test("retry: nothing came out after 30 s → asks the machine once more, bills once", async () => {
+  reset(); const env = makeEnv();
+  const { orderId, piId } = await payAndEject(env);
+  advance(10); await poll(env, orderId);
+  assert.equal(S.bajieRentCalls, 1, "no retry before 30 s");
+  advance(25); let st = (await poll(env, orderId)).data;
+  assert.equal(S.bajieRentCalls, 2, "retried once");
+  assert.equal(st.ejectRetried, true);
+  advance(40); await poll(env, orderId);
+  assert.equal(S.bajieRentCalls, 2, "never more than one retry");
+  S.orders.T2.borrowTime = "x";                      // the 2nd try worked
+  st = (await poll(env, orderId)).data;
+  assert.equal(st.ejectConfirmed, true);
+  advance(30 * 60); S.orders.T2.returnTime = Math.floor(Date.now() / 1000);
+  await tick(env);
+  st = await state(env, orderId);
+  assert.equal(st.state, "ended");
+  assert.equal(S.pis[piId].captured, 200);           // one rental, one charge
+  assert.equal(S.offSession.length, 0);
+  const alerts = (await call(env, "/admin/alerts?t=adm")).data.alerts;
+  assert.ok(alerts.some(a => a.kind === "eject_retry"));
+});
+
+test("retry: first try ejects late → follows the first order, no double charge", async () => {
+  reset(); const env = makeEnv();
+  const { orderId, piId } = await payAndEject(env);
+  advance(35); await poll(env, orderId);
+  assert.equal(S.bajieRentCalls, 2);
+  S.orders.T1.borrowTime = "x";                      // the 1st one came out after all
+  await poll(env, orderId);
+  advance(50 * 60); S.orders.T1.returnTime = Math.floor(Date.now() / 1000);
+  await tick(env);
+  const st = await state(env, orderId);
+  assert.equal(st.state, "ended"); assert.equal(st.priceCents, 200);
+  assert.equal(S.pis[piId].captured, 200);
+});
+
+test("retry: both tries eject → alert double_eject for a human", async () => {
+  reset(); const env = makeEnv();
+  const { orderId } = await payAndEject(env);
+  advance(35); await poll(env, orderId);
+  S.orders.T1.borrowTime = "x"; S.orders.T2.borrowTime = "x";
+  advance(11); await poll(env, orderId);
+  const alerts = (await call(env, "/admin/alerts?t=adm")).data.alerts;
+  assert.ok(alerts.some(a => a.kind === "double_eject"));
+});
+
+test("retry: Bajie callback status=0 → retries right away instead of refunding", async () => {
+  reset(); const env = makeEnv();
+  const { orderId } = await payAndEject(env);
+  const cb = new URL(S.lastCallback);
+  const r = await call(env, cb.pathname + cb.search + "&status=0&tradeNo=T1", { method: "POST" });
+  assert.equal(r.status, 200);
+  assert.equal(S.bajieRentCalls, 2);
+  assert.equal((await state(env, orderId)).state, "active");
+  // the old order's late "failed" callback is ignored
+  await call(env, cb.pathname + cb.search + "&status=0&tradeNo=T1", { method: "POST" });
+  assert.equal((await state(env, orderId)).state, "active");
+});
+
+test("retry: neither try ejects → hold released at 10 min as before", async () => {
+  reset(); const env = makeEnv();
+  const { orderId, piId } = await payAndEject(env);
+  advance(35); await poll(env, orderId);
+  advance(11 * 60); await tick(env);
+  const st = await state(env, orderId);
+  assert.equal(st.state, "failed");
+  assert.equal(S.pis[piId].status, "canceled");
+  assert.equal(S.captures, 0);
+});

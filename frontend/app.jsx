@@ -2596,7 +2596,10 @@ function App() {
           if (d.state === 'active') {
             if (d.startTs) setSessionStartMs(d.startTs * 1000 - off);
             if (restoredRef.current) { restoredRef.current = false; setStep(5); }
-            wait = 15000;
+            // Until the machine confirms the powerbank came out, keep asking often:
+            // the server retries the release after 30 s if nothing came out.
+            const fresh = d.startTs && d.serverTs && d.serverTs - d.startTs < 180;
+            wait = (d.ejectConfirmed === false && fresh) ? 4000 : 15000;
           }
           if (d.state === 'ended') {
             setSessionStartMs(d.startTs * 1000 - off);
