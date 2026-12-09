@@ -907,7 +907,7 @@ function ExpressPay({ flow, lang, onSuccess, onAvailable, onError }) {
   return <div ref={ref} />;
 }
 
-function HowItWorks({ accent, lang }) {
+function HowItWorks({ accent, lang, bare }) {
   const R = RENT_STR[lang] || RENT_STR.pt;
   const [i, setI] = React.useState(0);
   const n = R.slides.length;
@@ -921,18 +921,18 @@ function HowItWorks({ accent, lang }) {
   const arrow = (d) => (
     <button onClick={() => go(d)} aria-label={d < 0 ? 'Anterior' : 'Seguinte'} style={{
       width: 40, height: 40, borderRadius: 99, flexShrink: 0, cursor: 'pointer',
-      background: 'rgba(17,17,17,0.06)', border: `1px solid ${PAL.line2}`, color: PAL.bone,
+      background: '#fff', border: 0, boxShadow: '0 1px 3px rgba(0,0,0,0.08)', color: PAL.bone,
       display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d={d < 0 ? 'M15 5 L8 12 L15 19' : 'M9 5 L16 12 L9 19'} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
     </button>);
   return (
-    <div style={{ marginTop: 22 }}>
-      <div style={{ fontSize: 18, fontWeight: 600, letterSpacing: '-0.02em', textAlign: 'center', marginBottom: 12 }}>{R.how}</div>
-      <div style={{ background: 'rgba(17,17,17,0.04)', border: `1px solid ${PAL.line}`, borderRadius: 22, padding: '18px 12px 14px' }}>
+    <div style={{ marginTop: bare ? 0 : 34 }}>
+      {!bare && <div style={{ fontSize: 18, fontWeight: 600, letterSpacing: '-0.02em', marginBottom: 12 }}>{R.how}</div>}
+      <div style={{ background: PAL.ink2, borderRadius: 22, padding: '18px 12px 14px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           {arrow(-1)}
           <div style={{ flex: 1, textAlign: 'center', minHeight: 132 }} aria-live="polite">
-            <div style={{ width: 56, height: 56, borderRadius: 18, margin: '0 auto 12px', background: `${accent}1A`,
+            <div style={{ width: 56, height: 56, borderRadius: 18, margin: '0 auto 12px', background: '#fff',
               display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke={accent} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{icons[i]}</svg>
             </div>
@@ -952,19 +952,37 @@ function HowItWorks({ accent, lang }) {
     </div>);
 }
 
-// Brand: "GOAT Charge | Goat Spaces" — same mark as the partner panel
-// (green bar over GOAT black + Charge green, Montserrat 800).
-function BrandLogo({ size = 20 }) {
+// Brand: "GOAT Charge | Goat Spaces", all black, Montserrat.
+// Energy animation: a green light runs through GOAT from G to T, jumps the
+// divider and powers up "Goat Spaces" (one 4 s loop; off for reduced motion).
+const BRAND_CSS = `
+.gl-run{color:transparent;-webkit-background-clip:text;background-clip:text;background-size:300% 100%;background-position:100% 0;
+  background-image:linear-gradient(90deg,#111 0%,#111 37%,#1f6e35 46%,#2B9A48 52%,#B5F5C2 55%,#111 58%,#111 100%);}
+.gl-goat{animation:glGoat 4s linear infinite}
+.gl-spaces{animation:glSpaces 4s linear infinite}
+.gl-bar{animation:glBar 4s linear infinite}
+@keyframes glGoat{0%{background-position:100% 0}30%,100%{background-position:0% 0}}
+@keyframes glSpaces{0%,37%{background-position:100% 0;filter:drop-shadow(0 0 0 rgba(43,154,72,0))}66%{background-position:0% 0;filter:drop-shadow(0 0 0 rgba(43,154,72,0))}
+  74%{background-position:0% 0;filter:drop-shadow(0 0 5px rgba(43,154,72,.6))}92%,100%{background-position:0% 0;filter:drop-shadow(0 0 0 rgba(43,154,72,0))}}
+@keyframes glBar{0%,29%{background:rgba(17,17,17,.22);box-shadow:none}33%{background:#2B9A48;box-shadow:0 0 8px rgba(43,154,72,.85)}40%,100%{background:rgba(17,17,17,.22);box-shadow:none}}
+@media (prefers-reduced-motion:reduce){.gl-goat,.gl-spaces,.gl-bar{animation:none}.gl-run{color:#111;background:none}}
+`;
+function BrandLogo({ size = 20, color = '#111', still = false }) {
+  const font = '"Montserrat", system-ui, sans-serif';
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 10, whiteSpace: 'nowrap' }} aria-label="GOAT Charge | Goat Spaces">
-      <span style={{ display: 'inline-flex', flexDirection: 'column', fontFamily: '"Montserrat", system-ui, sans-serif',
-        fontSize: size * 0.8, fontWeight: 700, letterSpacing: '-0.01em', lineHeight: 1, color: '#111' }}>
-        <span style={{ height: Math.max(3, Math.round(size / 6)), borderRadius: 99, background: '#2B9A48', marginBottom: Math.round(size * 0.28) }} />
-        <span>GOAT <span style={{ color: '#2B9A48' }}>Charge</span></span>
+    <div style={{ display: 'flex', alignItems: 'center', gap: 11, whiteSpace: 'nowrap', color }} aria-label="GOAT Charge | Goat Spaces">
+      {!still && <style>{BRAND_CSS}</style>}
+      {/* GOAT and Charge form one block of equal width; the divider matches its height */}
+      <span style={{ display: 'inline-flex', alignItems: 'stretch', gap: 11 }}>
+        <span style={{ display: 'inline-flex', flexDirection: 'column', fontFamily: font, lineHeight: 1 }}>
+          <span className={still ? undefined : "gl-run gl-goat"} style={{ fontSize: size * 1.35, fontWeight: 800, letterSpacing: '-0.02em', marginLeft: '-0.04em' }}>GOAT</span>
+          <span aria-hidden="true" style={{ display: 'flex', justifyContent: 'space-between', fontSize: size * 0.64, fontWeight: 600, marginTop: size * 0.12 }}>
+            {'Charge'.split('').map((c, i) => <span key={i}>{c}</span>)}
+          </span>
+        </span>
+        <span className={still ? undefined : "gl-bar"} style={{ width: 1.5, borderRadius: 2, background: color === '#111' ? 'rgba(17,17,17,0.22)' : 'rgba(255,255,255,0.3)' }} />
       </span>
-      <span style={{ width: 1.5, height: size * 1.15, background: 'rgba(17,17,17,0.25)', alignSelf: 'flex-end' }} />
-      <span style={{ fontFamily: '"Montserrat", system-ui, sans-serif', fontSize: size * 0.8, fontWeight: 700,
-        color: '#111', letterSpacing: '-0.01em', lineHeight: 1, alignSelf: 'flex-end' }}>Goat Spaces</span>
+      <span className={still ? undefined : "gl-run gl-spaces"} style={{ fontFamily: font, fontSize: size * 0.8, fontWeight: 700, letterSpacing: '-0.01em', lineHeight: 1.1 }}>Goat Spaces</span>
     </div>);
 }
 
@@ -979,84 +997,135 @@ function ScreenRent({ accent, t, lang, setLang, active, flow, loadingFlow, onCar
     [L('Máximo', 'Máximo', 'Maximum'), PROMO ? eur(2) : (lang !== 'en' ? '20 €' : '€20')],
     [L('Reserva', 'Reserva', 'Card hold'), depStr(lang)],
   ];
-  const plans = PROMO
-    ? [[L('Por aluguer', 'Por alquiler', 'Per rental'), eur(2), '']]
-    : [['30 min', eur(1), ''],
-       [L('1 hora', '1 hora', '1 hour'), eur(2), ''],
-       [L('Máximo', 'Máximo', 'Maximum'), lang !== 'en' ? '20 €' : '€20', '']];
+  const [sheet, setSheet] = React.useState(null);   // 'how' | 'eco' | 'help' | null
+  const wide = typeof window !== 'undefined' && window.innerWidth >= 700;
+  const E = ECO_STR[lang] || ECO_STR.pt;
+  const tiles = [
+    ['how', R.how, <><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" /></>],
+    ['eco', L('Planeta', 'Planeta', 'Planet'), <path d="M12 3c4 4 6 7 6 10a6 6 0 0 1-12 0c0-3 2-6 6-10z" />],
+    ['help', L('Ajuda', 'Ayuda', 'Help'), <><path d="M4 6h16v12H4z" /><path d="M4 7l8 6 8-6" /></>],
+  ];
+  const sheetTitle = { how: R.how, eco: E.title, help: L('Ajuda e informação', 'Ayuda e información', 'Help & info') };
   return (
-    <div style={{ height: '100%', display: 'flex', flexDirection: 'column', color: PAL.bone, fontFamily: '"Inter", system-ui' }}>
-      <div style={{ flex: 1, overflowY: 'auto', padding: 'calc(env(safe-area-inset-top, 0px) + 14px) 0 26px' }}>
-        <div style={{ padding: '4px 22px 18px' }}><BrandLogo size={18} /></div>
-        {/* grey product header */}
-        <div style={{ padding: '0 22px 6px', position: 'relative' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, paddingTop: 8 }}>
-            <div style={{ fontSize: 24, fontWeight: 600, letterSpacing: '-0.03em', whiteSpace: 'nowrap' }}>Powerbank Goat</div>
-            <LangSwitcher lang={lang} setLang={setLang} />
-          </div>
-          <div style={{ display: 'flex', flexWrap: 'wrap', columnGap: 14, rowGap: 4, marginTop: 6, fontSize: 12.5, color: PAL.bone2, whiteSpace: 'nowrap' }}>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-              <span style={{ width: 7, height: 7, borderRadius: 99, background: offline ? '#D14343' : '#2B9A48' }} />
-              {offline ? L('Cabine indisponível', 'Estación no disponible', 'Cabinet unavailable') : L('Disponível', 'Disponible', 'Available')}
-            </span>
-            <span>USB-C · Lightning</span>
-            {cabinet && <span>{cabinet.id}</span>}
-          </div>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', rowGap: 14, columnGap: 10, marginTop: 18 }}>
-            {specs.map(([k, v]) => (
-              <div key={k}>
-                <div style={{ fontSize: 11.5, color: PAL.bone3, marginBottom: 3 }}>{k}</div>
-                <div style={{ fontSize: 14, fontWeight: 600, letterSpacing: '-0.01em' }}>{v}</div>
-              </div>))}
-          </div>
+    <div style={{ height: '100%', position: 'relative', display: 'flex', flexDirection: 'column', color: PAL.bone, fontFamily: '"Inter", system-ui' }}>
+      <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', display: 'flex', flexDirection: 'column',
+        padding: 'calc(env(safe-area-inset-top, 0px) + 12px) 22px calc(env(safe-area-inset-bottom, 0px) + 16px)' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+          <BrandLogo size={17} />
+          <LangSwitcher lang={lang} setLang={setLang} />
         </div>
 
-        <div style={{ padding: '20px 22px 0' }}>
-          <div style={{ fontSize: 18, fontWeight: 600, letterSpacing: '-0.02em', marginBottom: 12 }}>{L('Tarifas', 'Tarifas', 'Rates')}</div>
-          <div style={{ display: 'grid', gridTemplateColumns: `repeat(${plans.length}, 1fr)`, gap: 8 }}>
-            {plans.map(([k, v, unit], i) => (
-              <div key={k} style={{ border: i === 0 ? `1.5px solid ${PAL.bone}` : `1px solid ${PAL.line2}`, borderRadius: 16,
-                padding: '12px 12px 12px', minHeight: 86, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-                <div style={{ fontSize: 12, color: PAL.bone2 }}>{k}</div>
-                <div style={{ fontSize: 18, fontWeight: 600, letterSpacing: '-0.02em' }}>{v}<span style={{ fontSize: 11, fontWeight: 400, color: PAL.bone3 }}>{unit}</span></div>
-              </div>))}
-          </div>
-          <div style={{ fontSize: 12.5, color: PAL.bone3, margin: '14px 0 12px' }}>
-            {L('Os primeiros 8 minutos são grátis. Reservamos ', 'Los primeros 8 minutos son gratis. Reservamos ', 'The first 8 minutes are free. We hold ')}
-            {depStr(lang)}{L(' e cobramos só o tempo usado.', ' y cobramos solo el tiempo usado.', ' and only charge the time used.')}
-          </div>
+        <div style={{ flex: 1, minHeight: 12, maxHeight: 40 }} />
 
-          {loadingFlow && !flow && (
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, padding: '10px 0 14px', color: PAL.bone3 }}>
-              <Spinner color={PAL.bone} size={16} /><Mono>{R.loading}</Mono>
-            </div>)}
-          {active && flow && (
-            <div style={{ display: wallet === false ? 'none' : 'block', marginBottom: 10 }}>
-              <ExpressPay flow={flow} lang={lang} onSuccess={onWalletSuccess} onError={onWalletError} onAvailable={setWallet} />
-            </div>)}
-          {offline && (
-            <div style={{ fontSize: 13, color: '#C0392B', background: 'rgba(209,67,67,0.07)', borderRadius: 14, padding: '11px 14px', marginBottom: 10 }}>
-              {L('Esta cabine está sem ligação. Tenta daqui a pouco ou usa outra Goat Space.', 'Esta estación no tiene conexión. Inténtalo en un rato o usa otro Goat Space.', 'This cabinet is offline. Try again shortly or use another Goat Space.')}
-            </div>)}
-          <CTAButton accent={accent} onClick={offline ? null : onCard} disabled={offline} busy={cardBusy} label={wallet ? R.card : L('Alugar agora', 'Alquilar ahora', 'Rent now')}
-            sub={PROMO ? eur(2) : (lang !== 'en' ? '1,00 € / 30 min' : '€1.00 / 30 min')} />
-          <div style={{ textAlign: 'center', fontSize: 11.5, color: PAL.bone3, marginTop: 12, lineHeight: 1.5 }}>
-            {R.terms[0]}<a href="/legal" target="_blank" rel="noopener" style={{ color: PAL.bone2 }}>{R.terms[1]}</a>{R.terms[2]}
-          </div>
-          <HowItWorks accent={accent} lang={lang} />
-          <EcoBenefits lang={lang} />
-
-          <a href="/parceiros" style={{ marginTop: 22, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12,
-            padding: '14px 16px', borderRadius: 16, textDecoration: 'none', color: PAL.bone, border: `1px solid ${PAL.line2}` }}>
-            <span style={{ fontSize: 14, fontWeight: 500 }}>{L('Queres uma Goat Space no teu negócio?', '¿Quieres un Goat Space en tu negocio?', 'Want a Goat Space at your venue?')}</span>
-            <span style={{ fontSize: 15 }}>→</span>
-          </a>
-          <div style={{ marginTop: 14, textAlign: 'center', fontSize: 12, color: PAL.bone3, lineHeight: 1.6 }}>
-            {L('Ajuda e faturas: ', 'Ayuda y facturas: ', 'Help & invoices: ')}
-            <a href="mailto:goatenergypartners@gmail.com" style={{ color: PAL.bone2 }}>goatenergypartners@gmail.com</a>
-          </div>
-          <LegalInfo accent={accent} lang={lang} />
+        {/* status */}
+        <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 8, fontSize: 12.5, color: PAL.bone3, whiteSpace: 'nowrap' }}>
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '5px 10px', borderRadius: 99, fontWeight: 500,
+            background: offline ? 'rgba(209,67,67,0.08)' : 'rgba(43,154,72,0.09)', color: offline ? '#C0392B' : '#23803C' }}>
+            <span style={{ width: 7, height: 7, borderRadius: 99, background: offline ? '#D14343' : '#2B9A48' }} />
+            {offline ? L('Cabine indisponível', 'Estación no disponible', 'Cabinet unavailable') : L('Disponível', 'Disponible', 'Available')}
+          </span>
+          <span>{cabinet ? cabinet.id + ' · ' : ''}USB-C · Lightning</span>
         </div>
+
+        {/* title */}
+        <div style={{ fontSize: 30, fontWeight: 700, letterSpacing: '-0.035em', lineHeight: 1.1, marginTop: 12 }}>Powerbank Goat</div>
+        <div style={{ fontSize: 14.5, color: PAL.bone2, lineHeight: 1.4, marginTop: 5 }}>
+          {L('Carrega onde estiveres. Devolve numa estação Goat Space.', 'Carga donde estés. Devuélvela en una estación Goat Space.', 'Charge on the go. Return it at a Goat Space station.')}
+        </div>
+
+        {/* price */}
+        <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginTop: 18 }}>
+          <span style={{ fontSize: 52, fontWeight: 700, letterSpacing: '-0.05em', lineHeight: 1 }}>{PROMO ? eur(2) : eur(1)}</span>
+          <span style={{ fontSize: 16, color: PAL.bone3, fontWeight: 500 }}>{PROMO ? L('/ aluguer', '/ alquiler', '/ rental') : '/ 30 min'}</span>
+        </div>
+
+        {/* key facts */}
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', marginTop: 16, border: `1px solid ${PAL.line2}`, borderRadius: 18 }}>
+          {specs.map(([k, v], i) => (
+            <div key={k} style={{ padding: '11px 10px 11px 12px', whiteSpace: 'nowrap', borderLeft: i ? `1px solid ${PAL.line2}` : 0 }}>
+              <div style={{ fontSize: 15, fontWeight: 600, letterSpacing: '-0.01em' }}>{v}</div>
+              <div style={{ fontSize: 11, color: PAL.bone3, marginTop: 2 }}>{k}</div>
+            </div>))}
+        </div>
+
+        {/* more info opens in a sheet: no scrolling on this screen */}
+        <div style={{ display: 'flex', gap: 6, marginTop: 10 }}>
+          {tiles.map(([id, label, icon]) => (
+            <button key={id} onClick={() => setSheet(id)} style={{ flex: '1 1 auto', minHeight: 46, border: 0, borderRadius: 14, background: PAL.ink2, cursor: 'pointer',
+              display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, color: PAL.bone,
+              fontFamily: '"Inter", system-ui', fontSize: 13, fontWeight: 500, padding: '0 8px', whiteSpace: 'nowrap' }}>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={id === 'eco' ? '#2B9A48' : 'currentColor'} strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">{icon}</svg>
+              {label}
+            </button>))}
+        </div>
+
+        <div style={{ flex: 2, minHeight: 16, maxHeight: wide ? 110 : 'none' }} />
+
+        {loadingFlow && !flow && (
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, padding: '4px 0 10px', color: PAL.bone3 }}>
+            <Spinner color={PAL.bone} size={16} /><Mono>{R.loading}</Mono>
+          </div>)}
+        {active && flow && (
+          <div style={{ display: wallet === false ? 'none' : 'block', marginBottom: 10 }}>
+            <ExpressPay flow={flow} lang={lang} onSuccess={onWalletSuccess} onError={onWalletError} onAvailable={setWallet} />
+          </div>)}
+        {offline && (
+          <div style={{ fontSize: 13, color: '#C0392B', background: 'rgba(209,67,67,0.07)', borderRadius: 14, padding: '10px 14px', marginBottom: 10 }}>
+            {L('Esta cabine está sem ligação. Tenta daqui a pouco ou usa outra Goat Space.', 'Esta estación no tiene conexión. Inténtalo en un rato o usa otro Goat Space.', 'This cabinet is offline. Try again shortly or use another Goat Space.')}
+          </div>)}
+        <CTAButton accent={accent} onClick={offline ? null : onCard} disabled={offline} busy={cardBusy} label={wallet ? R.card : L('Alugar agora', 'Alquilar ahora', 'Rent now')} />
+        <div style={{ textAlign: 'center', fontSize: 11.5, color: PAL.bone3, marginTop: 10, lineHeight: 1.5 }}>
+          {R.terms[0]}<a href="/legal" target="_blank" rel="noopener" style={{ color: PAL.bone2 }}>{R.terms[1]}</a>{R.terms[2]}
+        </div>
+      </div>
+
+      <InfoSheet open={!!sheet} title={sheet ? sheetTitle[sheet] : ''} onClose={() => setSheet(null)}>
+        {sheet === 'how' && <HowItWorks accent={accent} lang={lang} bare />}
+        {sheet === 'eco' && <EcoBenefits lang={lang} bare />}
+        {sheet === 'help' && (
+          <div>
+            <a href="mailto:goatenergypartners@gmail.com" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12,
+              padding: '14px 16px', borderRadius: 16, textDecoration: 'none', color: PAL.bone, background: PAL.ink2 }}>
+              <span style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
+                <span style={{ fontSize: 14, fontWeight: 600 }}>{L('Ajuda e faturas', 'Ayuda y facturas', 'Help & invoices')}</span>
+                <span style={{ fontSize: 12.5, color: PAL.bone3, overflowWrap: 'anywhere' }}>goatenergypartners@gmail.com</span>
+              </span>
+              <span style={{ fontSize: 15 }}>→</span>
+            </a>
+            <a href="/parceiros" style={{ marginTop: 8, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12,
+              padding: '14px 16px', borderRadius: 16, textDecoration: 'none', color: PAL.bone, background: PAL.ink2 }}>
+              <span style={{ fontSize: 14, fontWeight: 600 }}>{L('Queres uma Goat Space no teu negócio?', '¿Quieres un Goat Space en tu negocio?', 'Want a Goat Space at your venue?')}</span>
+              <span style={{ fontSize: 15 }}>→</span>
+            </a>
+            <LegalInfo accent={accent} lang={lang} />
+          </div>)}
+      </InfoSheet>
+    </div>);
+}
+
+// Bottom sheet over the current screen (keeps screen 1 scroll-free).
+function InfoSheet({ open, title, onClose, children }) {
+  React.useEffect(() => {
+    if (!open) return;
+    const k = (e) => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k);
+  }, [open]);
+  return (
+    <div aria-hidden={!open} style={{ position: 'absolute', inset: 0, zIndex: 30, pointerEvents: open ? 'auto' : 'none' }}>
+      <div onClick={onClose} style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.32)', opacity: open ? 1 : 0, transition: 'opacity 220ms' }} />
+      <div role="dialog" aria-label={title} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, maxHeight: '88%', overflowY: 'auto',
+        background: '#fff', borderRadius: '26px 26px 0 0', padding: '10px 20px calc(env(safe-area-inset-bottom, 0px) + 22px)',
+        transform: open ? 'translateY(0)' : 'translateY(105%)', transition: 'transform 280ms cubic-bezier(.2,.8,.2,1), visibility 280ms',
+        boxShadow: open ? '0 -10px 40px rgba(0,0,0,0.12)' : 'none', visibility: open ? 'visible' : 'hidden', fontFamily: '"Inter", system-ui', color: PAL.bone }}>
+        <div style={{ width: 38, height: 4, borderRadius: 99, background: 'rgba(17,17,17,0.15)', margin: '0 auto 12px' }} />
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
+          <div style={{ fontSize: 19, fontWeight: 600, letterSpacing: '-0.02em' }}>{title}</div>
+          <button onClick={onClose} aria-label="Fechar" style={{ width: 34, height: 34, borderRadius: 99, border: 0, background: PAL.ink2, cursor: 'pointer',
+            display: 'flex', alignItems: 'center', justifyContent: 'center', color: PAL.bone }}>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
+          </button>
+        </div>
+        {children}
       </div>
     </div>);
 }
@@ -1067,7 +1136,7 @@ const ECO_STR = {
   es: { title: 'Mejor para el planeta', items: [['Menos baterías', 'Una compartida por muchos'], ['Menos basura', 'Sin cargadores desechables'], ['Duran más', 'Carga inteligente hasta 100%']] },
   en: { title: 'Better for the planet', items: [['Fewer batteries', 'One shared by many'], ['Less waste', 'No throwaway chargers'], ['Last longer', 'Smart charging to 100%']] },
 };
-function EcoBenefits({ lang }) {
+function EcoBenefits({ lang, bare }) {
   const E = ECO_STR[lang] || ECO_STR.pt;
   const icons = [
     <><rect x="7" y="4" width="10" height="16" rx="2" /><path d="M10 2h4" /></>,
@@ -1075,11 +1144,11 @@ function EcoBenefits({ lang }) {
     <><path d="M12 3c4 4 6 7 6 10a6 6 0 0 1-12 0c0-3 2-6 6-10z" /></>,
   ];
   return (
-    <div style={{ marginTop: 24 }}>
-      <div style={{ fontSize: 18, fontWeight: 600, letterSpacing: '-0.02em', marginBottom: 12 }}>{E.title}</div>
+    <div style={{ marginTop: bare ? 0 : 30 }}>
+      {!bare && <div style={{ fontSize: 18, fontWeight: 600, letterSpacing: '-0.02em', marginBottom: 12 }}>{E.title}</div>}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }}>
         {E.items.map(([h, b], i) => (
-          <div key={h} style={{ background: PAL.ink2, borderRadius: 16, padding: '12px 11px' }}>
+          <div key={h} style={{ border: `1px solid ${PAL.line2}`, borderRadius: 16, padding: '12px 11px' }}>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2B9A48" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{icons[i]}</svg>
             <div style={{ fontSize: 13.5, fontWeight: 600, letterSpacing: '-0.01em', margin: '10px 0 3px' }}>{h}</div>
             <div style={{ fontSize: 11.5, color: PAL.bone3, lineHeight: 1.35 }}>{b}</div>
@@ -2648,6 +2717,307 @@ function PlanCard({ active, onClick, accent, label, desc, price, unit, badge }) 
 
 }
 
+// ── Brand website (goatcharge.com without a QR code) ─────────────
+// Layout language: white page, big Inter 600 headings, strong filled buttons,
+// alternating black sections, rounded cards, numbered steps with a rule.
+function StationArt({ small }) {
+  // Simple drawing of a 6-slot Goat Space station (no photos needed).
+  const slots = [0, 1, 2];
+  return (
+    <svg viewBox="0 0 260 300" style={{ width: small ? '62%' : '100%', maxWidth: small ? 230 : 300, display: 'block', margin: '0 auto', filter: 'drop-shadow(0 30px 40px rgba(0,0,0,.28))' }} aria-hidden="true">
+      <rect x="40" y="18" width="180" height="270" rx="16" fill="#151515" />
+      <rect x="54" y="32" width="152" height="92" rx="9" fill="#0b0b0b" stroke="#2a2a2a" />
+      <text x="66" y="58" fill="#fff" fontFamily="Montserrat, Inter, sans-serif" fontWeight="800" fontSize="17">GOAT</text>
+      <text x="66" y="72" fill="#fff" fontFamily="Montserrat, Inter, sans-serif" fontWeight="600" fontSize="7.5" letterSpacing="3.2">CHARGE</text>
+      <text x="66" y="96" fill="#2B9A48" fontFamily="Inter, sans-serif" fontWeight="700" fontSize="9">SEM BATERIA?</text>
+      <text x="66" y="108" fill="rgba(255,255,255,.7)" fontFamily="Inter, sans-serif" fontSize="7.5">Lê o QR e leva uma</text>
+      <rect x="160" y="74" width="36" height="36" rx="4" fill="#fff" />
+      <path d="M164 78h10v10h-10zM182 78h10v10h-10zM164 96h10v10h-10zM178 94h4v4h-4zM186 98h6v8h-6zM178 102h4v4h-4z" fill="#111" />
+      {slots.map((r) => [0, 1].map((c) => (
+        <g key={r + '-' + c}>
+          <rect x={58 + c * 76} y={142 + r * 44} width="68" height="32" rx="7" fill="#232323" />
+          <rect x={66 + c * 76} y={154 + r * 44} width="52" height="9" rx="4.5" fill="#e9e9e9" />
+          <circle cx={113 + c * 76} cy={150 + r * 44} r="2.2" fill="#2B9A48" />
+        </g>)))}
+    </svg>);
+}
+
+function BrandHome({ lang, setLang }) {
+  const L = (pt, es, en) => L3(lang, pt, es, en);
+  const eur = (n) => lang !== 'en' ? n.toFixed(2).replace('.', ',') + ' €' : '€' + n.toFixed(2);
+  const MAIL = 'mailto:goatenergypartners@gmail.com';
+  const css = `
+    .bh{min-height:100vh;background:#fff;color:#111;font-family:"Inter",system-ui,sans-serif}
+    .bh a{color:inherit;text-decoration:none}
+    .bh-w{max-width:1180px;margin:0 auto;padding:0 28px}
+    .bh-nav{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid rgba(17,17,17,.07)}
+    .bh-nav .bh-w{display:flex;align-items:center;justify-content:space-between;gap:16px;height:68px}
+    .bh-links{display:flex;gap:26px;font-size:15px;font-weight:500}
+    .bh-links a:hover{color:#2B9A48}
+    .bh-right{display:flex;align-items:center;gap:10px}
+    .bh-b{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:48px;padding:0 20px;border-radius:10px;font-size:16px;font-weight:500;white-space:nowrap;transition:transform .15s,background .15s}
+    .bh-b:hover{transform:translateY(-1px)}
+    .bh-g{background:#2B9A48;color:#fff!important}.bh-g:hover{background:#238340}
+    .bh-o{border:1.5px solid #111;color:#111}
+    .bh-k{background:#111;color:#fff!important;height:40px;padding:0 16px;font-size:14px}
+    .bh-ow{border:1.5px solid rgba(255,255,255,.35);color:#fff!important}
+    .bh-hero{text-align:center;padding-top:84px;padding-bottom:30px}
+    .bh-h1{font-size:clamp(40px,6.2vw,76px);font-weight:600;letter-spacing:-.04em;line-height:1.04;margin:0 auto;max-width:900px}
+    .bh-lead{font-size:clamp(16px,1.5vw,19px);color:rgba(17,17,17,.6);line-height:1.55;max-width:600px;margin:22px auto 0}
+    .bh-ctas{display:flex;justify-content:center;flex-wrap:wrap;gap:12px;margin-top:30px}
+    .bh-mq{overflow:hidden;padding:34px 0 28px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+    .bh-mq-t{display:flex;gap:56px;width:max-content;animation:bhMq 28s linear infinite;font-size:22px;font-weight:600;letter-spacing:-.02em;color:rgba(17,17,17,.32)}
+    @keyframes bhMq{to{transform:translateX(-50%)}}
+    .bh-vis{position:relative;border-radius:22px;overflow:hidden;background:radial-gradient(120% 90% at 70% 10%,#dff3e4 0%,#bfe3c9 40%,#8fcb9f 100%);padding:60px 20px 120px}
+    .bh-stats{position:relative;margin:-84px 24px 0;background:#fff;border-radius:16px;box-shadow:0 20px 50px rgba(0,0,0,.10);display:grid;grid-template-columns:repeat(5,1fr);padding:26px 30px;gap:18px}
+    .bh-st-k{font-size:11.5px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:rgba(17,17,17,.5)}
+    .bh-st-v{font-size:clamp(26px,3vw,40px);font-weight:600;letter-spacing:-.04em;margin:8px 0 4px}
+    .bh-st-d{font-size:13.5px;color:rgba(17,17,17,.55)}
+    .bh-dark{background:#0d0d0d;color:#fff}
+    .bh-sec{padding:96px 0}
+    .bh-eye{font-size:14px;font-weight:500;margin-bottom:12px}
+    .bh-dark .bh-eye{color:rgba(255,255,255,.6)}
+    .bh-h2{font-size:clamp(30px,3.8vw,48px);font-weight:600;letter-spacing:-.035em;line-height:1.1;margin:0}
+    .bh-p{font-size:16px;color:rgba(17,17,17,.6);line-height:1.6;margin:16px 0 0}
+    .bh-dark .bh-p{color:rgba(255,255,255,.62)}
+    .bh-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:34px}
+    .bh-card{position:relative;border-radius:18px;min-height:280px;padding:26px;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;color:#fff!important;transition:transform .2s}
+    .bh-card:hover{transform:translateY(-3px)}
+    .bh-card .ic{position:absolute;top:24px;right:24px;opacity:.9}
+    .bh-card .t{font-size:clamp(22px,2.2vw,28px);font-weight:600;letter-spacing:-.025em;line-height:1.15}
+    .bh-card .l{font-size:14px;color:#7CE38F;margin-top:10px;font-weight:500}
+    .bh-split{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
+    .bh-feat3{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:64px}
+    .bh-feat3>div{border-top:1px solid rgba(17,17,17,.14);padding-top:22px}
+    .bh-ft{font-size:18px;font-weight:600;letter-spacing:-.015em}
+    .bh-fd{font-size:15px;color:rgba(17,17,17,.58);line-height:1.55;margin-top:8px}
+    .bh-bento{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:12px;margin-top:40px}
+    .bh-bento .big{grid-row:span 3;border-radius:18px;background:radial-gradient(100% 80% at 50% 0%,#253229 0%,#0d0d0d 75%);display:flex;align-items:center;justify-content:center;padding:30px;min-height:420px}
+    .bh-tile{background:#F3F3F3;border-radius:16px;padding:20px;min-height:120px;display:flex;flex-direction:column;justify-content:space-between;font-size:16px;font-weight:500}
+    .bh-tile.k{background:#111;color:#fff!important;flex-direction:row;align-items:flex-end}
+    .bh-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:28px;margin-top:44px}
+    .bh-sn{display:flex;align-items:center;gap:12px}
+    .bh-sn b{width:30px;height:30px;border-radius:99px;border:1.5px solid #111;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;flex-shrink:0}
+    .bh-sn i{flex:1;height:1px;background:rgba(17,17,17,.15)}
+    .bh-grid6{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:40px}
+    .bh-grid6 .bh-card{min-height:230px}
+    .bh-cta{text-align:center;padding:110px 0 90px}
+    .bh-foot{display:grid;grid-template-columns:1.6fr repeat(3,1fr);gap:30px;padding:30px 0 50px;font-size:14px}
+    .bh-foot h4{font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:rgba(255,255,255,.45);font-weight:600;margin:0 0 14px}
+    .bh-foot a{display:block;color:rgba(255,255,255,.82)!important;margin-bottom:10px}
+    .bh-foot a:hover{color:#7CE38F!important}
+    .bh-copy{border-top:1px solid rgba(255,255,255,.1);padding:22px 0 30px;font-size:13px;color:rgba(255,255,255,.45);display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+    @media (max-width:900px){
+      .bh-links{display:none}
+      .bh-stats{grid-template-columns:repeat(2,1fr);margin:-70px 12px 0;padding:22px}
+      .bh-stats>div:last-child{grid-column:span 2}
+      .bh-cards,.bh-grid6,.bh-feat3,.bh-split,.bh-bento{grid-template-columns:1fr}
+      .bh-bento .big{grid-row:auto;min-height:320px}
+      .bh-steps{grid-template-columns:1fr 1fr}
+      .bh-foot{grid-template-columns:1fr 1fr}
+      .bh-sec{padding:72px 0}
+      .bh-w{padding:0 20px}
+      .bh-hero{padding-top:52px;padding-bottom:16px}
+      .bh-split-vis{display:none!important}
+      .bh-vis{padding:40px 16px 100px}
+    }
+    @media (max-width:900px){
+      .bh-cards .bh-card{min-height:150px;padding:20px}
+      .bh-grid6{grid-template-columns:1fr 1fr;gap:10px}
+      .bh-grid6 .bh-card{min-height:150px;padding:16px}
+      .bh-grid6 .bh-card .t{font-size:17px}
+      .bh-card .ic{top:16px;right:16px}
+      .bh-bento{grid-template-columns:1fr 1fr;gap:10px}
+      .bh-bento .big{grid-column:span 2;min-height:260px}
+      .bh-tile{min-height:96px;padding:16px;font-size:14.5px}
+      .bh-vis svg{max-width:210px!important}
+      .bh-feat3{margin-top:40px;gap:22px}
+    }
+    @media (max-width:480px){.bh-steps{grid-template-columns:1fr}.bh-k.hide-s{display:none}}
+    @media (prefers-reduced-motion:reduce){.bh-mq-t{animation:none}}`;
+  const ico = (d, s = 34, c = '#fff') => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke={c} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">{d}</svg>;
+  const I = {
+    shop: <><path d="M3 9l1.5-5h15L21 9" /><path d="M4 9v11h16V9" /><path d="M3 9h18" /><path d="M9 20v-6h6v6" /></>,
+    bolt: <path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z" />,
+    hand: <><rect x="7" y="2" width="10" height="20" rx="2" /><path d="M11 18h2" /></>,
+    cup: <><path d="M4 8h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V8z" /><path d="M17 10h2a2 2 0 0 1 0 4h-2" /><path d="M8 2v3M12 2v3" /></>,
+    glass: <><path d="M6 3h12l-6 9-6-9z" /><path d="M12 12v8M8 21h8" /></>,
+    gym: <><path d="M6 8v8M18 8v8M3 10v4M21 10v4M6 12h12" /></>,
+    bed: <><path d="M3 18V7M21 18v-6a3 3 0 0 0-3-3H10v6" /><path d="M3 14h18" /><circle cx="6.5" cy="11" r="1.5" /></>,
+    music: <><path d="M9 18V5l11-2v13" /><circle cx="6" cy="18" r="3" /><circle cx="17" cy="16" r="3" /></>,
+    pin: <><path d="M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z" /><circle cx="12" cy="9" r="2.5" /></>,
+    check: <path d="M5 12l5 5L19 7" />,
+  };
+  const grad = (a, b) => ({ background: `linear-gradient(160deg, ${a} 0%, ${b} 100%)` });
+  const venues = [L('Cafés', 'Cafeterías', 'Cafés'), L('Bares', 'Bares', 'Bars'), L('Ginásios', 'Gimnasios', 'Gyms'), L('Hotéis', 'Hoteles', 'Hotels'), L('Restaurantes', 'Restaurantes', 'Restaurants'), L('Eventos', 'Eventos', 'Events'), L('Discotecas', 'Discotecas', 'Clubs'), L('Coworks', 'Coworkings', 'Coworks')];
+  const stats = [
+    [L('Preço', 'Precio', 'Price'), eur(1), L('por cada 30 min', 'cada 30 min', 'per 30 min')],
+    [L('Grátis', 'Gratis', 'Free'), '8 min', L('para começar', 'para empezar', 'to start')],
+    [L('Máximo', 'Máximo', 'Maximum'), lang !== 'en' ? '20 €' : '€20', L('por aluguer', 'por alquiler', 'per rental')],
+    [L('Disponível', 'Disponible', 'Available'), '24/7', L('sem apps nem registos', 'sin apps ni registros', 'no app, no sign-up')],
+    [L('Cabos', 'Cables', 'Cables'), 'USB-C', L('e Lightning incluídos', 'y Lightning incluidos', 'and Lightning built in')],
+  ];
+  const who = [
+    ['/parceiros', L('Tenho um espaço', 'Tengo un local', 'I run a venue'), L('Pedir uma estação', 'Pedir una estación', 'Order a station'), I.shop, grad('#1d3b26', '#0d0d0d')],
+    ['#alugar', L('Preciso de carregar', 'Necesito cargar', 'I need a charge'), L('Como alugar', 'Cómo alquilar', 'How to rent'), I.bolt, grad('#243024', '#101010')],
+    [MAIL, L('Quero ser parceiro', 'Quiero ser socio', 'I want to partner'), L('Fala connosco', 'Habla con nosotros', 'Talk to us'), I.hand, grad('#1f2a33', '#0d0d0d')],
+  ];
+  const sols = [
+    [L('Cafés e restaurantes', 'Cafeterías y restaurantes', 'Cafés & restaurants'), I.cup, grad('#3a2a1c', '#111')],
+    [L('Bares e discotecas', 'Bares y discotecas', 'Bars & clubs'), I.glass, grad('#2a1d36', '#111')],
+    [L('Ginásios', 'Gimnasios', 'Gyms'), I.gym, grad('#1c2f36', '#111')],
+    [L('Hotéis e alojamento', 'Hoteles y alojamiento', 'Hotels & stays'), I.bed, grad('#2f2b1c', '#111')],
+    [L('Eventos e festivais', 'Eventos y festivales', 'Events & festivals'), I.music, grad('#1d3b26', '#111')],
+    [L('Outros espaços', 'Otros espacios', 'Other venues'), I.pin, grad('#2a2a2a', '#111')],
+  ];
+  const steps = [
+    [L('Lê o QR', 'Escanea', 'Scan'), L('Aponta a câmara ao QR code da estação Goat Space.', 'Apunta la cámara al código QR de la estación Goat Space.', 'Point your camera at the Goat Space station QR code.')],
+    [L('Paga', 'Paga', 'Pay'), L('Google Pay, Apple Pay ou cartão. Reservamos 5 € e cobramos só o tempo usado.', 'Google Pay, Apple Pay o tarjeta. Reservamos 5 € y cobramos solo el tiempo usado.', 'Google Pay, Apple Pay or card. We hold €5 and only charge the time used.')],
+    [L('Carrega', 'Carga', 'Charge'), L('Cabos USB-C e Lightning incluídos. Carrega enquanto andas.', 'Cables USB-C y Lightning incluidos. Carga mientras te mueves.', 'USB-C and Lightning cables built in. Charge on the go.')],
+    [L('Devolve', 'Devuelve', 'Return'), L('Encaixa a powerbank numa ranhura livre da estação. Fica confirmado sozinho.', 'Encaja la powerbank en una ranura libre. Se confirma solo.', 'Slot the powerbank into a free slot. It confirms itself.')],
+  ];
+  const bento = [
+    L('Google Pay, Apple Pay ou cartão', 'Google Pay, Apple Pay o tarjeta', 'Google Pay, Apple Pay or card'),
+    L('6 powerbanks por estação', '6 powerbanks por estación', '6 powerbanks per station'),
+    L('Cabos USB-C e Lightning', 'Cables USB-C y Lightning', 'USB-C and Lightning cables'),
+    L('Sem app: só um QR code', 'Sin app: solo un código QR', 'No app: just a QR code'),
+    L('Monitorização 24/7', 'Monitorización 24/7', '24/7 monitoring'),
+  ];
+  return (
+    <div className="bh">
+      <style>{css}</style>
+
+      <nav className="bh-nav"><div className="bh-w">
+        <a href="/" aria-label="GOAT Charge"><BrandLogo size={17} /></a>
+        <div className="bh-links">
+          <a href="#alugar">{L('Alugar', 'Alquilar', 'Rent')}</a>
+          <a href="#espacos">{L('Para espaços', 'Para locales', 'For venues')}</a>
+          <a href="#solucoes">{L('Soluções', 'Soluciones', 'Solutions')}</a>
+          <a href="/parceiros">{L('Parceiros', 'Socios', 'Partners')}</a>
+        </div>
+        <div className="bh-right">
+          <LangSwitcher lang={lang} setLang={setLang} />
+          <a className="bh-b bh-k hide-s" href={MAIL}>{L('Fala connosco', 'Contáctanos', 'Get in touch')}</a>
+        </div>
+      </div></nav>
+
+      <header className="bh-w bh-hero">
+        <h1 className="bh-h1">{L('Aluga, carrega e', 'Alquila, carga y', 'Rent, recharge &')}<br />{L('continua ligado', 'sigue conectado', 'stay connected')}</h1>
+        <p className="bh-lead">{L('Powerbanks partilhadas em cafés, bares e espaços da cidade. Lê o QR, leva uma bateria e continua o teu dia. Para os espaços, os clientes ficam mais tempo.',
+          'Powerbanks compartidas en cafeterías, bares y espacios de la ciudad. Escanea el QR, llévate una batería y sigue con tu día. Para los locales, clientes que se quedan más.',
+          'Shared powerbanks in cafés, bars and spaces around the city. Scan the QR, grab a battery and keep going. For venues, guests who stay longer.')}</p>
+        <div className="bh-ctas">
+          <a className="bh-b bh-g" href="/parceiros">{L('Pedir uma estação', 'Pedir una estación', 'Order a station')} →</a>
+          <a className="bh-b bh-o" href={MAIL}>{L('Apoio ao cliente', 'Atención al cliente', 'Customer support')} →</a>
+        </div>
+      </header>
+
+      <div className="bh-mq" aria-hidden="true"><div className="bh-mq-t">{[...venues, ...venues].map((v, i) => <span key={i}>{v}</span>)}</div></div>
+
+      <section className="bh-w" style={{ paddingBottom: 90 }}>
+        <div className="bh-vis"><StationArt /></div>
+        <div className="bh-stats">
+          {stats.map(([k, v, d]) => <div key={k}><div className="bh-st-k">{k}</div><div className="bh-st-v">{v}</div><div className="bh-st-d">{d}</div></div>)}
+        </div>
+      </section>
+
+      <section className="bh-dark bh-sec"><div className="bh-w">
+        <div className="bh-eye">{L('Começar', 'Empezar', 'Get started')}</div>
+        <h2 className="bh-h2">{L('O que te traz aqui?', '¿Qué te trae por aquí?', 'What brings you here?')}</h2>
+        <div className="bh-cards">
+          {who.map(([href, t, l, ic, bg]) => (
+            <a key={t} className="bh-card" href={href} style={bg}><span className="ic">{ico(ic, 40)}</span><div className="t">{t}</div><div className="l">{l} →</div></a>))}
+        </div>
+      </div></section>
+
+      <section className="bh-sec" id="espacos"><div className="bh-w">
+        <div className="bh-split">
+          <div>
+            <div className="bh-eye">{L('Para espaços', 'Para locales', 'For venues')}</div>
+            <h2 className="bh-h2">{L('Porque é que os espaços escolhem a Goat Spaces', 'Por qué los locales eligen Goat Spaces', 'Why venues choose Goat Spaces')}</h2>
+            <p className="bh-p">{L('Ficar sem bateria estraga qualquer plano. Com uma estação Goat Space, os teus clientes carregam o telemóvel sem sair e têm mais uma razão para ficar.',
+              'Quedarse sin batería arruina cualquier plan. Con una estación Goat Space, tus clientes cargan el móvil sin irse y tienen otra razón para quedarse.',
+              'Running out of battery ruins any plan. With a Goat Space station your guests charge without leaving, and have one more reason to stay.')}</p>
+            <div style={{ marginTop: 28 }}><a className="bh-b bh-g" href="/parceiros">{L('Pedir uma estação', 'Pedir una estación', 'Request a station')}</a></div>
+          </div>
+          <div className="bh-split-vis" style={{ borderRadius: 20, minHeight: 360, background: 'radial-gradient(90% 80% at 30% 20%,#e8f6ec 0%,#cfe9d7 50%,#a9d8b6 100%)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 30 }}>
+            <StationArt small />
+          </div>
+        </div>
+        <div className="bh-feat3">
+          <div><div className="bh-ft">{L('Clientes mais satisfeitos', 'Clientes más satisfechos', 'Happier guests')}</div><div className="bh-fd">{L('Sem ansiedade de bateria. Os clientes relaxam, ficam mais tempo e lembram-se do teu espaço pelas razões certas.', 'Sin ansiedad por la batería. Los clientes se relajan, se quedan más y recuerdan tu local por buenas razones.', 'No more low-battery anxiety. Guests relax, stay longer and remember your venue for the right reasons.')}</div></div>
+          <div><div className="bh-ft">{L('Tratamos de tudo', 'Nos ocupamos de todo', 'We handle everything')}</div><div className="bh-fd">{L('Software, atualizações e monitorização sem custos, com assistência 24h/7d.', 'Software, actualizaciones y monitorización sin coste, con asistencia 24h/7d.', 'Software, updates and monitoring at no cost, with 24/7 support.')}</div></div>
+          <div><div className="bh-ft">{L('Pagamentos automáticos', 'Pagos automáticos', 'Automatic payments')}</div><div className="bh-fd">{L('Cartão, Google Pay e Apple Pay via Stripe, com cobrança e reembolso automáticos.', 'Tarjeta, Google Pay y Apple Pay con Stripe, con cobro y reembolso automáticos.', 'Card, Google Pay and Apple Pay via Stripe, with automatic billing and refunds.')}</div></div>
+        </div>
+      </div></section>
+
+      <section className="bh-sec" style={{ paddingTop: 0 }}><div className="bh-w">
+        <div style={{ textAlign: 'center' }}>
+          <div className="bh-eye">{L('A estação', 'La estación', 'The station')}</div>
+          <h2 className="bh-h2">{L('Conhece a estação Goat', 'Conoce la estación Goat', 'Meet the Goat station')}</h2>
+          <p className="bh-p" style={{ maxWidth: 560, margin: '16px auto 0' }}>{L('Lê o QR, paga num toque e a powerbank sai sozinha da ranhura. Em menos de um minuto.', 'Escanea el QR, paga con un toque y la powerbank sale sola. En menos de un minuto.', 'Scan the QR, pay in one tap and the powerbank pops out. In under a minute.')}</p>
+        </div>
+        <div className="bh-bento">
+          <div className="big"><StationArt /></div>
+          {bento.map((b) => <div key={b} className="bh-tile">{ico(I.check, 20, '#2B9A48')}<span>{b}</span></div>)}
+          <a className="bh-tile k" href="/parceiros" style={{ justifyContent: 'space-between' }}><span>{L('Ver modelos', 'Ver modelos', 'See models')}</span><span style={{ color: '#7CE38F', fontSize: 20 }}>→</span></a>
+        </div>
+      </div></section>
+
+      <section className="bh-sec" id="alugar" style={{ paddingTop: 20 }}><div className="bh-w">
+        <div className="bh-eye">{L('Para quem aluga', 'Para quien alquila', 'For renters')}</div>
+        <h2 className="bh-h2">{L('Nunca mais fiques', 'Nunca más te quedes', 'Never get stuck with')}<br />{L('sem bateria', 'sin batería', 'a low battery again')}</h2>
+        <div className="bh-steps">
+          {steps.map(([t, d], i) => (
+            <div key={t}><div className="bh-sn"><b>{i + 1}</b><i /></div><div className="bh-ft" style={{ marginTop: 18 }}>{t}</div><div className="bh-fd">{d}</div></div>))}
+        </div>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, marginTop: 36, alignItems: 'center' }}>
+          <span className="bh-b" style={{ background: '#F3F3F3' }}>{eur(1)} / 30 min · {L('8 min grátis', '8 min gratis', '8 min free')}</span>
+        </div>
+      </div></section>
+
+      <section className="bh-dark bh-sec" id="solucoes"><div className="bh-w">
+        <div className="bh-eye">{L('Soluções', 'Soluciones', 'Solutions')}</div>
+        <h2 className="bh-h2" style={{ maxWidth: 640 }}>{L('Energia para todo o tipo de espaço', 'Energía para todo tipo de local', 'Charging for every kind of venue')}</h2>
+        <div className="bh-grid6">
+          {sols.map(([t, ic, bg]) => (
+            <a key={t} className="bh-card" href="/parceiros" style={bg}><span className="ic">{ico(ic, 38)}</span><div className="t">{t}</div><div className="l">{L('Saber mais', 'Saber más', 'Learn more')} →</div></a>))}
+        </div>
+      </div></section>
+
+      <section className="bh-sec"><div className="bh-w">
+        <div className="bh-split">
+          <div>
+            <div className="bh-eye">{L('Sustentabilidade', 'Sostenibilidad', 'Sustainability')}</div>
+            <h2 className="bh-h2">{L('Melhor para o planeta', 'Mejor para el planeta', 'Better for the planet')}</h2>
+            <p className="bh-p">{L('Uma powerbank partilhada substitui dezenas de carregadores comprados à pressa e deitados fora.', 'Una powerbank compartida sustituye decenas de cargadores comprados con prisa y tirados.', 'One shared powerbank replaces dozens of chargers bought in a hurry and thrown away.')}</p>
+          </div>
+          <EcoBenefits lang={lang} bare />
+        </div>
+      </div></section>
+
+      <footer className="bh-dark">
+        <div className="bh-w bh-cta">
+          <h2 className="bh-h2" style={{ fontSize: 'clamp(34px,4.6vw,56px)' }}>{L('Uma estação', 'Una estación', 'Get a station')}<br />{L('no teu espaço', 'en tu local', 'at your venue')}</h2>
+          <p className="bh-p" style={{ maxWidth: 440, margin: '18px auto 0' }}>{L('Instalamos, monitorizamos e damos assistência. Tu ficas com clientes mais felizes.', 'Instalamos, monitorizamos y damos soporte. Tú te quedas con clientes más felices.', 'We install, monitor and support it. You get happier guests.')}</p>
+          <div className="bh-ctas"><a className="bh-b bh-g" href="/parceiros">{L('Pedir uma estação', 'Pedir una estación', 'Order a station')} →</a></div>
+        </div>
+        <div className="bh-w">
+          <div className="bh-foot">
+            <div>
+              <BrandLogo size={15} color="#fff" still />
+              <div style={{ color: 'rgba(255,255,255,.55)', marginTop: 16, lineHeight: 1.7 }}>{L('Aluga, carrega e continua ligado.', 'Alquila, carga y sigue conectado.', 'Rent, recharge & stay connected.')}<br />Apartado 003517, EC Bonfim<br />4300-999 Porto</div>
+            </div>
+            <div><h4>GOAT Charge</h4><a href="#alugar">{L('Alugar', 'Alquilar', 'Rent')}</a><a href="#espacos">{L('Para espaços', 'Para locales', 'For venues')}</a><a href="#solucoes">{L('Soluções', 'Soluciones', 'Solutions')}</a></div>
+            <div><h4>{L('Parceiros', 'Socios', 'Partners')}</h4><a href="/parceiros">{L('Modelos', 'Modelos', 'Models')}</a><a href={MAIL}>{L('Pedir estação', 'Pedir estación', 'Order a station')}</a></div>
+            <div><h4>{L('Empresa', 'Empresa', 'Company')}</h4><a href={MAIL}>{L('Apoio', 'Soporte', 'Support')}</a><a href="/legal#termos">{L('Termos', 'Términos', 'Terms')}</a><a href="/legal?p=privacidade#privacidade">{L('Privacidade', 'Privacidad', 'Privacy')}</a></div>
+          </div>
+          <div className="bh-copy"><span>goatenergypartners@gmail.com</span><span>© {new Date().getFullYear()} GoatCharge. {L('Todos os direitos reservados.', 'Todos los derechos reservados.', 'All rights reserved.')}</span></div>
+        </div>
+      </footer>
+    </div>);
+}
+
 // ── App ──────────────────────────────────────────────────────
 function App() {
   // Local state (no Tweaks, no persistence)
@@ -2705,6 +3075,8 @@ function App() {
     if (route.paid === 'succeeded' && !o.paid) { const p = { ...o, paid: true }; saveOrder(p); return p; }
     return o.paid ? o : null;
   });
+  // goatcharge.com with no QR and no rental on this phone shows the brand website.
+  const isHome = !route.qr && !order && !route.paid;
   const [rental, setRental] = React.useState(null);
   const restoredRef = React.useRef(!!order && !route.paid);
 
@@ -2799,7 +3171,7 @@ function App() {
   const [walletFlow, setWalletFlow] = React.useState(null);
   const [loadingFlow, setLoadingFlow] = React.useState(false);
   React.useEffect(() => {
-    if (step === 1 && !prefetchRef.current && !walletFlow) {
+    if (!isHome && step === 1 && !prefetchRef.current && !walletFlow) {
       setLoadingFlow(true);
       try { if (typeof window.Stripe === 'function' && !window.__goatStripe) window.__goatStripe = window.Stripe(STRIPE_PUBLISHABLE_KEY); } catch (e) {}
       prefetchRef.current = startCheckout().catch(() => null);
@@ -2868,8 +3240,11 @@ function App() {
     goto(1);
   };
 
-  // Phone screen surface — responsive. On mobile: full viewport. On desktop:
-  // a centered card with a comfortable max-width so it doesn't stretch absurdly.
+  // goatcharge.com without a QR (and no rental on this phone): brand website.
+  if (isHome) return <BrandHome lang={lang} setLang={setLang} />;
+
+  // Full-page white surface: content keeps a 480 px column on wide screens,
+  // with no frame or shadow (looks like a normal page, not a phone mock-up).
   return (
     <div style={{
       minHeight: '100vh', minHeight: '100dvh',
@@ -2884,7 +3259,6 @@ function App() {
         background: PAL.ink,
         display: 'flex', flexDirection: 'column',
         position: 'relative',
-        boxShadow: '0 0 80px rgba(0,0,0,0.4)',
       }}>
         {showNotFound ? (
           <NoCabinetScreen accent={accent} qr={route.qr} lang={lang} setLang={setLang} />
