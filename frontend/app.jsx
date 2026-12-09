@@ -4029,10 +4029,14 @@ function StripePayOverlay({ accent, t, lang, flow, onSuccess, onCancel }) {
     onSuccess(result.paymentIntent);
   };
 
-  const priceLabel = flow.plan?.label || (lang === 'es' ? 'Pago' : lang === 'pt' ? 'Pagamento' : 'Payment');
-  const depositLabel = lang === 'es' ? `Reserva de ${(flow.deposit / 100).toFixed(2).replace('.', ',')} €` : lang === 'pt'
-    ? `Reserva (não é cobrança) de ${(flow.deposit / 100).toFixed(2).replace('.', ',')} €`
-    : `Card hold of €${(flow.deposit / 100).toFixed(2)}`;
+  const depEur = (flow.deposit / 100).toFixed(2).replace('.', ',') + ' €';
+  const depEurEn = '€' + (flow.deposit / 100).toFixed(2);
+  const priceLabel = lang === 'es' ? 'PowerBank GOAT · 1 € / 30 min' : lang === 'pt' ? 'PowerBank GOAT · 1 € / 30 min' : 'PowerBank GOAT · €1 / 30 min';
+  const depositLabel = lang === 'es'
+    ? `Reservamos ${depEur} en tu tarjeta (no es un cobro). Al final cobramos solo el tiempo usado y liberamos el resto.`
+    : lang === 'pt'
+    ? `Reservamos ${depEur} no teu cartão (não é uma cobrança). No fim cobramos só o tempo usado e libertamos o resto.`
+    : `We hold ${depEurEn} on your card (not a charge). At the end we only charge the time used and release the rest.`;
 
   return (
     <div style={{
@@ -4088,12 +4092,12 @@ function StripePayOverlay({ accent, t, lang, flow, onSuccess, onCancel }) {
           }}>{error}</div>
         )}
 
-        <Mono style={{
-          display: 'block', marginTop: 16, fontSize: 9, color: PAL.bone3,
-          textTransform: 'none', letterSpacing: '0.02em', lineHeight: 1.5,
+        <div style={{
+          marginTop: 16, padding: '12px 14px', borderRadius: 12, background: 'rgba(43,154,72,0.08)',
+          fontSize: 13.5, color: PAL.bone2, lineHeight: 1.45,
         }}>
           {depositLabel}
-        </Mono>
+        </div>
       </div>
 
       {/* CTA */}
@@ -4118,7 +4122,7 @@ function StripePayOverlay({ accent, t, lang, flow, onSuccess, onCancel }) {
                 <path d="M8 11 V8 a4 4 0 018-0" stroke={PAL.ink} strokeWidth="2"/>
               </svg>
               <span>
-                {lang === 'es' ? 'Pagar' : lang === 'pt' ? 'Pagar' : 'Pay'} {(flow.deposit / 100).toFixed(2).replace('.', ',')} €
+                {lang === 'en' ? 'Hold ' + depEurEn : 'Reservar ' + depEur}
               </span>
             </>
           )}
