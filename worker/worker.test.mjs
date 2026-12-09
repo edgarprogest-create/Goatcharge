@@ -49,6 +49,11 @@ globalThis.fetch = async (url, opts = {}) => {
     return res(out, out.error ? 402 : 200);
   }
   if (u.host === "developer.chargenow.top") return bajie(u, method);
+  if (u.host === "challenges.cloudflare.com") {
+    S.turnstileCalls = (S.turnstileCalls || 0) + 1;
+    const f = form(opts.body && opts.body.toString());
+    return res({ success: f.response === "good-token", "error-codes": f.response === "good-token" ? [] : ["invalid-input-response"] });
+  }
   throw new Error("unexpected fetch " + url);
 };
 
@@ -819,6 +824,36 @@ test("v6.1: hold release that fails keeps the rental open and retries", async ()
   assert.equal(st.state, "ended");
   assert.equal(st.priceCents, 0);
   assert.equal(S.pis[piId].status, "canceled");
+});
+
+test("v6.2: /checkout is rate-limited per IP", async () => {
+  reset(); const env = makeEnv();
+  const co = (ip) => call(env, "/checkout", { method: "POST", body: JSON.stringify({ qr: "1644825217" }), headers: { "cf-connecting-ip": ip } });
+  for (let i = 0; i < 30; i++) assert.equal((await co("1.2.3.4")).status, 200);
+  const blocked = await co("1.2.3.4");
+  assert.equal(blocked.status, 429);
+  assert.equal(blocked.data.error, "too_many_requests");
+  assert.equal((await co("5.6.7.8")).status, 200);          // other IPs unaffected
+  advance(600);
+  assert.equal((await co("1.2.3.4")).status, 200);          // new window
+});
+
+test("v6.2: with TURNSTILE_SECRET set, /checkout needs a valid token", async () => {
+  reset(); const env = { ...makeEnv(), TURNSTILE_SECRET: "ts_secret" };
+  const co = (ts) => call(env, "/checkout", { method: "POST", body: JSON.stringify({ qr: "1644825217", ts }) });
+  const none = await co(undefined);
+  assert.equal(none.status, 403); assert.equal(none.data.error, "turnstile_missing");
+  const bad = await co("bad-token");
+  assert.equal(bad.status, 403); assert.equal(bad.data.error, "turnstile_failed");
+  const nPis = Object.keys(S.pis).length;
+  assert.equal(nPis, 0);                                    // nothing created at Stripe
+  assert.equal((await co("good-token")).status, 200);
+});
+
+test("v6.2: without TURNSTILE_SECRET the check is skipped", async () => {
+  reset(); const env = makeEnv();
+  assert.equal((await call(env, "/checkout", { method: "POST", body: JSON.stringify({ qr: "1644825217" }) })).status, 200);
+  assert.equal(S.turnstileCalls || 0, 0);
 });
 
 test("price leftovers: /rental reports the 30-min rate", async () => {
