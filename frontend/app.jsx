@@ -1023,19 +1023,20 @@ function ScreenRent({ accent, t, lang, setLang, active, flow, loadingFlow, onCar
     <div style={{ height: '100%', position: 'relative', display: 'flex', flexDirection: 'column', color: PAL.bone, fontFamily: '"Inter", system-ui' }}>
       <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', display: 'flex', flexDirection: 'column',
         padding: 'calc(env(safe-area-inset-top, 0px) + 12px) 22px calc(env(safe-area-inset-bottom, 0px) + 16px)' }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
-          <BrandLogo size={17} />
-          <LangSwitcher lang={lang} setLang={setLang} />
-        </div>
-
-        <div ref={heroRef} style={{ flex: '1 1 0', minHeight: 12, maxHeight: 480, position: 'relative' }}>
-          {heroH >= 120 && (
-            <div style={{ position: 'absolute', left: 0, right: 0, top: 14, bottom: 16, borderRadius: 26, overflow: 'hidden',
-              background: 'radial-gradient(120% 95% at 75% 5%, #E8F7EC 0%, #C7E9D0 45%, #98D2A8 100%)' }}>
-              <img src="/cafe.webp" alt={L('Duas pessoas a tomar café', 'Dos personas tomando café', 'Two people having coffee')} decoding="async"
-                style={{ position: 'absolute', left: '50%', top: '54%', transform: 'translate(-50%,-50%)', height: '84%', maxWidth: '90%', objectFit: 'contain',
-                  filter: 'drop-shadow(0 12px 16px rgba(20,70,35,0.22))' }} />
-            </div>)}
+        {/* green hero, full width up to the top, with logo + language inside */}
+        <div style={{ flex: '1 1 0', minHeight: 0, maxHeight: 560, display: 'flex', flexDirection: 'column',
+          margin: 'calc(-1 * (env(safe-area-inset-top, 0px) + 12px)) -22px 18px',
+          padding: 'calc(env(safe-area-inset-top, 0px) + 12px) 22px 14px', borderRadius: '0 0 30px 30px',
+          background: 'radial-gradient(120% 95% at 75% 5%, #E8F7EC 0%, #C7E9D0 45%, #98D2A8 100%)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+            <BrandLogo size={17} />
+            <LangSwitcher lang={lang} setLang={setLang} />
+          </div>
+          <div ref={heroRef} style={{ flex: '1 1 0', minHeight: 0, position: 'relative', marginTop: 8 }}>
+            {heroH >= 100 && <img src="/cafe.webp" alt={L('Duas pessoas a tomar café', 'Dos personas tomando café', 'Two people having coffee')} decoding="async"
+              style={{ position: 'absolute', left: '50%', top: '50%', transform: 'translate(-50%,-50%)', height: '96%', maxWidth: '96%', objectFit: 'contain',
+                filter: 'drop-shadow(0 12px 16px rgba(20,70,35,0.22))' }} />}
+          </div>
         </div>
 
         {/* status */}
@@ -1112,8 +1113,8 @@ function ScreenRent({ accent, t, lang, setLang, active, flow, loadingFlow, onCar
               [L('Capacidade', 'Capacidad', 'Capacity'), '5000 mAh'],
               [L('Potência', 'Potencia', 'Power'), '10 W'],
               [L('Utilização', 'Uso', 'Use'), L('1 por pessoa', '1 por persona', '1 per person')],
-              [L('0–100% (est.)', '0–100% (est.)', '0–100% (est.)'), '47 min'],
-              [L('Velocidade', 'Velocidad', 'Speed'), '≈ 2 % / min'],
+              [L('0–100% (est.)', '0–100% (est.)', '0–100% (est.)'), '60 min'],
+              [L('Velocidade', 'Velocidad', 'Speed'), (lang !== 'en' ? '≈ 1,7 % / min' : '≈ 1.7 % / min')],
               [L('Cabos', 'Cables', 'Cables'), L('Todos os telemóveis', 'Todos los móviles', 'All phones')],
             ].map(([k, v]) => (
               <div key={k}>
