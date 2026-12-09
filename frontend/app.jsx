@@ -2747,7 +2747,8 @@ function StationArt({ small }) {
 const BH_CSS = `
     .bh{min-height:100vh;background:#fff;color:#111;font-family:"Inter",system-ui,sans-serif}
     .bh *,.bh *:before,.bh *:after{box-sizing:border-box}
-    .bh-stats.s4{grid-template-columns:repeat(4,1fr);margin:0}
+    .bh-stats.s4{grid-template-columns:repeat(4,1fr)}
+    .bh-fr .bh-stats.s4,.bh-w>.bh-stats.s4:first-child{margin:0}
     .bh a{color:inherit;text-decoration:none}
     .bh-w{max-width:1180px;margin:0 auto;padding:0 28px}
     .bh-nav{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid rgba(17,17,17,.07)}
@@ -2769,7 +2770,7 @@ const BH_CSS = `
     .bh-mq-t{display:flex;gap:56px;width:max-content;animation:bhMq 28s linear infinite;font-size:22px;font-weight:600;letter-spacing:-.02em;color:rgba(17,17,17,.32)}
     @keyframes bhMq{to{transform:translateX(-50%)}}
     .bh-vis{position:relative;border-radius:22px;overflow:hidden;background:radial-gradient(120% 90% at 70% 10%,#dff3e4 0%,#bfe3c9 40%,#8fcb9f 100%);padding:60px 20px 120px}
-    .bh-stats{position:relative;margin:-84px 24px 0;background:#fff;border-radius:16px;box-shadow:0 20px 50px rgba(0,0,0,.10);display:grid;grid-template-columns:repeat(5,1fr);padding:26px 30px;gap:18px}
+    .bh-stats{position:relative;margin:-84px 24px 0;z-index:1;background:#fff;border-radius:16px;box-shadow:0 20px 50px rgba(0,0,0,.10);display:grid;grid-template-columns:repeat(5,1fr);padding:26px 30px;gap:18px}
     .bh-st-k{font-size:11.5px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:rgba(17,17,17,.5)}
     .bh-st-v{font-size:clamp(26px,3vw,40px);font-weight:600;letter-spacing:-.04em;margin:8px 0 4px}
     .bh-st-d{font-size:13.5px;color:rgba(17,17,17,.55)}
@@ -2816,10 +2817,10 @@ const BH_CSS = `
       .bh-steps{grid-template-columns:1fr 1fr}
       .bh-foot{grid-template-columns:1fr 1fr}
       .bh-sec{padding:72px 0}
-      .bh-w{padding:0 20px}
+      .bh-w{padding-left:20px;padding-right:20px}
       .bh-hero{padding-top:52px;padding-bottom:16px}
       .bh-split-vis{display:none!important}
-      .bh-vis{padding:40px 16px 100px}
+      .bh-vis{padding:36px 16px}
     }
     @media (max-width:900px){
       .bh-cards .bh-card{min-height:150px;padding:20px}
@@ -2835,6 +2836,17 @@ const BH_CSS = `
     }
     @media (max-width:480px){.bh-steps{grid-template-columns:1fr}.bh-k.hide-s{display:none}}
     @media (prefers-reduced-motion:reduce){.bh-mq-t{animation:none}}
+    .bh-badge{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:99px;background:rgba(43,154,72,.09);color:#23803C;font-size:14px;font-weight:500;margin-bottom:22px}
+    .bh-badge:before{content:"";width:7px;height:7px;border-radius:9px;background:#2B9A48}
+    .bh-note{display:inline-block;margin-top:36px;padding:12px 18px;border-radius:12px;background:#F3F3F3;font-size:15px;font-weight:500}
+    .bh-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+    .bh-chips span{padding:8px 14px;border-radius:99px;border:1px solid rgba(255,255,255,.18);font-size:14px;color:rgba(255,255,255,.85)}
+    .bh-list{display:grid;gap:14px}
+    .bh-list>div{display:flex;gap:14px;align-items:flex-start;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:20px}
+    .bh-dark .bh-fd{color:rgba(255,255,255,.6)}
+    .bh-tick{width:30px;height:30px;border-radius:99px;background:rgba(124,227,143,.12);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+    .bh-soft{background:#F6F7F6}
+    .bh-eco{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:34px}
     .bh-pill{display:inline-block;padding:5px 11px;border-radius:99px;background:#111;color:#fff;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
     .bh-why{border:1px solid rgba(17,17,17,.1);border-radius:22px;overflow:hidden;margin-top:40px}
     .bh-why-g{display:grid;grid-template-columns:repeat(4,1fr);gap:28px;padding:30px}
@@ -2863,10 +2875,12 @@ const BH_CSS = `
     .bh-fr-vis{border-radius:22px;background:#0d0d0d;color:#fff;padding:36px;min-height:360px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
     @media (max-width:900px){
       .bh-why-g{grid-template-columns:1fr 1fr;padding:22px}
-      .bh-plans,.bh-fr{grid-template-columns:1fr}
+      .bh-plans,.bh-fr,.bh-eco{grid-template-columns:1fr}
+      .bh-eco{gap:22px}
       .bh-fr-vis{min-height:240px}
       .bh-fr-art{display:none}
-      .bh-stats.s4{grid-template-columns:1fr 1fr;margin:0}
+      .bh-stats.s4{grid-template-columns:1fr 1fr;margin:14px 0 0;box-shadow:none;border:1px solid rgba(17,17,17,.1)}
+      .bh-fr-list{max-width:100%!important}
       .bh-stats.s4>div:last-child{grid-column:auto}
     }
     @media (max-width:480px){.bh-why-g{grid-template-columns:1fr}}`;
@@ -2938,14 +2952,13 @@ function FranchiseVis({ lang }) {
   const L = (pt, es, en) => L3(lang, pt, es, en);
   return (
     <div className="bh-fr-vis">
-      <div className="bh-fr-art" style={{ position: 'absolute', right: -40, bottom: -30, width: 260, opacity: .9 }}><StationArt small /></div>
       <div>
         <span className="bh-pill" style={{ background: '#2B9A48' }}>Franchising</span>
         <div style={{ fontSize: 14, color: 'rgba(255,255,255,.6)', marginTop: 22 }}>{L('Começa a partir de', 'Empieza desde', 'Start from')}</div>
         <div style={{ fontSize: 'clamp(48px,6vw,72px)', fontWeight: 600, letterSpacing: '-.05em', lineHeight: 1 }}>{lang !== 'en' ? '800 €' : '€800'}</div>
         <div style={{ fontSize: 14, color: 'rgba(255,255,255,.6)', marginTop: 6 }}>{L('por estação', 'por estación', 'per station')}</div>
       </div>
-      <div style={{ display: 'grid', gap: 8, marginTop: 28, position: 'relative', maxWidth: '58%' }}>
+      <div className="bh-fr-list" style={{ display: 'grid', gap: 8, marginTop: 28 }}>
         {[L('As máquinas são tuas', 'Las máquinas son tuyas', 'You own the machines'), L('Equipa de IT incluída', 'Equipo de IT incluido', 'IT team included'), L('Toda a Europa', 'Toda Europa', 'All of Europe')].map((x) => (
           <div key={x} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 14, fontWeight: 500 }}>{bhIco(BH_I.check, 16, '#7CE38F')}{x}</div>))}
       </div>
@@ -3110,135 +3123,73 @@ function BrandHome({ lang, setLang }) {
   const L = (pt, es, en) => L3(lang, pt, es, en);
   React.useEffect(() => { document.title = L('GOAT Charge · Aluguer de powerbanks em Portugal', 'GOAT Charge · Alquiler de powerbanks en Portugal', 'GOAT Charge · Powerbank rental in Portugal'); }, [lang]);
   const eur = (n) => lang !== 'en' ? n.toFixed(2).replace('.', ',') + ' €' : '€' + n.toFixed(2);
-  const MAIL = 'mailto:goatenergypartners@gmail.com';
   const ico = bhIco, I = BH_I;
-  const grad = (a, b) => ({ background: `linear-gradient(160deg, ${a} 0%, ${b} 100%)` });
-  const venues = [L('Cafés', 'Cafeterías', 'Cafés'), L('Bares', 'Bares', 'Bars'), L('Ginásios', 'Gimnasios', 'Gyms'), L('Hotéis', 'Hoteles', 'Hotels'), L('Restaurantes', 'Restaurantes', 'Restaurants'), L('Eventos', 'Eventos', 'Events'), L('Discotecas', 'Discotecas', 'Clubs'), L('Coworks', 'Coworkings', 'Coworks')];
   const stats = [
     [L('Preço', 'Precio', 'Price'), eur(1), L('por cada 30 min', 'cada 30 min', 'per 30 min')],
     [L('Grátis', 'Gratis', 'Free'), '8 min', L('para começar', 'para empezar', 'to start')],
     [L('Máximo', 'Máximo', 'Maximum'), lang !== 'en' ? '20 €' : '€20', L('por aluguer', 'por alquiler', 'per rental')],
-    [L('Disponível', 'Disponible', 'Available'), '24/7', L('sem apps nem registos', 'sin apps ni registros', 'no app, no sign-up')],
     [L('Fundada', 'Fundada', 'Founded'), '2024', L('em Portugal', 'en Portugal', 'in Portugal')],
   ];
-  const who = [
-    ['/parceiros', L('Tenho um espaço', 'Tengo un local', 'I run a venue'), L('Pedir uma estação', 'Pedir una estación', 'Order a station'), I.shop, grad('#1d3b26', '#0d0d0d')],
-    ['#alugar', L('Preciso de carregar', 'Necesito cargar', 'I need a charge'), L('Como alugar', 'Cómo alquilar', 'How to rent'), I.bolt, grad('#243024', '#101010')],
-    ['/franchising', L('Quero ser franchisado', 'Quiero ser franquiciado', 'I want a franchise'), L('Franchising GOAT Charge', 'Franquicia GOAT Charge', 'GOAT Charge franchise'), I.case, grad('#1f2a33', '#0d0d0d')],
-  ];
-  const sols = [
-    [L('Cafés e restaurantes', 'Cafeterías y restaurantes', 'Cafés & restaurants'), I.cup, grad('#3a2a1c', '#111')],
-    [L('Bares e discotecas', 'Bares y discotecas', 'Bars & clubs'), I.glass, grad('#2a1d36', '#111')],
-    [L('Ginásios', 'Gimnasios', 'Gyms'), I.gym, grad('#1c2f36', '#111')],
-    [L('Hotéis e alojamento', 'Hoteles y alojamiento', 'Hotels & stays'), I.bed, grad('#2f2b1c', '#111')],
-    [L('Eventos e festivais', 'Eventos y festivales', 'Events & festivals'), I.music, grad('#1d3b26', '#111')],
-    [L('Outros espaços', 'Otros espacios', 'Other venues'), I.pin, grad('#2a2a2a', '#111')],
-  ];
   const steps = [
-    [L('Lê o QR', 'Escanea', 'Scan'), L('Aponta a câmara ao QR code da estação Goat Space.', 'Apunta la cámara al código QR de la estación Goat Space.', 'Point your camera at the Goat Space station QR code.')],
-    [L('Paga', 'Paga', 'Pay'), L('Google Pay, Apple Pay ou cartão. Reservamos 5 € e cobramos só o tempo usado.', 'Google Pay, Apple Pay o tarjeta. Reservamos 5 € y cobramos solo el tiempo usado.', 'Google Pay, Apple Pay or card. We hold €5 and only charge the time used.')],
-    [L('Carrega', 'Carga', 'Charge'), L('Cabos USB-C e Lightning incluídos. Carrega enquanto andas.', 'Cables USB-C y Lightning incluidos. Carga mientras te mueves.', 'USB-C and Lightning cables built in. Charge on the go.')],
-    [L('Devolve', 'Devuelve', 'Return'), L('Encaixa a powerbank numa ranhura livre da estação. Fica confirmado sozinho.', 'Encaja la powerbank en una ranura libre. Se confirma solo.', 'Slot the powerbank into a free slot. It confirms itself.')],
+    [L('Lê o QR', 'Escanea', 'Scan'), L('Aponta a câmara ao QR code da estação.', 'Apunta la cámara al código QR de la estación.', 'Point your camera at the station QR code.')],
+    [L('Paga', 'Paga', 'Pay'), L('Google Pay, Apple Pay ou cartão. Sem apps.', 'Google Pay, Apple Pay o tarjeta. Sin apps.', 'Google Pay, Apple Pay or card. No app.')],
+    [L('Carrega', 'Carga', 'Charge'), L('Cabos USB-C e Lightning incluídos.', 'Cables USB-C y Lightning incluidos.', 'USB-C and Lightning cables built in.')],
+    [L('Devolve', 'Devuelve', 'Return'), L('Encaixa a powerbank numa ranhura livre.', 'Encaja la powerbank en una ranura libre.', 'Slot the powerbank into a free slot.')],
   ];
-  const bento = [
-    L('Google Pay, Apple Pay ou cartão', 'Google Pay, Apple Pay o tarjeta', 'Google Pay, Apple Pay or card'),
-    L('6 powerbanks por estação', '6 powerbanks por estación', '6 powerbanks per station'),
-    L('Cabos USB-C e Lightning', 'Cables USB-C y Lightning', 'USB-C and Lightning cables'),
-    L('Sem app: só um QR code', 'Sin app: solo un código QR', 'No app: just a QR code'),
-    L('Monitorização 24/7', 'Monitorización 24/7', '24/7 monitoring'),
+  const venueFeats = [
+    [L('Clientes ficam mais tempo', 'Clientes que se quedan más', 'Guests stay longer'), L('Ninguém sai para ir carregar o telemóvel.', 'Nadie se va para cargar el móvil.', 'Nobody leaves to charge their phone.')],
+    [L('Tratamos de tudo', 'Nos ocupamos de todo', 'We handle everything'), L('Software, monitorização e assistência 24h/7d.', 'Software, monitorización y asistencia 24h/7d.', 'Software, monitoring and 24/7 support.')],
+    [L('Receita em cada aluguer', 'Ingresos en cada alquiler', 'Revenue on every rental'), L('Parceiro de espaço sem investimento.', 'Socio de local sin inversión.', 'Venue partner with no investment.')],
   ];
+  const venues = [L('Cafés', 'Cafeterías', 'Cafés'), L('Restaurantes', 'Restaurantes', 'Restaurants'), L('Bares', 'Bares', 'Bars'), L('Ginásios', 'Gimnasios', 'Gyms'), L('Hotéis', 'Hoteles', 'Hotels'), L('Eventos', 'Eventos', 'Events'), L('Coworks', 'Coworkings', 'Coworks')];
+  const E = ECO_STR[lang] || ECO_STR.pt;
   return (
     <div className="bh">
       <style>{BH_CSS}</style>
-
       <BhNav lang={lang} setLang={setLang} />
 
       <header className="bh-w bh-hero">
-        <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '7px 14px', borderRadius: 99, background: 'rgba(43,154,72,.09)', color: '#23803C', fontSize: 14, fontWeight: 500, marginBottom: 22 }}>
-          <span style={{ width: 7, height: 7, borderRadius: 99, background: '#2B9A48' }} />
-          {L('Uma das redes mais inovadoras de Portugal', 'Una de las redes más innovadoras de Portugal', 'One of the most innovative networks in Portugal')}
-        </div>
+        <div className="bh-badge">{L('Uma das redes mais inovadoras de Portugal', 'Una de las redes más innovadoras de Portugal', 'One of the most innovative networks in Portugal')}</div>
         <h1 className="bh-h1">{L('Aluga, carrega e', 'Alquila, carga y', 'Rent, recharge &')}<br />{L('continua ligado', 'sigue conectado', 'stay connected')}</h1>
-        <p className="bh-lead">{L('Powerbanks partilhadas em cafés, bares e espaços da cidade. Lê o QR, leva uma bateria e continua o teu dia. Para os espaços, os clientes ficam mais tempo.',
-          'Powerbanks compartidas en cafeterías, bares y espacios de la ciudad. Escanea el QR, llévate una batería y sigue con tu día. Para los locales, clientes que se quedan más.',
-          'Shared powerbanks in cafés, bars and spaces around the city. Scan the QR, grab a battery and keep going. For venues, guests who stay longer.')}</p>
+        <p className="bh-lead">{L('Powerbanks partilhadas em cafés, bares e espaços da cidade. Lê o QR, leva uma bateria e continua o teu dia.',
+          'Powerbanks compartidas en cafeterías, bares y espacios de la ciudad. Escanea el QR, llévate una batería y sigue con tu día.',
+          'Shared powerbanks in cafés, bars and spaces around the city. Scan the QR, grab a battery and keep going.')}</p>
         <div className="bh-ctas">
           <a className="bh-b bh-g" href="/parceiros">{L('Pedir uma estação', 'Pedir una estación', 'Order a station')} →</a>
-          <a className="bh-b bh-o" href={MAIL}>{L('Apoio ao cliente', 'Atención al cliente', 'Customer support')} →</a>
+          <a className="bh-b bh-o" href="#alugar">{L('Como alugar', 'Cómo alquilar', 'How to rent')}</a>
         </div>
       </header>
 
-      <div className="bh-mq" aria-hidden="true"><div className="bh-mq-t">{[...venues, ...venues].map((v, i) => <span key={i}>{v}</span>)}</div></div>
-
-      <section className="bh-w" style={{ paddingBottom: 90 }}>
+      <section className="bh-w">
         <div className="bh-vis"><StationArt /></div>
-        <div className="bh-stats">
+        <div className="bh-stats s4">
           {stats.map(([k, v, d]) => <div key={k}><div className="bh-st-k">{k}</div><div className="bh-st-v">{v}</div><div className="bh-st-d">{d}</div></div>)}
         </div>
       </section>
 
-      <section className="bh-dark bh-sec"><div className="bh-w">
-        <div className="bh-eye">{L('Começar', 'Empezar', 'Get started')}</div>
-        <h2 className="bh-h2">{L('O que te traz aqui?', '¿Qué te trae por aquí?', 'What brings you here?')}</h2>
-        <div className="bh-cards">
-          {who.map(([href, t, l, ic, bg]) => (
-            <a key={t} className="bh-card" href={href} style={bg}><span className="ic">{ico(ic, 40)}</span><div className="t">{t}</div><div className="l">{l} →</div></a>))}
+      <section className="bh-sec" id="alugar"><div className="bh-w">
+        <div className="bh-eye">{L('Para quem aluga', 'Para quien alquila', 'For renters')}</div>
+        <h2 className="bh-h2">{L('Nunca mais fiques sem bateria', 'Nunca más te quedes sin batería', 'Never run out of battery again')}</h2>
+        <div className="bh-steps">
+          {steps.map(([t, d], i) => (
+            <div key={t}><div className="bh-sn"><b>{i + 1}</b><i /></div><div className="bh-ft" style={{ marginTop: 16 }}>{t}</div><div className="bh-fd">{d}</div></div>))}
         </div>
+        <div className="bh-note">{eur(1)} / 30 min · {L('8 min grátis', '8 min gratis', '8 min free')} · {L('máximo 20 €', 'máximo 20 €', '€20 max')}</div>
       </div></section>
 
-      <section className="bh-sec" id="espacos"><div className="bh-w">
+      <section className="bh-dark bh-sec" id="espacos"><div className="bh-w">
         <div className="bh-split">
           <div>
             <div className="bh-eye">{L('Para espaços', 'Para locales', 'For venues')}</div>
-            <h2 className="bh-h2">{L('Porque é que os espaços escolhem a Goat Spaces', 'Por qué los locales eligen Goat Spaces', 'Why venues choose Goat Spaces')}</h2>
-            <p className="bh-p">{L('Ficar sem bateria estraga qualquer plano. Com uma estação Goat Space, os teus clientes carregam o telemóvel sem sair e têm mais uma razão para ficar.',
-              'Quedarse sin batería arruina cualquier plan. Con una estación Goat Space, tus clientes cargan el móvil sin irse y tienen otra razón para quedarse.',
-              'Running out of battery ruins any plan. With a Goat Space station your guests charge without leaving, and have one more reason to stay.')}</p>
-            <p className="bh-p">{L('Fundada em Portugal em 2024, a GOAT Charge é uma das redes de partilha de powerbanks mais inovadoras a nível nacional.', 'Fundada en Portugal en 2024, GOAT Charge es una de las redes de powerbanks compartidas más innovadoras del país.', 'Founded in Portugal in 2024, GOAT Charge is one of the most innovative powerbank-sharing networks in the country.')}</p>
-            <div style={{ marginTop: 28 }}><a className="bh-b bh-g" href="/parceiros">{L('Pedir uma estação', 'Pedir una estación', 'Request a station')}</a></div>
+            <h2 className="bh-h2">{L('Uma estação no teu espaço', 'Una estación en tu local', 'A station at your venue')}</h2>
+            <p className="bh-p">{L('Dá energia aos teus clientes e uma razão para ficarem. Nós instalamos, monitorizamos e damos assistência.', 'Da energía a tus clientes y una razón para quedarse. Nosotros instalamos, monitorizamos y damos soporte.', 'Keep your guests charged and give them a reason to stay. We install, monitor and support it.')}</p>
+            <div className="bh-chips" id="solucoes">{venues.map((v) => <span key={v}>{v}</span>)}</div>
+            <div style={{ marginTop: 28 }}><a className="bh-b bh-g" href="/parceiros">{L('Pedir uma estação', 'Pedir una estación', 'Request a station')} →</a></div>
           </div>
-          <div className="bh-split-vis" style={{ borderRadius: 20, minHeight: 360, background: 'radial-gradient(90% 80% at 30% 20%,#e8f6ec 0%,#cfe9d7 50%,#a9d8b6 100%)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 30 }}>
-            <StationArt small />
+          <div className="bh-list">
+            {venueFeats.map(([t, d]) => (
+              <div key={t}><span className="bh-tick">{ico(I.check, 16, '#7CE38F')}</span><div><div className="bh-ft">{t}</div><div className="bh-fd">{d}</div></div></div>))}
           </div>
-        </div>
-        <div className="bh-feat3">
-          <div><div className="bh-ft">{L('Clientes mais satisfeitos', 'Clientes más satisfechos', 'Happier guests')}</div><div className="bh-fd">{L('Sem ansiedade de bateria. Os clientes relaxam, ficam mais tempo e lembram-se do teu espaço pelas razões certas.', 'Sin ansiedad por la batería. Los clientes se relajan, se quedan más y recuerdan tu local por buenas razones.', 'No more low-battery anxiety. Guests relax, stay longer and remember your venue for the right reasons.')}</div></div>
-          <div><div className="bh-ft">{L('Tratamos de tudo', 'Nos ocupamos de todo', 'We handle everything')}</div><div className="bh-fd">{L('Software, atualizações e monitorização sem custos, com assistência 24h/7d.', 'Software, actualizaciones y monitorización sin coste, con asistencia 24h/7d.', 'Software, updates and monitoring at no cost, with 24/7 support.')}</div></div>
-          <div><div className="bh-ft">{L('Pagamentos automáticos', 'Pagos automáticos', 'Automatic payments')}</div><div className="bh-fd">{L('Cartão, Google Pay e Apple Pay via Stripe, com cobrança e reembolso automáticos.', 'Tarjeta, Google Pay y Apple Pay con Stripe, con cobro y reembolso automáticos.', 'Card, Google Pay and Apple Pay via Stripe, with automatic billing and refunds.')}</div></div>
-        </div>
-      </div></section>
-
-      <section className="bh-sec" style={{ paddingTop: 0 }}><div className="bh-w">
-        <div style={{ textAlign: 'center' }}>
-          <div className="bh-eye">{L('A estação', 'La estación', 'The station')}</div>
-          <h2 className="bh-h2">{L('Conhece a estação Goat', 'Conoce la estación Goat', 'Meet the Goat station')}</h2>
-          <p className="bh-p" style={{ maxWidth: 560, margin: '16px auto 0' }}>{L('Lê o QR, paga num toque e a powerbank sai sozinha da ranhura. Em menos de um minuto.', 'Escanea el QR, paga con un toque y la powerbank sale sola. En menos de un minuto.', 'Scan the QR, pay in one tap and the powerbank pops out. In under a minute.')}</p>
-        </div>
-        <div className="bh-bento">
-          <div className="big"><StationArt /></div>
-          {bento.map((b) => <div key={b} className="bh-tile">{ico(I.check, 20, '#2B9A48')}<span>{b}</span></div>)}
-          <a className="bh-tile k" href="/parceiros" style={{ justifyContent: 'space-between' }}><span>{L('Ver modelos', 'Ver modelos', 'See models')}</span><span style={{ color: '#7CE38F', fontSize: 20 }}>→</span></a>
-        </div>
-      </div></section>
-
-      <section className="bh-sec" id="alugar" style={{ paddingTop: 20 }}><div className="bh-w">
-        <div className="bh-eye">{L('Para quem aluga', 'Para quien alquila', 'For renters')}</div>
-        <h2 className="bh-h2">{L('Nunca mais fiques', 'Nunca más te quedes', 'Never get stuck with')}<br />{L('sem bateria', 'sin batería', 'a low battery again')}</h2>
-        <div className="bh-steps">
-          {steps.map(([t, d], i) => (
-            <div key={t}><div className="bh-sn"><b>{i + 1}</b><i /></div><div className="bh-ft" style={{ marginTop: 18 }}>{t}</div><div className="bh-fd">{d}</div></div>))}
-        </div>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, marginTop: 36, alignItems: 'center' }}>
-          <span className="bh-b" style={{ background: '#F3F3F3' }}>{eur(1)} / 30 min · {L('8 min grátis', '8 min gratis', '8 min free')}</span>
-        </div>
-      </div></section>
-
-      <section className="bh-dark bh-sec" id="solucoes"><div className="bh-w">
-        <div className="bh-eye">{L('Soluções', 'Soluciones', 'Solutions')}</div>
-        <h2 className="bh-h2" style={{ maxWidth: 640 }}>{L('Energia para todo o tipo de espaço', 'Energía para todo tipo de local', 'Charging for every kind of venue')}</h2>
-        <div className="bh-grid6">
-          {sols.map(([t, ic, bg]) => (
-            <a key={t} className="bh-card" href="/parceiros" style={bg}><span className="ic">{ico(ic, 38)}</span><div className="t">{t}</div><div className="l">{L('Saber mais', 'Saber más', 'Learn more')} →</div></a>))}
         </div>
       </div></section>
 
@@ -3246,31 +3197,29 @@ function BrandHome({ lang, setLang }) {
         <div className="bh-fr">
           <FranchiseVis lang={lang} />
           <div>
-            <div className="bh-eye">{L('Para franchisados', 'Para franquiciados', 'For franchise partners')}</div>
+            <div className="bh-eye">Franchising</div>
             <h2 className="bh-h2">{L('Cria a tua própria rede de powerbanks', 'Crea tu propia red de powerbanks', 'Build your own powerbank network')}</h2>
-            <p className="bh-p">{L('Começa um negócio de tecnologia na tua cidade com a plataforma GOAT Charge. As estações são tuas, a tecnologia é nossa.', 'Empieza un negocio tecnológico en tu ciudad con la plataforma GOAT Charge. Las estaciones son tuyas, la tecnología es nuestra.', 'Start a tech business in your city on the GOAT Charge platform. You own the stations, we run the technology.')}</p>
-            <p className="bh-p">{L('A partir de 800 € por estação, com equipa de IT, pagamentos e assistência 24h/7d incluídos. Disponível em toda a Europa.', 'Desde 800 € por estación, con equipo de IT, pagos y asistencia 24h/7d incluidos. Disponible en toda Europa.', 'From €800 per station, with IT team, payments and 24/7 support included. Available across Europe.')}</p>
+            <p className="bh-p">{L('As estações são tuas, a tecnologia é nossa. A partir de 800 € por estação, com plataforma, pagamentos e assistência 24h/7d incluídos.', 'Las estaciones son tuyas, la tecnología es nuestra. Desde 800 € por estación, con plataforma, pagos y asistencia 24h/7d incluidos.', 'You own the stations, we run the technology. From €800 per station, with platform, payments and 24/7 support included.')}</p>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, marginTop: 28 }}>
-              <a className="bh-b bh-g" href={BH_APPLY}>{L('Candidata-te aqui', 'Solicítalo aquí', 'Apply here')} →</a>
-              <a className="bh-b bh-o" href="/franchising">{L('Saber mais sobre franchising', 'Saber más sobre la franquicia', 'Learn about franchising')}</a>
+              <a className="bh-b bh-g" href="/franchising">{L('Saber mais', 'Saber más', 'Learn more')} →</a>
+              <a className="bh-b bh-o" href={BH_APPLY}>{L('Candidata-te', 'Solicítalo', 'Apply')}</a>
             </div>
           </div>
         </div>
       </div></section>
 
-      <section className="bh-sec"><div className="bh-w">
-        <div className="bh-split">
-          <div>
-            <div className="bh-eye">{L('Sustentabilidade', 'Sostenibilidad', 'Sustainability')}</div>
-            <h2 className="bh-h2">{L('Melhor para o planeta', 'Mejor para el planeta', 'Better for the planet')}</h2>
-            <p className="bh-p">{L('Uma powerbank partilhada substitui dezenas de carregadores comprados à pressa e deitados fora.', 'Una powerbank compartida sustituye decenas de cargadores comprados con prisa y tirados.', 'One shared powerbank replaces dozens of chargers bought in a hurry and thrown away.')}</p>
-          </div>
-          <EcoBenefits lang={lang} bare />
+      <section className="bh-sec bh-soft"><div className="bh-w">
+        <div className="bh-eye">{L('Sustentabilidade', 'Sostenibilidad', 'Sustainability')}</div>
+        <h2 className="bh-h2">{E.title}</h2>
+        <div className="bh-eco">
+          {E.items.map(([h, d], i) => (
+            <div key={h}><div className="bh-why-ic" style={{ background: '#fff' }}>{ico([<><rect x="7" y="4" width="10" height="16" rx="2" /><path d="M10 2h4" /></>, <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" />, <path d="M12 3c4 4 6 7 6 10a6 6 0 0 1-12 0c0-3 2-6 6-10z" />][i], 20, '#2B9A48')}</div>
+              <div className="bh-ft">{h}</div><div className="bh-fd">{d}</div></div>))}
         </div>
       </div></section>
 
-      <BhFooter lang={lang} title={[L('Uma estação', 'Una estación', 'Get a station'), L('no teu espaço', 'en tu local', 'at your venue')]}
-        body={L('Instalamos, monitorizamos e damos assistência. Tu ficas com clientes mais felizes.', 'Instalamos, monitorizamos y damos soporte. Tú te quedas con clientes más felices.', 'We install, monitor and support it. You get happier guests.')}
+      <BhFooter lang={lang} title={[L('Pronto para', 'Listo para', 'Ready to'), L('começar?', 'empezar?', 'get started?')]}
+        body={L('Fala connosco. Respondemos no próprio dia.', 'Habla con nosotros. Respondemos el mismo día.', 'Talk to us. We reply the same day.')}
         cta={['/parceiros', L('Pedir uma estação', 'Pedir una estación', 'Order a station')]} />
     </div>);
 }
