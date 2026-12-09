@@ -958,8 +958,8 @@ function BrandLogo({ size = 20 }) {
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 10, whiteSpace: 'nowrap' }} aria-label="GOAT Charge | Goat Spaces">
       <span style={{ display: 'inline-flex', flexDirection: 'column', fontFamily: '"Montserrat", system-ui, sans-serif',
-        fontSize: size, fontWeight: 800, letterSpacing: '-0.01em', lineHeight: 1, color: '#111' }}>
-        <span style={{ height: Math.max(3, Math.round(size / 6)), borderRadius: 99, background: '#2B9A48', marginBottom: Math.round(size * 0.32) }} />
+        fontSize: size * 0.8, fontWeight: 700, letterSpacing: '-0.01em', lineHeight: 1, color: '#111' }}>
+        <span style={{ height: Math.max(3, Math.round(size / 6)), borderRadius: 99, background: '#2B9A48', marginBottom: Math.round(size * 0.28) }} />
         <span>GOAT <span style={{ color: '#2B9A48' }}>Charge</span></span>
       </span>
       <span style={{ width: 1.5, height: size * 1.15, background: 'rgba(17,17,17,0.25)', alignSelf: 'flex-end' }} />
