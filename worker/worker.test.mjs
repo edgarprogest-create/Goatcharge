@@ -874,3 +874,25 @@ test("KV list is paginated (more than 1000 keys)", async () => {
   const r = await call(env, "/admin/history?t=adm");
   assert.equal(r.data.count, 5);
 });
+
+test("v6.3: /lead saves, emails, rejects bad input and bots", async () => {
+  reset(); const env = makeEnv();
+  const sent = []; env.SEND_EMAIL = { async send(m) { sent.push(m); } };
+  const post = (b, ip = "9.9.9.9") => call(env, "/lead", { method: "POST", body: JSON.stringify(b), headers: { "cf-connecting-ip": ip } });
+  assert.equal((await post({ name: "Ana" })).status, 400);
+  assert.equal((await post({ name: "Ana", email: "nope" })).status, 400);
+  const bot = await post({ name: "x", phone: "1", website: "spam.com" });
+  assert.equal(bot.status, 200);
+  assert.equal(sent.length, 0);
+  const ok = await post({ type: "espaco", name: "Ana", business: "Café Central", city: "Porto", phone: "+351 900 000 000", message: "Olá" });
+  assert.equal(ok.status, 200);
+  assert.equal(sent.length, 1);
+  assert.ok(/Café Central/.test(sent[0].subject), sent[0].subject);
+  const list = await call(env, "/admin/leads?t=adm");
+  assert.equal(list.data.count, 1);
+  assert.equal(list.data.leads[0].city, "Porto");
+  assert.equal((await call(env, "/admin/leads")).status, 401);
+  for (let i = 0; i < 4; i++) assert.equal((await post({ name: "B", phone: "1" })).status, 200);
+  assert.equal((await post({ name: "B", phone: "1" })).status, 429);
+  assert.equal((await post({ name: "B", phone: "1" }, "8.8.8.8")).status, 200);
+});
