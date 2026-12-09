@@ -2931,6 +2931,9 @@ const BH_CSS = `
     .bh-g{background:#2B9A48;color:#fff!important}.bh-g:hover{background:#238340}
     .bh-o{border:1.5px solid #111;color:#111}
     .bh-k{background:#111;color:#fff!important;height:40px;padding:0 16px;font-size:14px}
+    .bh-frb{background:#2B9A48;color:#fff!important;height:40px;padding:0 16px;font-size:14px}
+    .bh-frb:hover{background:#238a3e}
+    @media (max-width:480px){.bh-frb{height:36px;padding:0 13px;font-size:13px}.bh-nav .gl-spaces,.bh-nav .gl-bar{display:none}.bh-nav .bh-w{gap:10px}.bh-right{gap:8px!important}}
     .bh-ow{border:1.5px solid rgba(255,255,255,.35);color:#fff!important}
     .bh-hero{text-align:center;padding-top:84px;padding-bottom:30px}
     .bh-h1{font-size:clamp(40px,6.2vw,76px);font-weight:600;letter-spacing:-.03em;line-height:1.04;margin:0 auto;max-width:900px}
@@ -3081,7 +3084,7 @@ const BH_CSS = `
     .bh-hero-st svg{max-width:300px!important}
     .bh-hero-ph{width:170px!important;max-width:none!important;flex:0 0 auto;margin:0 0 -14px -40px!important;transform:rotate(4deg);position:relative;z-index:2}
     .bh-paths-sec{margin-top:64px}
-    .bh-paths{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:34px}
+    .bh-paths{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:34px}
     .bh-path{position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-height:360px;border-radius:20px;overflow:hidden;padding:24px;color:#fff!important;transition:transform .2s}
     .bh-path:hover{transform:translateY(-3px)}
     .bh-path .t{font-size:24px;font-weight:600;letter-spacing:-.02em;line-height:1.15}
@@ -3185,11 +3188,11 @@ function BhNav({ lang, setLang }) {
         <a href="/#alugar">{L('Alugar', 'Alquilar', 'Rent')}</a>
         <a href="/#espacos">{L('Para espaços', 'Para locales', 'For venues')}</a>
         <a href="/solucoes">{L('Soluções', 'Soluciones', 'Solutions')}</a>
-        <a href="/franchising">Franchising</a>
         <a href="/parceiros">{L('Parceiros', 'Socios', 'Partners')}</a>
       </div>
       <div className="bh-right">
         <LangSwitcher lang={lang} setLang={setLang} />
+        <a className="bh-b bh-frb" href="/franchising">Franchising</a>
         <a className="bh-b bh-k hide-s" href="/pedir-estacao">{L('Pedir estação', 'Pedir estación', 'Get a station')}</a>
       </div>
     </div></nav>);
@@ -3827,7 +3830,6 @@ function BrandHome({ lang, setLang }) {
     [L('Preciso de instalar uma app?', '¿Necesito instalar una app?', 'Do I need an app?'), L('Não. Lês o QR da estação com a câmara do telemóvel e pagas com Apple Pay, Google Pay ou cartão.', 'No. Escaneas el QR de la estación con la cámara y pagas con Apple Pay, Google Pay o tarjeta.', 'No. Scan the station QR with your camera and pay with Apple Pay, Google Pay or card.')],
     [L('Onde devolvo a powerbank?', '¿Dónde devuelvo la powerbank?', 'Where do I return it?'), L('Encaixa-a numa ranhura livre de uma estação GOAT Charge. O aluguer termina sozinho.', 'Encájala en una ranura libre de una estación GOAT Charge. El alquiler termina solo.', 'Slot it into a free slot at a GOAT Charge station. The rental ends automatically.')],
     [L('Posso ter uma estação no meu espaço?', '¿Puedo tener una estación en mi local?', 'Can I get a station at my venue?'), L('Sim. Instalamos a estação, tratamos da manutenção e recebes uma parte de cada aluguer. Pede uma estação ou liga-nos.', 'Sí. Instalamos la estación, nos ocupamos del mantenimiento y recibes una parte de cada alquiler. Pide una estación o llámanos.', 'Yes. We install the station, handle maintenance and you get a share of every rental. Request a station or call us.')],
-    [L('Como me torno franchisado?', '¿Cómo me hago franquiciado?', 'How do I become a franchisee?'), L('Vê a página de franchising e envia-nos o teu contacto. Falamos contigo sobre a tua zona e o número de estações.', 'Mira la página de franquicia y envíanos tu contacto. Hablamos contigo sobre tu zona y el número de estaciones.', 'See the franchising page and send us your details. We will talk about your area and the number of stations.')],
   ];
   const E = ECO_STR[lang] || ECO_STR.pt;
   return (
@@ -3868,12 +3870,6 @@ function BrandHome({ lang, setLang }) {
             <div><div className="t">{L('Tenho um espaço', 'Tengo un local', 'I have a venue')}</div>
               <div className="d">{L('Pomos uma estação no teu café, bar ou loja sem custos. Recebes uma parte de cada aluguer.', 'Ponemos una estación en tu cafetería, bar o tienda sin coste. Recibes una parte de cada alquiler.', 'We put a station in your café, bar or shop for free. You get a share of every rental.')}</div>
               <span className="l">{L('Pedir uma estação', 'Pedir una estación', 'Request a station')} →</span></div>
-          </a>
-          <a href="/franchising" className="bh-path p2">
-            <div className="big">{lang !== 'en' ? '800 €' : '€800'}<small>{L('por estação', 'por estación', 'per station')}</small></div>
-            <div><div className="t">{L('Quero ser franchisado', 'Quiero ser franquiciado', 'I want a franchise')}</div>
-              <div className="d">{L('Compras as estações, escolhes onde as pões e ficas com a maior parte da receita.', 'Compras las estaciones, eliges dónde ponerlas y te quedas con la mayor parte de los ingresos.', 'You buy the stations, choose where they go and keep most of the revenue.')}</div>
-              <span className="l">{L('Saber mais', 'Saber más', 'Learn more')} →</span></div>
           </a>
           <a href="#alugar" className="bh-path p3">
             <img src="/img/app-inicio.webp" alt="" aria-hidden="true" />
@@ -3926,20 +3922,6 @@ function BrandHome({ lang, setLang }) {
               {specs.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
             </dl>
             <div style={{ marginTop: 26 }}><a className="bh-b bh-g" href="/pedir-estacao">{L('Pedir uma estação', 'Pedir una estación', 'Request a station')} →</a></div>
-          </div>
-        </div>
-      </div></section>
-
-      <section className="bh-sec" id="franchising"><div className="bh-w">
-        <div className="bh-fr">
-          <FranchiseVis lang={lang} />
-          <div>
-            <h2 className="bh-h2">{L('Cria a tua própria rede de powerbanks', 'Crea tu propia red de powerbanks', 'Build your own powerbank network')}</h2>
-            <p className="bh-p">{L('As estações são tuas, a tecnologia já está em mais de 120 países. A partir de 800 € por estação, com plataforma, pagamentos e assistência 24h/7d incluídos.', 'Las estaciones son tuyas, la tecnología ya está en más de 120 países. Desde 800 € por estación, con plataforma, pagos y asistencia 24h/7d incluidos.', 'You own the stations, the technology already runs in 120+ countries. From €800 per station, with platform, payments and 24/7 support included.')}</p>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, marginTop: 28 }}>
-              <a className="bh-b bh-g" href="/franchising">{L('Saber mais', 'Saber más', 'Learn more')} →</a>
-              <a className="bh-b bh-o" href={BH_APPLY}>{L('Candidata-te', 'Solicítalo', 'Apply')}</a>
-            </div>
           </div>
         </div>
       </div></section>
