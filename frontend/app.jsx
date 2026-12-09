@@ -1069,7 +1069,6 @@ function ScreenRent({ accent, t, lang, setLang, active, flow, loadingFlow, onCar
               <span style={{ width: 7, height: 7, borderRadius: 99, background: offline ? '#D14343' : '#2B9A48' }} />
               {offline ? L('Cabine indisponível', 'Estación no disponible', 'Cabinet unavailable') : L('Disponível', 'Disponible', 'Available')}
             </span>
-            <span>{cabinet ? cabinet.id + ' · ' : ''}USB-C · Lightning</span>
           </div>
           <div style={{ textAlign: 'center', fontSize: 10.5, color: 'rgba(17,17,17,0.5)', marginTop: 8, letterSpacing: '0.01em' }}>
             © {new Date().getFullYear()} GOAT Charge · {L('Todos os direitos reservados', 'Todos los derechos reservados', 'All rights reserved')}
@@ -1208,6 +1207,10 @@ function ScreenRent({ accent, t, lang, setLang, active, flow, loadingFlow, onCar
               <span style={{ fontSize: 14, fontWeight: 600 }}>{L('Queres uma Goat Space no teu negócio?', '¿Quieres un Goat Space en tu negocio?', 'Want a Goat Space at your venue?')}</span>
               <span style={{ fontSize: 15 }}>→</span>
             </a>
+            {cabinet && (
+              <div style={{ fontSize: 12.5, color: PAL.bone3, margin: '12px 2px 0' }}>
+                {L('Estação', 'Estación', 'Station')} {cabinet.id}
+              </div>)}
             <LegalInfo accent={accent} lang={lang} />
           </div>)}
       </InfoSheet>
