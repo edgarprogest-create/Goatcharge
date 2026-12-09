@@ -41,6 +41,7 @@ globalThis.fetch = async (url, opts = {}) => {
   const u = new URL(url);
   const method = opts.method || "GET";
   if (u.host === "api.stripe.com") {
+    if (S.delay) await new Promise(r => setTimeout(r, S.delay));
     const key = opts.headers?.["Idempotency-Key"];
     if (key && S.idem.has(key)) return res(S.idem.get(key));
     const out = stripe(u, method, form(opts.body));
@@ -62,20 +63,29 @@ function stripe(u, method, b) {
       return (S.pis[id] = { id, status: "succeeded", amount: Number(b.amount) });
     }
     const md = {}; for (const [k, v] of Object.entries(b)) { const mm = k.match(/^metadata\[(.+)\]$/); if (mm) md[mm[1]] = v; }
-    return (S.pis[id] = { id, status: "requires_payment_method", amount: Number(b.amount), customer: "cus_1", metadata: md, client_secret: id + "_secret" });
+    return (S.pis[id] = { id, status: "requires_payment_method", amount: Number(b.amount), customer: "cus_1", metadata: md, client_secret: id + "_secret", created: Math.floor(Date.now() / 1000) });
   }
   if (p === "/payment_intents/search") {
-    const id = u.searchParams.get("query").match(/:'(.+)'$/)[1];
+    const q = u.searchParams.get("query");
+    if (/status:'requires_capture'/.test(q)) {
+      const before = Number((q.match(/created<(\d+)/) || [])[1] || Infinity);
+      return { data: Object.values(S.pis).filter(x => x.status === "requires_capture" && (x.created || 0) < before) };
+    }
+    const id = q.match(/:'(.+)'$/)[1];
     return { data: Object.values(S.pis).filter(x => x.metadata?.orderId === id) };
   }
   let m;
   if ((m = p.match(/^\/payment_intents\/(\w+)\/capture$/))) {
     const pi = S.pis[m[1]];
     if (pi.status !== "requires_capture") return { error: { code: "payment_intent_unexpected_state" } };
-    S.captures++; pi.status = "succeeded"; pi.captured = Number(b.amount_to_capture); return pi;
+    S.captures++; pi.status = "succeeded"; pi.captured = Number(b.amount_to_capture); pi.amount_received = pi.captured; return pi;
   }
   if ((m = p.match(/^\/payment_intents\/(\w+)\/cancel$/))) { const pi = S.pis[m[1]]; pi.status = "canceled"; return pi; }
-  if ((m = p.match(/^\/payment_intents\/(\w+)$/))) return S.pis[m[1]];
+  if ((m = p.match(/^\/payment_intents\/(\w+)$/))) {
+    if (method === "POST") { const pi = S.pis[m[1]]; pi.metadata = { ...(pi.metadata || {}) };
+      for (const [k, v] of Object.entries(b)) { const mm = k.match(/^metadata\[(.+)\]$/); if (mm) pi.metadata[mm[1]] = v; } return pi; }
+    return S.pis[m[1]];
+  }
   if (p === "/refunds") { S.refunds.push({ pi: b.payment_intent, amount: b.amount ? Number(b.amount) : "full" }); return { id: "re_" + S.refunds.length }; }
   throw new Error("stripe path " + p);
 }
@@ -103,10 +113,14 @@ function bajie(u, method) {
 function makeEnv() {
   return { BAJIE_ACCOUNT: "a", BAJIE_PASSWORD: "b", STRIPE_SECRET_KEY: "sk", STRIPE_WEBHOOK_SECRET: WHSEC, ADMIN_TOKEN: "adm", RENTALS: makeKV() };
 }
-const ctx = { waitUntil() {} };
+const bg = [];
+const ctx = { waitUntil(p) { bg.push(p); } };
+async function drain() { while (bg.length) await bg.shift(); }
 async function call(env, path, { method = "GET", body, headers = {} } = {}) {
   const r = await worker.fetch(new Request(ORIGIN + path, { method, body, headers }), env, ctx);
-  return { status: r.status, data: await r.json() };
+  const out = { status: r.status, data: await r.json() };
+  await drain();
+  return out;
 }
 function signed(evt, secret = WHSEC, t = Math.floor(Date.now() / 1000)) {
   const raw = JSON.stringify(evt);
@@ -616,4 +630,149 @@ test("v5.9 price: 1€ per started 30 min, max 20€", async () => {
     await tick(env);
     assert.equal((await state(env, orderId)).priceCents, cents, `${min} min`);
   }
+});
+
+// ── v6.0 audit fixes ────────────────────────────────────────────────────
+// KV is eventually consistent: a lock written in one place may not be seen
+// in another. Simulate that by hiding the "ending:" lock.
+function blindLocks(env) {
+  const get = env.RENTALS.get.bind(env.RENTALS);
+  env.RENTALS.get = async (k, t) => (k.startsWith("ending:") ? null : get(k, t));
+}
+
+test("A: return seen by callback + cron at once, lock not visible → charged once", async () => {
+  reset(); const env = makeEnv(); blindLocks(env);
+  const { orderId, piId } = await payAndEject(env);
+  S.orders.T1.borrowTime = "x";
+  advance(40 * 60); returnNow(); S.delay = 5;
+  const cb = new URL(S.lastCallback);
+  await Promise.all([call(env, cb.pathname + cb.search + "&status=2&tradeNo=T1"), tick(env)]);
+  assert.equal(S.pis[piId].captured, 200);
+  assert.deepEqual(S.offSession, [], "no second charge");
+  const st = await state(env, orderId);
+  assert.equal(st.state, "ended");
+  assert.equal(st.chargedCents, 200);
+});
+
+test("A: long rental (3h) returned twice at once → extra 1€ charged only once", async () => {
+  reset(); const env = makeEnv(); blindLocks(env);
+  const { orderId } = await payAndEject(env);
+  S.orders.T1.borrowTime = "x";
+  advance(3 * 3600); returnNow(); S.delay = 5;
+  const cb = new URL(S.lastCallback);
+  await Promise.all([call(env, cb.pathname + cb.search + "&status=2&tradeNo=T1"), tick(env)]);
+  assert.deepEqual(S.offSession, [100]);
+  assert.equal((await state(env, orderId)).chargedCents, 600);
+});
+
+test("C: capture went through at Stripe but the worker died before saving → no double charge on retry", async () => {
+  reset(); const env = makeEnv();
+  const { orderId, piId } = await payAndEject(env);
+  S.orders.T1.borrowTime = "x";
+  advance(40 * 60); returnNow();
+  // Stripe captured, our record still says holdOpen
+  S.pis[piId].status = "succeeded"; S.pis[piId].captured = 200; S.pis[piId].amount_received = 200;
+  await tick(env);
+  assert.deepEqual(S.offSession, []);
+  const st = await state(env, orderId);
+  assert.equal(st.state, "ended");
+  assert.equal(st.chargedCents, 200);
+});
+
+test("D: late status=0 on a confirmed rental does NOT cancel the hold", async () => {
+  reset(); const env = makeEnv();
+  const { orderId, piId } = await payAndEject(env);
+  S.orders.T1.borrowTime = "x";
+  const cb = new URL(S.lastCallback);
+  await call(env, cb.pathname + cb.search + "&status=1&tradeNo=T1");
+  await call(env, cb.pathname + cb.search + "&status=0");
+  assert.equal(S.pis[piId].status, "requires_capture");
+  assert.equal((await state(env, orderId)).state, "active");
+});
+
+test("D: status=0 but Bajie says the powerbank is out → not cancelled", async () => {
+  reset(); const env = makeEnv();
+  const { orderId, piId } = await payAndEject(env);
+  S.orders.T1.borrowTime = "x";             // borrowed, callback 1 lost
+  const cb = new URL(S.lastCallback);
+  advance(40);
+  await call(env, cb.pathname + cb.search + "&status=0&tradeNo=T1");   // would retry
+  await call(env, cb.pathname + cb.search + "&status=0&tradeNo=T1");
+  assert.equal(S.pis[piId].status, "requires_capture");
+  assert.equal((await state(env, orderId)).state, "active");
+});
+
+test("status=2 with a tradeNo that isn't this rental's → ignored", async () => {
+  reset(); const env = makeEnv();
+  const { orderId, piId } = await payAndEject(env);
+  S.orders.T1.borrowTime = "x";
+  S.orders.X9 = { borrowTime: "x", returnTime: Math.floor(Date.now() / 1000) };
+  advance(40 * 60);
+  const cb = new URL(S.lastCallback);
+  await call(env, cb.pathname + cb.search + "&status=2&tradeNo=X9");
+  assert.equal((await state(env, orderId)).state, "active");
+  assert.equal(S.pis[piId].status, "requires_capture");
+});
+
+test("status=2 but Bajie says not returned yet → rental stays active", async () => {
+  reset(); const env = makeEnv();
+  const { orderId } = await payAndEject(env);
+  S.orders.T1.borrowTime = "x";
+  advance(40 * 60);
+  const cb = new URL(S.lastCallback);
+  await call(env, cb.pathname + cb.search + "&status=2&tradeNo=T1");
+  assert.equal((await state(env, orderId)).state, "active");
+});
+
+test("B: paid but the Stripe webhook never arrived → hold cancelled by the cron after 20 min", async () => {
+  reset(); const env = makeEnv();
+  const co = await call(env, "/checkout", { method: "POST", body: JSON.stringify({ qr: "1644825217" }) });
+  S.pis[co.data.paymentIntentId].status = "requires_capture";
+  advance(10 * 60); await tick(env);
+  assert.equal(S.pis[co.data.paymentIntentId].status, "requires_capture", "too early");
+  advance(15 * 60); await tick(env);
+  assert.equal(S.pis[co.data.paymentIntentId].status, "canceled");
+  const st = await state(env, co.data.orderId);
+  assert.equal(st.state, "failed"); assert.equal(st.reason, "payment_not_processed");
+  // a late webhook can't eject any more
+  const evt = { type: "payment_intent.amount_capturable_updated", data: { object: { id: co.data.paymentIntentId } } };
+  await call(env, "/webhook/stripe", signed(evt));
+  assert.equal(S.bajieRentCalls, 0);
+});
+
+test("B: active rentals are never touched by the reconciliation", async () => {
+  reset(); const env = makeEnv();
+  const { piId } = await payAndEject(env);
+  S.orders.T1.borrowTime = "x";
+  advance(60 * 60); await tick(env);
+  assert.equal(S.pis[piId].status, "requires_capture");
+});
+
+test("critical alerts are emailed, tradeNo is written to Stripe", async () => {
+  reset({ declineOffSession: true }); const env = makeEnv();
+  const sent = []; env.SEND_EMAIL = { async send(m) { sent.push(m); } };
+  const { piId } = await payAndEject(env);
+  assert.equal(S.pis[piId].metadata.tradeNo, "T1");
+  S.orders.T1.borrowTime = "x";
+  advance(3 * 3600); returnNow(); await tick(env);
+  assert.ok(sent.some(m => /unpaid_balance/.test(m.subject)), sent.map(m => m.subject).join(" | "));
+});
+
+test("price leftovers: /rental reports the 30-min rate", async () => {
+  reset(); const env = makeEnv();
+  const { orderId } = await payAndEject(env);
+  const st = await state(env, orderId);
+  assert.equal(st.rateCents, 100); assert.equal(st.blockSec, 1800);
+});
+
+test("KV list is paginated (more than 1000 keys)", async () => {
+  reset(); const env = makeEnv();
+  const kv = env.RENTALS, list = kv.list.bind(kv);
+  kv.list = async ({ prefix, cursor }) => {
+    const all = (await list({ prefix })).keys; const i = Number(cursor || 0);
+    return { keys: all.slice(i, i + 2), list_complete: i + 2 >= all.length, cursor: String(i + 2) };
+  };
+  for (let i = 0; i < 5; i++) await kv.put(`history:H${i}`, JSON.stringify({ orderId: `H${i}`, endTs: i }));
+  const r = await call(env, "/admin/history?t=adm");
+  assert.equal(r.data.count, 5);
 });
