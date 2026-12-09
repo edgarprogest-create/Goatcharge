@@ -998,6 +998,7 @@ function ScreenRent({ accent, t, lang, setLang, active, flow, loadingFlow, onCar
     [L('Reserva', 'Reserva', 'Card hold'), depStr(lang)],
   ];
   const [sheet, setSheet] = React.useState(null);   // 'how' | 'eco' | 'help' | null
+  const wide = typeof window !== 'undefined' && window.innerWidth >= 700;
   const E = ECO_STR[lang] || ECO_STR.pt;
   const tiles = [
     ['how', R.how, <><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" /></>],
@@ -1058,7 +1059,7 @@ function ScreenRent({ accent, t, lang, setLang, active, flow, loadingFlow, onCar
             </button>))}
         </div>
 
-        <div style={{ flex: 2, minHeight: 16 }} />
+        <div style={{ flex: 2, minHeight: 16, maxHeight: wide ? 110 : 'none' }} />
 
         {loadingFlow && !flow && (
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, padding: '4px 0 10px', color: PAL.bone3 }}>
@@ -1114,8 +1115,8 @@ function InfoSheet({ open, title, onClose, children }) {
       <div onClick={onClose} style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.32)', opacity: open ? 1 : 0, transition: 'opacity 220ms' }} />
       <div role="dialog" aria-label={title} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, maxHeight: '88%', overflowY: 'auto',
         background: '#fff', borderRadius: '26px 26px 0 0', padding: '10px 20px calc(env(safe-area-inset-bottom, 0px) + 22px)',
-        transform: open ? 'translateY(0)' : 'translateY(105%)', transition: 'transform 280ms cubic-bezier(.2,.8,.2,1)',
-        boxShadow: '0 -10px 40px rgba(0,0,0,0.12)', fontFamily: '"Inter", system-ui', color: PAL.bone }}>
+        transform: open ? 'translateY(0)' : 'translateY(105%)', transition: 'transform 280ms cubic-bezier(.2,.8,.2,1), visibility 280ms',
+        boxShadow: open ? '0 -10px 40px rgba(0,0,0,0.12)' : 'none', visibility: open ? 'visible' : 'hidden', fontFamily: '"Inter", system-ui', color: PAL.bone }}>
         <div style={{ width: 38, height: 4, borderRadius: 99, background: 'rgba(17,17,17,0.15)', margin: '0 auto 12px' }} />
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
           <div style={{ fontSize: 19, fontWeight: 600, letterSpacing: '-0.02em' }}>{title}</div>
@@ -2936,8 +2937,8 @@ function App() {
     goto(1);
   };
 
-  // Phone screen surface — responsive. On mobile: full viewport. On desktop:
-  // a centered card with a comfortable max-width so it doesn't stretch absurdly.
+  // Full-page white surface: content keeps a 480 px column on wide screens,
+  // with no frame or shadow (looks like a normal page, not a phone mock-up).
   return (
     <div style={{
       minHeight: '100vh', minHeight: '100dvh',
@@ -2952,7 +2953,6 @@ function App() {
         background: PAL.ink,
         display: 'flex', flexDirection: 'column',
         position: 'relative',
-        boxShadow: '0 0 80px rgba(0,0,0,0.4)',
       }}>
         {showNotFound ? (
           <NoCabinetScreen accent={accent} qr={route.qr} lang={lang} setLang={setLang} />
