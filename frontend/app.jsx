@@ -1024,8 +1024,8 @@ function ScreenRent({ accent, t, lang, setLang, active, flow, loadingFlow, onCar
           <div style={{ textAlign: 'center', fontSize: 11.5, color: PAL.bone3, marginTop: 12, lineHeight: 1.5 }}>
             {R.terms[0]}<a href="/legal" target="_blank" rel="noopener" style={{ color: PAL.bone2 }}>{R.terms[1]}</a>{R.terms[2]}
           </div>
-          <EcoBenefits lang={lang} />
           <HowItWorks accent={accent} lang={lang} />
+          <EcoBenefits lang={lang} />
 
           <a href="/parceiros" style={{ marginTop: 22, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12,
             padding: '14px 16px', borderRadius: 16, textDecoration: 'none', color: PAL.bone, border: `1px solid ${PAL.line2}` }}>
