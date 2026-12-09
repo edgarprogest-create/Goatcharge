@@ -995,11 +995,6 @@ function ScreenRent({ accent, t, lang, setLang, active, flow, loadingFlow, onCar
   const [wallet, setWallet] = React.useState(null);   // null = checking, true/false
   const eur = (n) => lang !== 'en' ? n.toFixed(2).replace('.', ',') + ' €' : '€' + n.toFixed(2);
   const L = (pt, es, en) => L3(lang, pt, es, en);
-  const specs = [
-    [L('Primeiros 8 min', 'Primeros 8 min', 'First 8 min'), L('Grátis', 'Gratis', 'Free')],
-    [L('Máximo', 'Máximo', 'Maximum'), PROMO ? eur(2) : (lang !== 'en' ? '20 €' : '€20')],
-    [L('Reserva', 'Reserva', 'Card hold'), depStr(lang)],
-  ];
   const [sheet, setSheet] = React.useState(null);   // 'how' | 'eco' | 'help' | null
   const [view, setView] = React.useState('intro');   // 'intro' | 'plans' (second screen)
   const plansImg = React.useRef(null);
@@ -1033,7 +1028,7 @@ function ScreenRent({ accent, t, lang, setLang, active, flow, loadingFlow, onCar
           <LangSwitcher lang={lang} setLang={setLang} />
         </div>
 
-        <div ref={heroRef} style={{ flex: '1 1 0', minHeight: 12, maxHeight: 330, position: 'relative' }}>
+        <div ref={heroRef} style={{ flex: '1 1 0', minHeight: 12, maxHeight: 480, position: 'relative' }}>
           {heroH >= 120 && (
             <div style={{ position: 'absolute', left: 0, right: 0, top: 14, bottom: 16, borderRadius: 26, overflow: 'hidden',
               background: 'radial-gradient(120% 95% at 75% 5%, #E8F7EC 0%, #C7E9D0 45%, #98D2A8 100%)' }}>
@@ -1059,23 +1054,8 @@ function ScreenRent({ accent, t, lang, setLang, active, flow, loadingFlow, onCar
           {L('Carrega onde estiveres. Devolve numa estação Goat Space.', 'Carga donde estés. Devuélvela en una estación Goat Space.', 'Charge on the go. Return it at a Goat Space station.')}
         </div>
 
-        {/* price */}
-        <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginTop: 18 }}>
-          <span style={{ fontSize: 52, fontWeight: 700, letterSpacing: '-0.05em', lineHeight: 1 }}>{PROMO ? eur(2) : eur(1)}</span>
-          <span style={{ fontSize: 16, color: PAL.bone3, fontWeight: 500 }}>{PROMO ? L('/ aluguer', '/ alquiler', '/ rental') : '/ 30 min'}</span>
-        </div>
-
-        {/* key facts */}
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', marginTop: 16, border: `1px solid ${PAL.line2}`, borderRadius: 18 }}>
-          {specs.map(([k, v], i) => (
-            <div key={k} style={{ padding: '11px 10px 11px 12px', whiteSpace: 'nowrap', borderLeft: i ? `1px solid ${PAL.line2}` : 0 }}>
-              <div style={{ fontSize: 15, fontWeight: 600, letterSpacing: '-0.01em' }}>{v}</div>
-              <div style={{ fontSize: 11, color: PAL.bone3, marginTop: 2 }}>{k}</div>
-            </div>))}
-        </div>
-
         {/* more info opens in a sheet: no scrolling on this screen */}
-        <div style={{ display: 'flex', gap: 6, marginTop: 10 }}>
+        <div style={{ display: 'flex', gap: 6, marginTop: 18 }}>
           {tiles.map(([id, label, icon]) => (
             <button key={id} onClick={() => setSheet(id)} style={{ flex: '1 1 auto', minHeight: 46, border: 0, borderRadius: 14, background: PAL.ink2, cursor: 'pointer',
               display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, color: PAL.bone,
@@ -1092,9 +1072,6 @@ function ScreenRent({ accent, t, lang, setLang, active, flow, loadingFlow, onCar
             {L('Esta cabine está sem ligação. Tenta daqui a pouco ou usa outra Goat Space.', 'Esta estación no tiene conexión. Inténtalo en un rato o usa otro Goat Space.', 'This cabinet is offline. Try again shortly or use another Goat Space.')}
           </div>)}
         <CTAButton accent={accent} onClick={offline ? null : () => setView('plans')} disabled={offline} label={L('Alugar agora', 'Alquilar ahora', 'Rent now')} />
-        <div style={{ textAlign: 'center', fontSize: 11.5, color: PAL.bone3, marginTop: 10, lineHeight: 1.5 }}>
-          {R.terms[0]}<a href="/legal" target="_blank" rel="noopener" style={{ color: PAL.bone2 }}>{R.terms[1]}</a>{R.terms[2]}
-        </div>
       </div>
 
       {/* second screen: powerbank details + plans + payment */}
@@ -1164,7 +1141,7 @@ function ScreenRent({ accent, t, lang, setLang, active, flow, loadingFlow, onCar
           </div>
           <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, fontSize: 12.5, color: PAL.bone3, margin: '12px 0 14px' }}>
             <span>{L('Os primeiros ' + FREE_MIN + ' min são grátis', 'Los primeros ' + FREE_MIN + ' min son gratis', 'The first ' + FREE_MIN + ' min are free')}</span>
-            <span>{L('Máx. 20 €', 'Máx. 20 €', 'Max €20')}</span>
+            <span style={{ whiteSpace: 'nowrap' }}>{L('Máx. 20 € · Reserva ', 'Máx. 20 € · Reserva ', 'Max €20 · Hold ') + depStr(lang)}</span>
           </div>
           {loadingFlow && !flow && (
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, padding: '4px 0 10px', color: PAL.bone3 }}>
