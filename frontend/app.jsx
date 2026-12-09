@@ -61,7 +61,7 @@ const STRINGS = {
     per24h: 'por 24h',
     bestValue: 'Melhor valor',
     deposit: 'Reserva no cartão',
-    depositHint: 'A utilização é limitada ao horário do estabelecimento. Ao alugar, reservamos 10 € no teu cartão (não é uma cobrança). Na devolução cobramos só o tempo usado: 1,00 € a cada 30 minutos iniciados, e o resto da reserva é libertado. Devolvida em menos de 8 minutos não pagas nada. Nunca pagas mais de 20 € por aluguer.',
+    depositHint: 'A utilização é limitada ao horário do estabelecimento. Ao alugar, reservamos 10 € no teu cartão (não é uma cobrança). Na devolução cobramos só o tempo usado: 1,00 € a cada 30 minutos iniciados, e o resto da reserva é libertado. Devolvida em menos de 60 segundos não pagas nada. Nunca pagas mais de 20 € por aluguer.',
     battery: 'Bateria', cables: 'Cabos',
     continue: 'Continuar depósito', cancel: 'Cancelar',
     step02: 'Passo 02 · condições',
@@ -155,7 +155,7 @@ const STRINGS = {
     per24h: 'per 24h',
     bestValue: 'Best value',
     deposit: 'Card hold',
-    depositHint: 'Use is limited to the venue’s opening hours. When you rent, we reserve €10 on your card (not a charge). At return we only charge the time used: €1.00 per started 30 minutes, and the rest of the hold is released. Returned within 8 minutes, you pay nothing. You never pay more than €20 per rental.',
+    depositHint: 'Use is limited to the venue’s opening hours. When you rent, we reserve €10 on your card (not a charge). At return we only charge the time used: €1.00 per started 30 minutes, and the rest of the hold is released. Returned within 60 seconds, you pay nothing. You never pay more than €20 per rental.',
     battery: 'Battery', cables: 'Cables',
     continue: 'Continue deposit', cancel: 'Cancel',
     step02: 'Step 02 · terms',
@@ -246,7 +246,7 @@ const STRINGS = {
     per24h: 'por 24h',
     bestValue: 'Mejor precio',
     deposit: 'Reserva en la tarjeta',
-    depositHint: 'El uso está limitado al horario del local. Al alquilar, reservamos 10 € en tu tarjeta (no es un cobro). Al devolver cobramos solo el tiempo usado: 1,00 € cada 30 minutos iniciados, y el resto de la reserva se libera. Si la devuelves en menos de 8 minutos no pagas nada. Nunca pagas más de 20 € por alquiler.',
+    depositHint: 'El uso está limitado al horario del local. Al alquilar, reservamos 10 € en tu tarjeta (no es un cobro). Al devolver cobramos solo el tiempo usado: 1,00 € cada 30 minutos iniciados, y el resto de la reserva se libera. Si la devuelves en menos de 60 segundos no pagas nada. Nunca pagas más de 20 € por alquiler.',
     battery: 'Batería', cables: 'Cables',
     continue: 'Continuar depósito', cancel: 'Cancelar',
     step02: 'Paso 02 · condiciones',
@@ -382,7 +382,7 @@ const clearOrder = () => { try { localStorage.removeItem(ORDER_KEY); } catch (e)
 // to normal prices by itself on Saturday.
 const PROMO_UNTIL_MS = Date.UTC(2026, 11, 5);
 const PROMO = Date.now() < PROMO_UNTIL_MS;
-const FREE_MIN = 8;   // must match FREE_SECONDS in the Worker
+const FREE_SEC = 60;  // must match FREE_SECONDS in the Worker
 const DEPOSIT_EUR = 10;   // card hold, must match DEPOSIT_CENTS in the Worker
 const depStr = (lang) => lang !== 'en' ? DEPOSIT_EUR.toFixed(2).replace('.', ',') + ' €' : '€' + DEPOSIT_EUR.toFixed(2);
 if (PROMO) {
@@ -390,7 +390,7 @@ if (PROMO) {
     perHour: 'por aluguer',
     after: 'Preço fixo até sexta · usa o tempo que quiseres',
     deposit: 'Garantia no cartão',
-    depositHint: 'Campanha até sexta, 4 de dezembro: 2,00 € por aluguer, usa o tempo que quiseres. Ao alugar reservamos 10 € no teu cartão como garantia (não é uma cobrança). Na devolução cobramos 2 € e libertamos 8 €. Devolvida em menos de 8 minutos, não pagas nada. Se não for devolvida em 6 dias, ficamos com os 10 €.',
+    depositHint: 'Campanha até sexta, 4 de dezembro: 2,00 € por aluguer, usa o tempo que quiseres. Ao alugar reservamos 10 € no teu cartão como garantia (não é uma cobrança). Na devolução cobramos 2 € e libertamos 8 €. Devolvida em menos de 60 segundos, não pagas nada. Se não for devolvida em 6 dias, ficamos com os 10 €.',
     term2Body: 'Campanha até sexta, 4 de dezembro: 2,00 € por aluguer, sem limite de tempo, cobrados só na devolução.',
     term4Body: 'Se a powerbank não for devolvida em 6 dias, ficamos com a garantia de 10 €.',
     depositRow: 'Garantia no cartão (não é cobrança)',
@@ -399,7 +399,7 @@ if (PROMO) {
     perHour: 'per rental',
     after: 'Fixed price until Friday · use it as long as you want',
     deposit: 'Card guarantee',
-    depositHint: 'Offer until Friday 4 December: €2.00 per rental, use it as long as you want. When you rent we reserve €10 on your card as a guarantee (not a charge). At return we charge €2 and release €8. Returned within 8 minutes, you pay nothing. If not returned within 6 days, we keep the €10.',
+    depositHint: 'Offer until Friday 4 December: €2.00 per rental, use it as long as you want. When you rent we reserve €10 on your card as a guarantee (not a charge). At return we charge €2 and release €8. Returned within 60 seconds, you pay nothing. If not returned within 6 days, we keep the €10.',
     term2Body: 'Offer until Friday 4 December: €2.00 per rental, no time limit, charged only at return.',
     term4Body: 'If the powerbank is not returned within 6 days, we keep the €10 guarantee.',
     depositRow: 'Card guarantee (not a charge)',
@@ -408,14 +408,14 @@ if (PROMO) {
     perHour: 'por alquiler',
     after: 'Precio fijo hasta el viernes · úsala el tiempo que quieras',
     deposit: 'Garantía en la tarjeta',
-    depositHint: 'Promoción hasta el viernes 4 de diciembre: 2,00 € por alquiler, úsala el tiempo que quieras. Al alquilar reservamos 10 € en tu tarjeta como garantía (no es un cobro). Al devolverla cobramos 2 € y liberamos 8 €. Si la devuelves en menos de 8 minutos, no pagas nada. Si no se devuelve en 6 días, nos quedamos con los 10 €.',
+    depositHint: 'Promoción hasta el viernes 4 de diciembre: 2,00 € por alquiler, úsala el tiempo que quieras. Al alquilar reservamos 10 € en tu tarjeta como garantía (no es un cobro). Al devolverla cobramos 2 € y liberamos 8 €. Si la devuelves en menos de 60 segundos, no pagas nada. Si no se devuelve en 6 días, nos quedamos con los 10 €.',
     term2Body: 'Promoción hasta el viernes 4 de diciembre: 2,00 € por alquiler, sin límite de tiempo, cobrados solo al devolverla.',
     term4Body: 'Si la powerbank no se devuelve en 6 días, nos quedamos con la garantía de 10 €.',
     depositRow: 'Garantía en la tarjeta (no es un cobro)',
   });
 }
 
-// Same price rule as the Worker: free up to 8 min, then 1 € per started
+// Same price rule as the Worker: free up to 60 s, then 1 € per started
 // 30 min (min. 30 min), max. 20 € (promo: 2 € flat).
 const priceFor = (sec) => sec <= 8 * 60 ? 0 : PROMO ? 2 : Math.min(Math.max(1, Math.ceil(sec / 1800)) * 1, 20);
 const L3 = (lang, pt, es, en) => lang === 'es' ? es : lang === 'pt' ? pt : en;
@@ -900,32 +900,32 @@ function CTAButton({ accent, onClick, label, sub, disabled, busy, leadIcon }) {
 
 // ── Screen 1 (v2): one screen to rent — price, Apple/Google Pay, card, how it works ──
 const RENT_STR = {
-  pt: { title: ['Aluga uma powerbank', 'em segundos.'], per: 'a cada 30 min', free: 'Primeiros 8 min grátis',
+  pt: { title: ['Aluga uma powerbank', 'em segundos.'], per: 'a cada 30 min', free: 'Primeiros 60 segundos grátis',
         cap: 'Máximo 20 € por aluguer', hold: 'Reserva no cartão (não é cobrança)', card: 'Pagar com cartão',
         or: 'ou', wallet: 'Pagamento rápido', terms: ['Ao pagar aceitas os ', 'Termos e Privacidade', '.'],
         how: 'Como funciona', loading: 'A preparar o pagamento…',
         slides: [['Paga num toque', 'Google Pay, Apple Pay ou cartão. Reservamos 10 € no cartão: é uma reserva, não uma cobrança.'],
                  ['A powerbank sai', 'A máquina solta uma powerbank carregada. Tira-a da ranhura que acender.'],
                  ['Carrega onde quiseres', 'Cabos USB-C e Lightning incorporados. 1,00 € a cada 30 minutos, nunca mais de 20 €.'],
-                 ['Devolve e pronto', 'Põe-na numa ranhura livre de uma estação Goat Space. Cobramos só o tempo usado. Devolvida em até 8 min, não pagas nada.'],
+                 ['Devolve e pronto', 'Põe-na numa ranhura livre de uma estação Goat Space. Cobramos só o tempo usado. Devolvida em até 60 segundos, não pagas nada.'],
                  ['Não te esqueças', 'Se o aluguer passar dos 10 €, cobramos a diferença na devolução. Se não a devolveres em 6 dias, cobramos o máximo de 20 €.']] },
-  en: { title: ['Rent a powerbank', 'in seconds.'], per: 'every 30 min', free: 'First 8 min free',
+  en: { title: ['Rent a powerbank', 'in seconds.'], per: 'every 30 min', free: 'First 60 seconds free',
         cap: 'Never more than €20 per rental', hold: 'Card hold (not a charge)', card: 'Pay with card',
         or: 'or', wallet: 'Quick pay', terms: ['By paying you accept the ', 'Terms & Privacy', '.'],
         how: 'How it works', loading: 'Preparing payment…',
         slides: [['Pay in one tap', 'Google Pay, Apple Pay or card. We hold €10 on your card: a hold, not a charge.'],
                  ['The powerbank pops out', 'The machine releases a charged powerbank. Take it from the lit slot.'],
                  ['Charge anywhere', 'Built-in USB-C and Lightning cables. €1.00 every 30 minutes, never more than €20.'],
-                 ['Return it, done', 'Put it in a free slot at a Goat Space station. We only charge the time used. Returned within 8 min, you pay nothing.'],
+                 ['Return it, done', 'Put it in a free slot at a Goat Space station. We only charge the time used. Returned within 60 seconds, you pay nothing.'],
                  ['Good to know', 'If the rental goes over €10, we charge the difference at return. If it is not returned within 6 days, we charge the €20 maximum.']] },
-  es: { title: ['Alquila una powerbank', 'en segundos.'], per: 'cada 30 min', free: 'Primeros 8 min gratis',
+  es: { title: ['Alquila una powerbank', 'en segundos.'], per: 'cada 30 min', free: 'Primeros 60 segundos gratis',
         cap: 'Máximo 20 € por alquiler', hold: 'Reserva en la tarjeta (no es un cobro)', card: 'Pagar con tarjeta',
         or: 'o', wallet: 'Pago rápido', terms: ['Al pagar aceptas los ', 'Términos y Privacidad', '.'],
         how: 'Cómo funciona', loading: 'Preparando el pago…',
         slides: [['Paga con un toque', 'Google Pay, Apple Pay o tarjeta. Reservamos 10 € en tu tarjeta: es una reserva, no un cobro.'],
                  ['Sale la powerbank', 'La máquina suelta una powerbank cargada. Cógela de la ranura que se ilumine.'],
                  ['Carga donde quieras', 'Cables USB-C y Lightning incorporados. 1,00 € cada 30 minutos, nunca más de 20 €.'],
-                 ['Devuélvela y listo', 'Ponla en una ranura libre de una estación Goat Space. Cobramos solo el tiempo usado. Si la devuelves en 8 min, no pagas nada.'],
+                 ['Devuélvela y listo', 'Ponla en una ranura libre de una estación Goat Space. Cobramos solo el tiempo usado. Si la devuelves en 60 segundos, no pagas nada.'],
                  ['No lo olvides', 'Si el alquiler supera los 10 €, cobramos la diferencia al devolverla. Si no la devuelves en 6 días, cobramos el máximo de 20 €.']] },
 };
 
@@ -1189,7 +1189,7 @@ function ScreenRent({ accent, t, lang, setLang, active, flow, loadingFlow, onCar
             </span>
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="12" cy="5" r="2.5" /><path d="M12 9v6M8 21l4-6 4 6M7 12h10" /></svg>
-              {L(FREE_MIN + ' min grátis', FREE_MIN + ' min gratis', FREE_MIN + ' min free')}
+              {L(FREE_SEC + ' segundos grátis', FREE_SEC + ' segundos gratis', FREE_SEC + ' seconds free')}
             </span>
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', columnGap: 10, rowGap: 12, marginTop: 16 }}>
@@ -1225,7 +1225,7 @@ function ScreenRent({ accent, t, lang, setLang, active, flow, loadingFlow, onCar
               </div>))}
           </div>
           <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, fontSize: 12.5, color: PAL.bone3, margin: '12px 0 14px' }}>
-            <span>{L('Devolvida em até ' + FREE_MIN + ' min é grátis', 'Devuelta en ' + FREE_MIN + ' min es gratis', 'Free if returned within ' + FREE_MIN + ' min')}</span>
+            <span>{L('Grátis até ' + FREE_SEC + ' segundos', 'Gratis hasta ' + FREE_SEC + ' segundos', 'Free for ' + FREE_SEC + ' seconds')}</span>
             <span style={{ whiteSpace: 'nowrap' }}>{L('Máx. 20 € · Reserva ', 'Máx. 20 € · Reserva ', 'Max €20 · Hold ') + depStr(lang)}</span>
           </div>
           {loadingFlow && !flow && (
@@ -3298,7 +3298,7 @@ function BrandHome({ lang, setLang }) {
   const ico = bhIco, I = BH_I;
   const stats = [
     [L('Preço', 'Precio', 'Price'), eur(1), L('por cada 30 min', 'cada 30 min', 'per 30 min')],
-    [L('Grátis', 'Gratis', 'Free'), '8 min', L('se devolveres até lá', 'si la devuelves antes', 'if returned by then')],
+    [L('Grátis', 'Gratis', 'Free'), '60 s', L('se devolveres até lá', 'si la devuelves antes', 'if returned by then')],
     [L('Máximo', 'Máximo', 'Maximum'), lang !== 'en' ? '20 €' : '€20', L('por aluguer', 'por alquiler', 'per rental')],
     [L('Fundada', 'Fundada', 'Founded'), '2024', L('em Portugal', 'en Portugal', 'in Portugal')],
   ];
@@ -3351,7 +3351,7 @@ function BrandHome({ lang, setLang }) {
           {steps.map(([t, d], i) => (
             <div key={t}><div className="bh-sn"><b>{i + 1}</b><i /></div><div className="bh-ft" style={{ marginTop: 16 }}>{t}</div><div className="bh-fd">{d}</div></div>))}
         </div>
-        <div className="bh-note">{eur(1)} / 30 min · {L('grátis se devolveres em 8 min', 'gratis si la devuelves en 8 min', 'free if returned within 8 min')} · {L('máximo 20 €', 'máximo 20 €', '€20 max')}</div>
+        <div className="bh-note">{eur(1)} / 30 min · {L('grátis se devolveres em 60 segundos', 'gratis si la devuelves en 60 segundos', 'free if returned within 60 seconds')} · {L('máximo 20 €', 'máximo 20 €', '€20 max')}</div>
       </div></section>
 
       <section className="bh-dark bh-sec" id="espacos"><div className="bh-w">

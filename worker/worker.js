@@ -40,7 +40,7 @@
  *     is charged when the rental starts.
  *   - On return we capture only the time used from the hold; the rest is
  *     released automatically. No refunds needed.
- *   - Returned within FREE_SECONDS (8 min) → hold cancelled, customer pays 0.
+ *   - Returned within FREE_SECONDS (60 s) → hold cancelled, customer pays 0.
  *     Covers "machine tried to eject, nobody could take it, it took it back".
  *   - Powerbank never taken → hold cancelled, customer pays 0.
  *   - No hourly charges any more: one extra charge at return if the price is
@@ -122,7 +122,7 @@ const BLOCK_SEC           = 30 * 60;
 const RATE_CENTS_PER_BLOCK = 100;
 const DAILY_MAX_CENTS     = 2000;   // 20,00€ safety cap per rental
 // Returned within this time = free (failed / not-taken ejection, or changed mind).
-const FREE_SECONDS        = 8 * 60;
+const FREE_SECONDS        = 60;
 // PROMO until Fri 4 Dec 2026 (inclusive): 2€ flat per rental, any duration,
 // with a 10€ hold as guarantee (8€ released at return). Applies to rentals
 // STARTED before Sat 5 Dec 00:00 Lisbon (= UTC in winter). Ends by itself,
