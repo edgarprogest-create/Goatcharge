@@ -3867,14 +3867,12 @@ function BrandHome({ lang, setLang }) {
         <div className="bh-paths">
           <a href="/pedir-estacao" className="bh-path p1">
             <img src="/cafe.webp" alt="" aria-hidden="true" />
-            <div><div className="t">{L('Tenho um espaço', 'Tengo un local', 'I have a venue')}</div>
-              <div className="d">{L('Pomos uma estação no teu café, bar ou loja sem custos. Recebes uma parte de cada aluguer.', 'Ponemos una estación en tu cafetería, bar o tienda sin coste. Recibes una parte de cada alquiler.', 'We put a station in your café, bar or shop for free. You get a share of every rental.')}</div>
+            <div><div className="t">{L('Tens um café, bar ou loja?', '¿Tienes una cafetería, bar o tienda?', 'Run a café, bar or shop?')}</div>
               <span className="l">{L('Pedir uma estação', 'Pedir una estación', 'Request a station')} →</span></div>
           </a>
           <a href="#alugar" className="bh-path p3">
             <img src="/img/app-inicio.webp" alt="" aria-hidden="true" />
-            <div><div className="t">{L('Preciso de carregar', 'Necesito cargar', 'I need to charge')}</div>
-              <div className="d">{L('Lê o QR na estação com a câmara do telemóvel e leva uma powerbank. Sem app.', 'Escanea el QR de la estación con la cámara y llévate una powerbank. Sin app.', 'Scan the QR on the station with your camera and take a powerbank. No app.')}</div>
+            <div><div className="t">{L('Ficaste sem bateria?', '¿Te has quedado sin batería?', 'Out of battery?')}</div>
               <span className="l">{L('Como alugar', 'Cómo alquilar', 'How to rent')} →</span></div>
           </a>
         </div>
