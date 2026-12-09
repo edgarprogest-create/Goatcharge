@@ -80,7 +80,10 @@ function stripe(u, method, b) {
     if (pi.status !== "requires_capture") return { error: { code: "payment_intent_unexpected_state" } };
     S.captures++; pi.status = "succeeded"; pi.captured = Number(b.amount_to_capture); pi.amount_received = pi.captured; return pi;
   }
-  if ((m = p.match(/^\/payment_intents\/(\w+)\/cancel$/))) { const pi = S.pis[m[1]]; pi.status = "canceled"; return pi; }
+  if ((m = p.match(/^\/payment_intents\/(\w+)\/cancel$/))) {
+    if (S.failCancel) return { error: { code: "api_connection_error" } };
+    const pi = S.pis[m[1]]; pi.status = "canceled"; return pi;
+  }
   if ((m = p.match(/^\/payment_intents\/(\w+)$/))) {
     if (method === "POST") { const pi = S.pis[m[1]]; pi.metadata = { ...(pi.metadata || {}) };
       for (const [k, v] of Object.entries(b)) { const mm = k.match(/^metadata\[(.+)\]$/); if (mm) pi.metadata[mm[1]] = v; } return pi; }
@@ -144,7 +147,7 @@ const state = async (env, orderId) => (await call(env, `/rental/${orderId}`)).da
 const tick = (env) => call(env, "/admin/tick?t=adm", { method: "POST" });
 const returnNow = () => { S.orders.T1.returnTime = Math.floor(Date.now() / 1000); };
 
-test("start: nothing is charged, the 5€ stays reserved", async () => {
+test("start: nothing is charged, the 10€ stays reserved", async () => {
   reset(); const env = makeEnv();
   const { orderId, piId } = await payAndEject(env);
   assert.equal(S.bajieRentCalls, 1);
@@ -153,7 +156,7 @@ test("start: nothing is charged, the 5€ stays reserved", async () => {
   assert.equal((await state(env, orderId)).state, "active");
 });
 
-test("40 min use (2 × 30 min) → captures 2€ from the hold, 3€ released, no refund needed", async () => {
+test("40 min use (2 × 30 min) → captures 2€ from the hold, 8€ released, no refund needed", async () => {
   reset(); const env = makeEnv();
   const { orderId, piId } = await payAndEject(env);
   S.orders.T1.borrowTime = "x";
@@ -162,7 +165,7 @@ test("40 min use (2 × 30 min) → captures 2€ from the hold, 3€ released, n
   const st = await state(env, orderId);
   assert.equal(st.state, "ended");
   assert.equal(st.priceCents, 200);
-  assert.equal(st.refundCents, 300);
+  assert.equal(st.refundCents, 800);
   assert.equal(S.pis[piId].captured, 200);
   assert.equal(S.refunds.length, 0);
   assert.equal(S.offSession.length, 0);
@@ -177,7 +180,7 @@ test("returned within 8 min (ejection not taken / pulled back) → pays nothing"
   const st = await state(env, orderId);
   assert.equal(st.state, "ended");
   assert.equal(st.priceCents, 0);
-  assert.equal(st.refundCents, 500);
+  assert.equal(st.refundCents, 1000);
   assert.equal(S.pis[piId].status, "canceled");
   assert.equal(S.captures, 0);
 });
@@ -191,7 +194,7 @@ test("no charges while the powerbank is out (5 h, many cron runs)", async () => 
   assert.equal(S.captures, 0);
 });
 
-test("return at 3h (6 × 30 min) → 5€ from the hold + one extra charge of 1€ = 6€", async () => {
+test("return at 3h (6 × 30 min) → 6€ all from the 10€ hold, no extra charge", async () => {
   reset(); const env = makeEnv();
   const { orderId, piId } = await payAndEject(env);
   S.orders.T1.borrowTime = "x";
@@ -200,8 +203,21 @@ test("return at 3h (6 × 30 min) → 5€ from the hold + one extra charge of 1�
   const st = await state(env, orderId);
   assert.equal(st.priceCents, 600);
   assert.equal(st.chargedCents, 600);
-  assert.equal(S.pis[piId].captured, 500);
-  assert.deepEqual(S.offSession, [100]);
+  assert.equal(S.pis[piId].captured, 600);
+  assert.deepEqual(S.offSession, []);
+});
+
+test("return at 6h (12 × 30 min) → 10€ from the hold + one extra charge of 2€ = 12€", async () => {
+  reset(); const env = makeEnv();
+  const { orderId, piId } = await payAndEject(env);
+  S.orders.T1.borrowTime = "x";
+  advance(6 * 3600); returnNow();
+  await tick(env);
+  const st = await state(env, orderId);
+  assert.equal(st.priceCents, 1200);
+  assert.equal(st.chargedCents, 1200);
+  assert.equal(S.pis[piId].captured, 1000);
+  assert.deepEqual(S.offSession, [200]);
 });
 
 test("never more than 20€ (30 h)", async () => {
@@ -224,7 +240,7 @@ test("not returned after 6 days → 20€ charged, closed as lost, alert", async
   const st = await state(env, orderId);
   assert.equal(st.state, "ended");
   assert.equal(st.chargedCents, 2000);
-  assert.equal(S.pis[piId].captured, 500);
+  assert.equal(S.pis[piId].captured, 1000);
   const al = await call(env, "/admin/alerts?t=adm");
   assert.ok(al.data.alerts.some(a => a.kind === "powerbank_lost"));
 });
@@ -233,10 +249,10 @@ test("extra charge declined at return → unpaid alert", async () => {
   reset({ declineOffSession: true }); const env = makeEnv();
   await payAndEject(env);
   S.orders.T1.borrowTime = "x";
-  advance(4 * 3600); returnNow();
+  advance(7 * 3600); returnNow();
   await tick(env);
   const al = await call(env, "/admin/alerts?t=adm");
-  assert.ok(al.data.alerts.some(a => a.kind === "unpaid_balance" && a.unpaidCents === 300));
+  assert.ok(al.data.alerts.some(a => a.kind === "unpaid_balance" && a.unpaidCents === 400));
 });
 
 test("Stripe re-sends the event → only ONE powerbank ejected", async () => {
@@ -395,10 +411,10 @@ test("promo: not returned in 6 days keeps the 10€ guarantee", async () => {
   } finally { clock = saved; }
 });
 
-test("after the promo: back to 5€ hold and 2€/hour", async () => {
+test("after the promo: 10€ hold", async () => {
   reset(); const env = makeEnv();
   const { piId } = await payAndEject(env);
-  assert.equal(S.pis[piId].amount, 500);
+  assert.equal(S.pis[piId].amount, 1000);
 });
 
 test.after(() => { Date.now = realNow; });
@@ -654,15 +670,15 @@ test("A: return seen by callback + cron at once, lock not visible → charged on
   assert.equal(st.chargedCents, 200);
 });
 
-test("A: long rental (3h) returned twice at once → extra 1€ charged only once", async () => {
+test("A: long rental (6h) returned twice at once → extra 2€ charged only once", async () => {
   reset(); const env = makeEnv(); blindLocks(env);
   const { orderId } = await payAndEject(env);
   S.orders.T1.borrowTime = "x";
-  advance(3 * 3600); returnNow(); S.delay = 5;
+  advance(6 * 3600); returnNow(); S.delay = 5;
   const cb = new URL(S.lastCallback);
   await Promise.all([call(env, cb.pathname + cb.search + "&status=2&tradeNo=T1"), tick(env)]);
-  assert.deepEqual(S.offSession, [100]);
-  assert.equal((await state(env, orderId)).chargedCents, 600);
+  assert.deepEqual(S.offSession, [200]);
+  assert.equal((await state(env, orderId)).chargedCents, 1200);
 });
 
 test("C: capture went through at Stripe but the worker died before saving → no double charge on retry", async () => {
@@ -754,8 +770,55 @@ test("critical alerts are emailed, tradeNo is written to Stripe", async () => {
   const { piId } = await payAndEject(env);
   assert.equal(S.pis[piId].metadata.tradeNo, "T1");
   S.orders.T1.borrowTime = "x";
-  advance(3 * 3600); returnNow(); await tick(env);
+  advance(6 * 3600); returnNow(); await tick(env);
   assert.ok(sent.some(m => /unpaid_balance/.test(m.subject)), sent.map(m => m.subject).join(" | "));
+});
+
+test("v6.1: one broken rental doesn't stop the cron for the others", async () => {
+  reset(); const env = makeEnv();
+  await env.RENTALS.put("rental:GS-BROKEN", JSON.stringify({ orderId: "GS-BROKEN", tradeNo: "BOOM", startTs: 1 }));
+  const realGet = env.RENTALS.get.bind(env.RENTALS);
+  env.RENTALS.get = async (k, t) => { if (k === "history:GS-BROKEN") throw new Error("kv exploded"); return realGet(k, t); };
+  S.orders.BOOM = { borrowTime: "x", returnTime: Math.floor(Date.now() / 1000) };
+  const { orderId } = await payAndEject(env);
+  S.orders.T1.borrowTime = "x";
+  advance(40 * 60); returnNow();
+  await tick(env);
+  assert.equal((await state(env, orderId)).state, "ended");
+  const al = await call(env, "/admin/alerts?t=adm");
+  assert.ok(al.data.alerts.some(a => a.kind === "tick_item_error" && a.orderId === "GS-BROKEN"));
+});
+
+test("v6.1: history keeps the PaymentIntent, extra charges and a timeline", async () => {
+  reset(); const env = makeEnv();
+  const { orderId, piId } = await payAndEject(env);
+  S.orders.T1.borrowTime = "x";
+  advance(6 * 3600); returnNow();
+  await tick(env);
+  const h = await env.RENTALS.get(`history:${orderId}`, "json");
+  assert.equal(h.piId, piId);
+  assert.equal(h.extraPis.length, 1);
+  const types = h.events.map(e => e.type);
+  for (const t of ["started", "hold_captured", "extra_charge_ok", "returned"]) assert.ok(types.includes(t), types.join(","));
+});
+
+test("v6.1: hold release that fails keeps the rental open and retries", async () => {
+  reset(); const env = makeEnv();
+  const { orderId, piId } = await payAndEject(env);
+  S.orders.T1.borrowTime = "x";
+  advance(5 * 60); returnNow();
+  S.failCancel = true;
+  await tick(env);
+  assert.equal((await state(env, orderId)).state, "active");
+  assert.equal(S.pis[piId].status, "requires_capture");
+  const al = await call(env, "/admin/alerts?t=adm");
+  assert.ok(al.data.alerts.some(a => a.kind === "hold_cancel_failed"));
+  S.failCancel = false;
+  advance(5 * 60); await tick(env);
+  const st = await state(env, orderId);
+  assert.equal(st.state, "ended");
+  assert.equal(st.priceCents, 0);
+  assert.equal(S.pis[piId].status, "canceled");
 });
 
 test("price leftovers: /rental reports the 30-min rate", async () => {
