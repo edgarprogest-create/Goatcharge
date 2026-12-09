@@ -3118,6 +3118,7 @@ const BH_CSS = `
       .bh-sols{grid-template-columns:1fr}
       .bh-st-card{padding:34px 16px}
     }
+    .bh-o-dark{color:#fff!important;border-color:rgba(255,255,255,.35)!important;background:transparent!important}
     @media (max-width:480px){.bh-why-g{grid-template-columns:1fr}}`;
 
 const bhIco = (d, s = 34, c = '#fff') => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke={c} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">{d}</svg>;
@@ -3139,6 +3140,8 @@ const BH_I = {
   };
 
 const BH_MAIL = 'mailto:goatenergypartners@gmail.com';
+const BH_TEL = 'tel:+351916488599';
+const BH_TEL_TXT = '+351 916 488 599';
 const BH_APPLY = 'mailto:goatenergypartners@gmail.com?subject=' + encodeURIComponent('Franchising GOAT Charge');
 function BhNav({ lang, setLang }) {
   const L = (pt, es, en) => L3(lang, pt, es, en);
@@ -3165,7 +3168,8 @@ function BhFooter({ lang, title, body, cta }) {
       <div className="bh-w bh-cta">
         <h2 className="bh-h2" style={{ fontSize: 'clamp(34px,4.6vw,56px)' }}>{title[0]}<br />{title[1]}</h2>
         <p className="bh-p" style={{ maxWidth: 460, margin: '18px auto 0' }}>{body}</p>
-        <div className="bh-ctas"><a className="bh-b bh-g" href={cta[0]}>{cta[1]} →</a></div>
+        <div className="bh-ctas"><a className="bh-b bh-g" href={cta[0]}>{cta[1]} →</a><a className="bh-b bh-o bh-o-dark" href={BH_TEL}>{BH_TEL_TXT}</a></div>
+        <div style={{ marginTop: 14, fontSize: 13.5, color: 'rgba(255,255,255,.55)' }}>{L('Vendas e parceiros', 'Ventas y socios', 'Sales and partners')}</div>
       </div>
       <div className="bh-w">
         <div className="bh-foot">
@@ -3177,7 +3181,7 @@ function BhFooter({ lang, title, body, cta }) {
           <div><h4>{L('Parceiros', 'Socios', 'Partners')}</h4><a href="/franchising">Franchising</a><a href="/parceiros">{L('Modelos', 'Modelos', 'Models')}</a><a href={BH_APPLY}>{L('Candidatar', 'Solicitar', 'Apply')}</a></div>
           <div><h4>{L('Empresa', 'Empresa', 'Company')}</h4><a href={BH_MAIL}>{L('Apoio', 'Soporte', 'Support')}</a><a href="/legal#termos">{L('Termos', 'Términos', 'Terms')}</a><a href="/legal?p=privacidade#privacidade">{L('Privacidade', 'Privacidad', 'Privacy')}</a></div>
         </div>
-        <div className="bh-copy"><span>goatenergypartners@gmail.com</span><span>© {new Date().getFullYear()} GoatCharge. {L('Todos os direitos reservados.', 'Todos los derechos reservados.', 'All rights reserved.')}</span></div>
+        <div className="bh-copy"><span>goatenergypartners@gmail.com · <a href={BH_TEL} style={{ color: 'inherit' }}>{BH_TEL_TXT}</a> ({L('vendas e parceiros', 'ventas y socios', 'sales and partners')})</span><span>© {new Date().getFullYear()} GoatCharge. {L('Todos os direitos reservados.', 'Todos los derechos reservados.', 'All rights reserved.')}</span></div>
       </div>
     </footer>);
 }
@@ -3288,7 +3292,7 @@ function FranchisePage({ lang, setLang }) {
               'Launch GOAT Charge in your city from €800 per station, on technology already in 120+ countries with 500+ partners worldwide. You place the stations and grow the network. We handle everything technical.')}</p>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, marginTop: 28 }}>
               <a className="bh-b bh-g" href={BH_APPLY}>{L('Candidata-te aqui', 'Solicítalo aquí', 'Apply here')} →</a>
-              <a className="bh-b bh-o" href={BH_MAIL}>{L('Fala connosco', 'Habla con nosotros', 'Talk to us')} →</a>
+              <a className="bh-b bh-o" href={BH_TEL}>{L('Ligar', 'Llamar', 'Call')} {BH_TEL_TXT}</a>
             </div>
           </div>
           <FranchiseVis lang={lang} />
@@ -3502,7 +3506,10 @@ function BrandHome({ lang, setLang }) {
           <div>
             <h2 className="bh-h2">{L('Uma estação no teu espaço', 'Una estación en tu local', 'A station at your venue')}</h2>
             <p className="bh-p">{L('Levamos a estação, instalamos e tratamos da manutenção. Não pagas nada e recebes uma parte de cada aluguer feito no teu espaço.', 'Llevamos la estación, la instalamos y nos ocupamos del mantenimiento. No pagas nada y recibes una parte de cada alquiler hecho en tu local.', 'We bring the station, install it and look after it. You pay nothing and get a share of every rental made at your venue.')}</p>
-            <div style={{ marginTop: 28 }}><a className="bh-b bh-g" href="/parceiros">{L('Pedir uma estação', 'Pedir una estación', 'Request a station')} →</a></div>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, marginTop: 28 }}>
+              <a className="bh-b bh-g" href="/parceiros">{L('Pedir uma estação', 'Pedir una estación', 'Request a station')} →</a>
+              <a className="bh-b bh-o bh-o-dark" href={BH_TEL}>{BH_TEL_TXT}</a>
+            </div>
           </div>
           <div className="bh-rows">
             {venueFeats.map(([t, d]) => (
