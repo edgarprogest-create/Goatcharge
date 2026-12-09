@@ -952,21 +952,6 @@ function HowItWorks({ accent, lang }) {
     </div>);
 }
 
-// Simple product illustration (no photo of the powerbank yet).
-function PowerbankArt() {
-  return (
-    <svg width="210" height="150" viewBox="0 0 210 150" fill="none" aria-hidden="true">
-      <ellipse cx="105" cy="138" rx="78" ry="7" fill="rgba(0,0,0,0.08)" />
-      <rect x="38" y="22" width="134" height="108" rx="22" fill="#1B1B1B" />
-      <rect x="38" y="22" width="134" height="108" rx="22" fill="url(#pbg)" />
-      <rect x="50" y="34" width="110" height="18" rx="9" fill="rgba(255,255,255,0.06)" />
-      <path d="M112 62 L96 86 H107 L101 106 L121 79 H109 L115 62 Z" fill="#fff" />
-      <path d="M58 130 C 58 142, 46 142, 46 132" stroke="#2A2A2A" strokeWidth="5" strokeLinecap="round" />
-      <path d="M152 130 C 152 142, 164 142, 164 132" stroke="#2A2A2A" strokeWidth="5" strokeLinecap="round" />
-      <defs><linearGradient id="pbg" x1="38" y1="22" x2="172" y2="130"><stop stopColor="#fff" stopOpacity="0.14" /><stop offset="1" stopColor="#fff" stopOpacity="0" /></linearGradient></defs>
-    </svg>);
-}
-
 function ScreenRent({ accent, t, lang, setLang, active, flow, loadingFlow, onCard, onWalletSuccess, onWalletError, cardBusy, cabinet }) {
   const R = RENT_STR[lang] || RENT_STR.pt;
   const [wallet, setWallet] = React.useState(null);   // null = checking, true/false
@@ -988,8 +973,7 @@ function ScreenRent({ accent, t, lang, setLang, active, flow, loadingFlow, onCar
         {/* grey product header */}
         <div style={{ background: PAL.ink2, margin: '0 14px', borderRadius: 28, padding: '10px 20px 20px', position: 'relative' }}>
           <div style={{ display: 'flex', justifyContent: 'flex-end' }}><LangSwitcher lang={lang} setLang={setLang} /></div>
-          <div style={{ display: 'flex', justifyContent: 'center', margin: '2px 0 10px' }}><PowerbankArt /></div>
-          <div style={{ fontSize: 26, fontWeight: 600, letterSpacing: '-0.03em' }}>Powerbank Goat</div>
+          <div style={{ fontSize: 26, fontWeight: 600, letterSpacing: '-0.03em', marginTop: 4 }}>Powerbank Goat</div>
           <div style={{ display: 'flex', gap: 14, marginTop: 6, fontSize: 12.5, color: PAL.bone2 }}>
             <span>⚡ {L('Carregada', 'Cargada', 'Charged')}</span>
             <span>USB-C · Lightning</span>
@@ -1032,9 +1016,51 @@ function ScreenRent({ accent, t, lang, setLang, active, flow, loadingFlow, onCar
           <div style={{ textAlign: 'center', fontSize: 11.5, color: PAL.bone3, marginTop: 12, lineHeight: 1.5 }}>
             {R.terms[0]}<a href="/legal" target="_blank" rel="noopener" style={{ color: PAL.bone2 }}>{R.terms[1]}</a>{R.terms[2]}
           </div>
+          <EcoBenefits lang={lang} />
           <HowItWorks accent={accent} lang={lang} />
         </div>
       </div>
+    </div>);
+}
+
+// Why sharing powerbanks is better for the planet (rent screen).
+const ECO_STR = {
+  pt: { title: 'Melhor para o planeta', items: [
+    ['Menos baterias fabricadas', 'Cada powerbank volta à estação e é partilhada por muitas pessoas: uma só substitui 10 a 20 powerbanks individuais esquecidas em gavetas. Menos lítio e cobalto extraídos.'],
+    ['Sem compras de pânico', 'Em vez de comprares um carregador barato que avaria e acaba no lixo, alugas só o tempo de que precisas.'],
+    ['Baterias que duram mais', 'A estação carrega de forma inteligente e para nos 100%, evitando o sobreaquecimento que estraga as células de lítio.']] },
+  es: { title: 'Mejor para el planeta', items: [
+    ['Menos baterías fabricadas', 'Cada powerbank vuelve a la estación y la comparten muchas personas: una sola sustituye a 10 o 20 powerbanks individuales olvidadas en cajones. Menos litio y cobalto extraídos.'],
+    ['Sin compras de pánico', 'En lugar de comprar un cargador barato que se estropea y acaba en la basura, alquilas solo el tiempo que necesitas.'],
+    ['Baterías que duran más', 'La estación carga de forma inteligente y se detiene al 100%, evitando el sobrecalentamiento que daña las celdas de litio.']] },
+  en: { title: 'Better for the planet', items: [
+    ['Fewer batteries made', 'Each powerbank goes back to the station and is shared by many people: one replaces 10 to 20 personal powerbanks forgotten in drawers. Less lithium and cobalt mined.'],
+    ['No panic buying', 'Instead of buying a cheap charger that breaks and ends up in the bin, you rent only the time you need.'],
+    ['Batteries that last longer', 'The station charges smartly and stops at 100%, avoiding the overheating that wears out lithium cells.']] },
+};
+function EcoBenefits({ lang }) {
+  const E = ECO_STR[lang] || ECO_STR.pt;
+  const icons = [
+    <><path d="M12 3v4M12 17v4M5 12H3M21 12h-2" /><rect x="8" y="7" width="8" height="10" rx="2" /></>,
+    <><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" /></>,
+    <><path d="M12 3c4 4 6 7 6 10a6 6 0 0 1-12 0c0-3 2-6 6-10z" /></>,
+  ];
+  return (
+    <div style={{ marginTop: 24, background: PAL.ink2, borderRadius: 22, padding: '18px 18px 6px' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
+        <span style={{ fontSize: 11.5, fontWeight: 600, color: '#2B9A48', background: 'rgba(43,154,72,0.1)', padding: '3px 9px', borderRadius: 99 }}>♻ Eco</span>
+        <span style={{ fontSize: 18, fontWeight: 600, letterSpacing: '-0.02em' }}>{E.title}</span>
+      </div>
+      {E.items.map(([h, b], i) => (
+        <div key={h} style={{ display: 'flex', gap: 12, padding: '12px 0', borderTop: i ? `1px solid ${PAL.line}` : 'none' }}>
+          <div style={{ width: 36, height: 36, borderRadius: 12, background: '#fff', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2B9A48" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{icons[i]}</svg>
+          </div>
+          <div>
+            <div style={{ fontSize: 14.5, fontWeight: 600, letterSpacing: '-0.01em', marginBottom: 3 }}>{h}</div>
+            <div style={{ fontSize: 13, color: PAL.bone2, lineHeight: 1.5 }}>{b}</div>
+          </div>
+        </div>))}
     </div>);
 }
 
