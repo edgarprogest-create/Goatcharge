@@ -988,100 +988,6 @@ function BrandLogo({ size = 20, color = '#111', still = false }) {
     </div>);
 }
 
-// Isometric café with a GOAT station outside (original vector, rent screen hero).
-function CafeArt({ style }) {
-  const S = 15, C = 0.866, OX = 8 * C * S + 8, OY = 6.6 * S + 6;
-  const P = (x, y, z) => [OX + (x - y) * C * S, OY + (x + y) * 0.5 * S - z * S];
-  const pts = (a) => a.map((q) => P(...q).map((n) => n.toFixed(1)).join(',')).join(' ');
-  const out = []; let k = 0;
-  const poly = (a, fill, extra) => out.push(<polygon key={k++} points={pts(a)} fill={fill} {...extra} />);
-  const box = (x0, x1, y0, y1, z0, z1, top, left, right) => {
-    poly([[x0, y1, z1], [x1, y1, z1], [x1, y1, z0], [x0, y1, z0]], left);
-    poly([[x1, y0, z1], [x1, y1, z1], [x1, y1, z0], [x1, y0, z0]], right);
-    if (top) poly([[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]], top);
-  };
-  const rq = (X, y0, y1, z0, z1, f) => poly([[X, y0, z1], [X, y1, z1], [X, y1, z0], [X, y0, z0]], f);
-  const lq = (Y, x0, x1, z0, z1, f) => poly([[x0, Y, z1], [x1, Y, z1], [x1, Y, z0], [x0, Y, z0]], f);
-  const line = (a, b, st, w) => { const [x1, y1] = P(...a), [x2, y2] = P(...b); out.push(<line key={k++} x1={x1} y1={y1} x2={x2} y2={y2} stroke={st} strokeWidth={w} strokeLinecap="round" />); };
-  const dot = (q, r, f, extra) => { const [cx, cy] = P(...q); out.push(<circle key={k++} cx={cx} cy={cy} r={r} fill={f} {...extra} />); };
-  const BR = '#8A5A38', BRd = '#74492B', BRl = '#A06C46', CR = '#F6ECDD';
-
-  // ground
-  box(0, 10, 0, 8, -0.6, 0, '#EDEFED', '#CDD1CF', '#DCDFDD');
-  // walls
-  box(1, 7, 1, 5.5, 0, 5, null, '#EADCC8', '#F5EBDD');
-  // left face: arched window, warm light
-  const aw = [[2, 5.5, 0.7], [2, 5.5, 3.3], [5.4, 5.5, 3.3], [5.4, 5.5, 0.7]].map((q) => P(...q));
-  const ac = P(3.7, 5.5, 4.9);
-  out.push(<path key={k++} d={`M${aw[0]}L${aw[1]}Q${ac} ${aw[2]}L${aw[3]}Z`} fill={BRd} />);
-  const ai = [[2.2, 5.5, 0.9], [2.2, 5.5, 3.3], [5.2, 5.5, 3.3], [5.2, 5.5, 0.9]].map((q) => P(...q));
-  const aic = P(3.7, 5.5, 4.6);
-  out.push(<path key={k++} d={`M${ai[0]}L${ai[1]}Q${aic} ${ai[2]}L${ai[3]}Z`} fill="#F7D9A4" />);
-  line([3.7, 5.5, 0.9], [3.7, 5.5, 4.05], BRd, 1.6);
-  [1.7, 2.5, 3.3].forEach((z) => line([2.2, 5.5, z], [5.2, 5.5, z], BRd, 1.2));
-  // wall lamp
-  line([1.5, 5.5, 4.3], [1.5, 5.9, 4.3], '#333', 1.4);
-  dot([1.5, 5.9, 3.95], 3.2, '#2A2A2A');
-  dot([1.5, 5.9, 3.7], 2.4, '#FFD98A', { style: { filter: 'drop-shadow(0 0 4px #FFC75A)' } });
-  // right face (shop front): window + door
-  rq(7, 1.4, 3.4, 0.6, 3.3, BR); rq(7, 1.55, 3.25, 0.8, 3.15, '#C9DCE2');
-  line([7, 2.9, 2.2], [7, 2.4, 2.9], 'rgba(255,255,255,.7)', 2); line([7, 2.4, 1.9], [7, 2.0, 2.45], 'rgba(255,255,255,.5)', 1.5);
-  rq(7, 1.55, 3.25, 0.8, 1.15, BRl);
-  [1.8, 2.3, 2.8].forEach((y) => dot([7, y + 0.15, 1.35], 3.3, '#D9A46C'));
-  rq(7, 3.7, 4.9, 0, 3.4, BR); rq(7, 3.9, 4.7, 1.5, 3.15, '#C9DCE2');
-  line([7, 4.3, 1.5], [7, 4.3, 3.15], BR, 1.2);
-  dot([7, 3.85, 1.4], 1.3, '#2A2A2A');
-  // cornice + roof
-  box(0.8, 7.2, 0.8, 5.7, 5, 6.3, '#D9D0C4', '#7B5132', '#93633F');
-  poly([[1.2, 1.2, 6.3], [6.8, 1.2, 6.3], [6.8, 5.3, 6.3], [1.2, 5.3, 6.3]], '#C9BFB2');
-  box(2, 2.6, 2, 2.6, 6.3, 7, '#B9BDBF', '#8F9496', '#A4A9AB');
-  // coffee cup sign on the roof
-  { const [cx, cy] = P(7, 3.6, 7.2);
-    out.push(<g key={k++} transform={`translate(${cx.toFixed(1)},${cy.toFixed(1)})`}>
-      <rect x="-1.5" y="10" width="3" height="10" fill={BRd} />
-      <circle r="14" fill={BR} /><circle r="10.5" fill={CR} />
-      <path d="M-5.5 -2.5h9v4a4.5 4.5 0 0 1-9 0z" fill={BR} /><path d="M3.5 -1.2h1.6a1.9 1.9 0 0 1 0 3.8H3" fill="none" stroke={BR} strokeWidth="1.3" />
-      <path d="M-7 5.6h12" stroke={BR} strokeWidth="1.4" strokeLinecap="round" />
-    </g>); }
-  // sign text on the front cornice
-  { const [tx, ty] = P(7.2, 3.25, 5.3);
-    out.push(<text key={k++} transform={`matrix(${C},-0.5,0,1,${tx.toFixed(1)},${ty.toFixed(1)})`} textAnchor="middle"
-      fontFamily="Montserrat, Inter, sans-serif" fontWeight="800" fontSize="13" letterSpacing="2" fill="#fff">CAFÉ</text>); }
-  // striped awning
-  for (let i = 0; i < 8; i++) {
-    const ya = 5.3 - i * 0.5, yb = ya - 0.5, f = i % 2 ? CR : BRl;
-    poly([[7, ya, 4.6], [7, yb, 4.6], [8, yb, 3.8], [8, ya, 3.8]], f);
-    rq(8, yb, ya, 3.45, 3.8, i % 2 ? '#E9DCC8' : BR);
-  }
-  // plant by the door
-  box(7.3, 7.8, 5.0, 5.5, 0, 0.6, '#fff', '#E6E6E6', '#F2F2F2'); dot([7.55, 5.25, 0.95], 6, '#3E9B57');
-  // GOAT station on the sidewalk
-  box(8.2, 8.9, 1.2, 1.9, 0, 2.9, '#3A3A3A', '#1E1E1E', '#141414');
-  rq(8.9, 1.3, 1.8, 2.15, 2.75, '#262626'); rq(8.9, 1.35, 1.6, 2.22, 2.62, '#fff');
-  for (let r = 0; r < 3; r++) for (let c = 0; c < 2; c++) {
-    const y0 = 1.3 + c * 0.27, z0 = 0.45 + r * 0.5;
-    rq(8.9, y0, y0 + 0.22, z0, z0 + 0.32, '#2E2E2E');
-    dot([8.9, y0 + 0.11, z0 + 0.42], 1.3, '#3DDC6E', { className: 'gc-led', style: { animationDelay: (r * 2 + c) * 0.25 + 's' } });
-  }
-  rq(8.9, 1.2, 1.9, 2.8, 2.9, '#3DDC6E');
-  // menu board
-  rq(8.4, 2.6, 3.4, 0, 1.35, BR); rq(8.4, 2.7, 3.3, 0.25, 1.25, '#2B2B2B');
-  [0.5, 0.75, 1.0].forEach((z) => line([8.4, 3.2, z], [8.4, 2.85, z + 0.02], 'rgba(255,255,255,.55)', 1));
-  // terrace: table, chairs, plant
-  box(2.0, 2.6, 6.5, 7.1, 0.55, 0.65, BRl, BRd, BR); box(2.0, 2.1, 6.5, 7.1, 0.65, 1.4, BRl, BRd, BR);
-  line([2.3, 6.8, 0], [2.3, 6.8, 0.55], BRd, 1.6);
-  box(3.0, 4.2, 6.3, 7.5, 1.1, 1.22, BRl, BRd, BR); line([3.6, 6.9, 0], [3.6, 6.9, 1.1], '#555', 2);
-  box(3.4, 3.65, 6.7, 6.95, 1.22, 1.55, '#fff', '#E4E4E4', '#F0F0F0');
-  box(4.6, 5.2, 6.5, 7.1, 0.55, 0.65, BRl, BRd, BR); box(5.1, 5.2, 6.5, 7.1, 0.65, 1.4, BRl, BRd, BR);
-  line([4.9, 6.8, 0], [4.9, 6.8, 0.55], BRd, 1.6);
-  box(6.0, 6.5, 6.1, 6.6, 0, 0.6, '#fff', '#E6E6E6', '#F2F2F2'); dot([6.25, 6.35, 0.95], 6, '#3E9B57');
-  return (
-    <svg viewBox="0 0 262 250" style={style} role="img" aria-label="Café com estação GOAT Charge">
-      <style>{'@keyframes gcLed{0%,100%{opacity:1}50%{opacity:.35}}.gc-led{animation:gcLed 1.8s ease-in-out infinite}@media (prefers-reduced-motion:reduce){.gc-led{animation:none}}'}</style>
-      {out}
-    </svg>);
-}
-
 function ScreenRent({ accent, t, lang, setLang, active, flow, loadingFlow, onCard, onWalletSuccess, onWalletError, cardBusy, cabinet, cabStatus, demoMode }) {
   const offline = !demoMode && cabStatus && cabStatus.online === false && !cabStatus.loading;
   const R = RENT_STR[lang] || RENT_STR.pt;
@@ -1123,8 +1029,9 @@ function ScreenRent({ accent, t, lang, setLang, active, flow, loadingFlow, onCar
           {heroH >= 120 && (
             <div style={{ position: 'absolute', left: 0, right: 0, top: 14, bottom: 16, borderRadius: 26, overflow: 'hidden',
               background: 'radial-gradient(120% 95% at 75% 5%, #E8F7EC 0%, #C7E9D0 45%, #98D2A8 100%)' }}>
-              <CafeArt style={{ position: 'absolute', left: '50%', top: '52%', transform: 'translate(-50%,-50%)', height: '88%', maxWidth: '92%',
-                filter: 'drop-shadow(0 12px 16px rgba(20,70,35,0.22))' }} />
+              <img src="/cafe.webp" alt={L('Duas pessoas a tomar café', 'Dos personas tomando café', 'Two people having coffee')} decoding="async"
+                style={{ position: 'absolute', left: '50%', top: '54%', transform: 'translate(-50%,-50%)', height: '84%', maxWidth: '90%', objectFit: 'contain',
+                  filter: 'drop-shadow(0 12px 16px rgba(20,70,35,0.22))' }} />
             </div>)}
         </div>
 
