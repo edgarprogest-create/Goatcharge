@@ -1037,6 +1037,9 @@ function ScreenRent({ accent, t, lang, setLang, active, flow, loadingFlow, onCar
               style={{ position: 'absolute', left: '50%', top: '50%', transform: 'translate(-50%,-50%)', height: '96%', maxWidth: '96%', objectFit: 'contain',
                 filter: 'drop-shadow(0 12px 16px rgba(20,70,35,0.22))' }} />}
           </div>
+          <div style={{ textAlign: 'center', fontSize: 10.5, color: 'rgba(17,17,17,0.5)', marginTop: 4, letterSpacing: '0.01em' }}>
+            © {new Date().getFullYear()} GOAT Charge · {L('Todos os direitos reservados', 'Todos los derechos reservados', 'All rights reserved')}
+          </div>
         </div>
 
         {/* status */}
