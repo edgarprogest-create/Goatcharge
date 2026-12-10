@@ -556,7 +556,10 @@ function parseCabinetFromURL() {
   }
   // Coming back from a bank / 3-D Secure redirect, Stripe adds these.
   const paid = url.searchParams.get('redirect_status');
-  return { qr, demo: false, paid };
+  // ?demo=1: the website's phone demo. Shows the real rental screens but never
+  // calls the Worker, Stripe or a station, and never touches the saved order.
+  const demo = url.searchParams.get('demo') === '1';
+  return { qr: demo ? null : qr, demo, paid: demo ? null : paid };
 }
 
 const SCREENS = ['scan', 'terms', 'pay', 'success'];
@@ -2892,27 +2895,6 @@ function PlanCard({ active, onClick, accent, label, desc, price, unit, badge }) 
 // ── Brand website (goatcharge.com without a QR code) ─────────────
 // Layout language: white page, big Inter 600 headings, strong filled buttons,
 // alternating black sections, rounded cards, numbered steps with a rule.
-function StationArt({ small }) {
-  // Simple drawing of a 6-slot Goat Space station (no photos needed).
-  const slots = [0, 1, 2];
-  return (
-    <svg viewBox="0 0 260 300" style={{ width: small ? '62%' : '100%', maxWidth: small ? 230 : 300, display: 'block', margin: '0 auto', filter: 'drop-shadow(0 30px 40px rgba(0,0,0,.28))' }} aria-hidden="true">
-      <rect x="40" y="18" width="180" height="270" rx="16" fill="#151515" />
-      <rect x="54" y="32" width="152" height="92" rx="9" fill="#0b0b0b" stroke="#2a2a2a" />
-      <text x="66" y="58" fill="#fff" fontFamily="Montserrat, Inter, sans-serif" fontWeight="800" fontSize="17">GOAT</text>
-      <text x="66" y="72" fill="#fff" fontFamily="Montserrat, Inter, sans-serif" fontWeight="600" fontSize="7.5" letterSpacing="3.2">CHARGE</text>
-      <text x="66" y="96" fill="#2B9A48" fontFamily="Inter, sans-serif" fontWeight="700" fontSize="9">SEM BATERIA?</text>
-      <text x="66" y="108" fill="rgba(255,255,255,.7)" fontFamily="Inter, sans-serif" fontSize="7.5">Lê o QR e leva uma</text>
-      <rect x="160" y="74" width="36" height="36" rx="4" fill="#fff" />
-      <path d="M164 78h10v10h-10zM182 78h10v10h-10zM164 96h10v10h-10zM178 94h4v4h-4zM186 98h6v8h-6zM178 102h4v4h-4z" fill="#111" />
-      {slots.map((r) => [0, 1].map((c) => (
-        <g key={r + '-' + c}>
-          <rect x={58 + c * 76} y={142 + r * 44} width="68" height="32" rx="7" fill="#232323" />
-          <rect x={66 + c * 76} y={154 + r * 44} width="52" height="9" rx="4.5" fill="#e9e9e9" />
-          <circle cx={113 + c * 76} cy={150 + r * 44} r="2.2" fill="#2B9A48" />
-        </g>)))}
-    </svg>);
-}
 
 const BH_CSS = `
     .bh{min-height:100vh;background:#fff;color:#111;font-family:"Montserrat","Inter",system-ui,sans-serif}
@@ -3032,6 +3014,28 @@ const BH_CSS = `
     .bh-deal ul{display:flex;gap:10px;flex-wrap:wrap;list-style:none;margin:12px 0 0;padding:0}
     .bh-deal li{background:#fff;border:1px solid rgba(17,17,17,.1);border-radius:99px;padding:8px 14px;font-size:14px;font-weight:500}
     .bh-plans{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:40px;text-align:left}
+    .bh-quiz{max-width:640px;margin:36px auto 0;text-align:left}
+    .bh-qcard{border:1px solid rgba(17,17,17,.12);border-radius:22px;padding:30px;background:#fff;animation:bhq .35s ease}
+    @keyframes bhq{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+    .bh-qstep{font-size:13px;font-weight:600;color:#2B9A48;text-transform:uppercase;letter-spacing:.06em}
+    .bh-qq{font-size:clamp(22px,2.6vw,28px);font-weight:700;letter-spacing:-.02em;margin:8px 0 20px}
+    .bh-qopts{display:grid;gap:10px}
+    .bh-qopts button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;width:100%;padding:16px 18px;border-radius:14px;border:1.5px solid rgba(17,17,17,.12);background:#fff;cursor:pointer;font:inherit;color:#111;transition:border-color .15s,background .15s}
+    .bh-qopts button:hover{border-color:#2B9A48;background:#F3FAF5}
+    .bh-qopts b{font-size:16px;font-weight:600}
+    .bh-qopts span{font-size:14px;color:rgba(17,17,17,.6)}
+    .bh-qback{background:none;border:0;padding:0;margin-top:16px;font:inherit;font-size:14px;color:rgba(17,17,17,.6);cursor:pointer}
+    .bh-qback:hover{color:#111}
+    .bh-qres{border:2px solid #2B9A48;box-shadow:0 18px 40px rgba(43,154,72,.12)}
+    .bh-qprice{font-size:30px;font-weight:700;letter-spacing:-.03em}
+    .bh-qprice small{display:block;margin-top:2px;font-size:14px;font-weight:500;color:rgba(17,17,17,.55);letter-spacing:0}
+    .bh-qlist{list-style:none;margin:18px 0 0;padding:16px 0 0;border-top:1px solid rgba(17,17,17,.1)}
+    .bh-qlist li{font-size:14.5px;color:rgba(17,17,17,.75);padding:6px 0;display:flex;gap:10px}
+    .bh-qlist li:before{content:"✓";color:#2B9A48;font-weight:700}
+    .bh-qfoot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
+    .bh-qothers{display:grid;gap:8px;margin-top:14px}
+    .bh-qothers a{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 16px;border-radius:12px;background:#F5F5F5;font-size:14.5px}
+    .bh-qothers span{color:rgba(17,17,17,.6)}
     .bh-plan{border:1px solid rgba(17,17,17,.12);border-radius:22px;padding:26px;display:flex;flex-direction:column}
     .bh-plan.hl{border:2px solid #2B9A48;box-shadow:0 18px 40px rgba(43,154,72,.12)}
     .bh-plan ul{list-style:none;margin:18px 0 0;padding:18px 0 0;border-top:1px solid rgba(17,17,17,.1)}
@@ -3079,7 +3083,19 @@ const BH_CSS = `
       .bh-phone img{border-radius:18px}
       .bh-phones .bh-phone:nth-child(2){margin-top:22px}
     }
-    .bh-hero-art{position:relative;display:flex;justify-content:center;align-items:flex-end;gap:0;max-width:560px;margin:0 auto}
+    .bh-hero-art{position:relative;display:flex;justify-content:center;max-width:560px;margin:0 auto}
+    .bh-vis:has(.bh-demo){padding-bottom:160px}
+    @media (max-width:900px){.bh-vis:has(.bh-demo){padding-bottom:64px}}
+    .bh-demo{position:relative;flex:0 0 auto}
+    .bh-demo-scr{position:absolute;inset:0;border-radius:44px;background:#111;padding:10px;box-shadow:0 30px 60px rgba(0,0,0,.22),inset 0 0 0 1.5px #2b2b2b;overflow:hidden}
+    .bh-demo-scr iframe{display:block;border:0;transform-origin:0 0;border-radius:36px;background:#fff}
+    .bh-demo-scr::before{content:"";position:absolute;inset:10px;border-radius:34px;background:linear-gradient(#e7f3ea,#fff);z-index:0}
+    .bh-demo-scr iframe{position:relative;z-index:1}
+    .bh-finger{position:absolute;left:0;top:0;width:44px;height:44px;border-radius:50%;background:rgba(17,17,17,.22);border:2px solid rgba(255,255,255,.9);box-shadow:0 4px 14px rgba(0,0,0,.25);opacity:0;pointer-events:none;z-index:3;transition:transform .7s cubic-bezier(.4,.1,.2,1),opacity .3s}
+    .bh-finger.tap{width:44px;background:rgba(17,17,17,.38);scale:.82}
+    .bh-demo-cap{position:absolute;left:50%;bottom:-38px;transform:translateX(-50%);white-space:nowrap;font-size:13px;color:#3a3a3a;background:rgba(255,255,255,.85);padding:6px 12px;border-radius:99px;transition:opacity .4s}
+    .bh-demo-cap.off{opacity:0}
+    .bh-demo-col{display:flex;justify-content:center;padding-bottom:40px}
     .bh-hero-st{width:300px;flex:0 0 auto}
     .bh-hero-st svg{max-width:300px!important}
     .bh-hero-ph{width:170px!important;max-width:none!important;flex:0 0 auto;margin:0 0 -14px -40px!important;transform:rotate(4deg);position:relative;z-index:2}
@@ -3223,6 +3239,86 @@ function BhFooter({ lang, title, body, cta }) {
 }
 
 // Real app screens + accepted payments (home and franchise pages).
+// Live phone demo for the website: the real rental app in ?demo=1 mode
+// (no Worker, no Stripe, no station). A finger taps through the screens on
+// its own until the visitor touches the phone; then it is theirs to use.
+const DEMO_TAPS = [
+  ['text', ['Como funciona', 'Cómo funciona', 'How it works'], 1600],
+  ['label', ['Seguinte'], 1500],
+  ['label', ['Seguinte'], 1500],
+  ['label', ['Fechar'], 1000],
+  ['text', ['Alugar agora', 'Alquilar ahora', 'Rent now'], 2600],
+  ['text', ['Voltar', 'Volver', 'Back'], 1400],
+];
+function DemoPhone({ lang, width = 300 }) {
+  const L = (pt, es, en) => L3(lang, pt, es, en);
+  const frameRef = React.useRef(null);
+  const fingerRef = React.useRef(null);
+  const [load, setLoad] = React.useState(false);
+  const [hint, setHint] = React.useState(true);
+  const boxRef = React.useRef(null);
+  const scale = (width - 20) / 390;
+  // Only load the app when the phone is about to be seen (it is a full page).
+  React.useEffect(() => {
+    const el = boxRef.current; if (!el) return;
+    if (!('IntersectionObserver' in window)) { setLoad(true); return; }
+    const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { setLoad(true); io.disconnect(); } }, { rootMargin: '300px' });
+    io.observe(el); return () => io.disconnect();
+  }, []);
+  React.useEffect(() => {
+    if (!load) return;
+    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let stop = false, timer = null, i = 0;
+    const frame = frameRef.current, finger = fingerRef.current;
+    const wait = (ms) => new Promise((r) => { timer = setTimeout(r, ms); });
+    const quit = () => { stop = true; clearTimeout(timer); if (finger) finger.style.opacity = 0; setHint(false); };
+    const find = (doc, [how, keys]) => {
+      if (how === 'label') return keys.map((k) => doc.querySelector('[aria-label="' + k + '"]')).find(Boolean);
+      return [...doc.querySelectorAll('button')].find((b) => {
+        const r = b.getBoundingClientRect(); if (!r.width || r.left < 0 || r.left > 390) return false;
+        const tx = b.textContent.trim(); return keys.some((k) => tx.startsWith(k));
+      });
+    };
+    const run = async () => {
+      await wait(1800);
+      while (!stop) {
+        const doc = frame && frame.contentDocument;
+        const step = DEMO_TAPS[i % DEMO_TAPS.length];
+        const el = doc && find(doc, step);
+        if (el) {
+          const r = el.getBoundingClientRect();
+          finger.style.opacity = 1;
+          finger.style.transform = 'translate(' + (10 + (r.left + r.width / 2) * scale - 22) + 'px,' + (10 + (r.top + r.height / 2) * scale - 22) + 'px)';
+          await wait(750); if (stop) break;
+          finger.classList.add('tap'); await wait(180); if (stop) break;
+          el.click(); finger.classList.remove('tap');
+          await wait(step[2]);
+        } else {
+          await wait(800);
+        }
+        i++;
+      }
+    };
+    const onLoad = () => {
+      const w = frame.contentWindow;
+      ['pointerdown', 'touchstart', 'wheel', 'keydown'].forEach((ev) => w.addEventListener(ev, quit, { passive: true }));
+      if (!reduce) run(); else setHint(false);
+    };
+    frame.addEventListener('load', onLoad);
+    return () => { stop = true; clearTimeout(timer); frame && frame.removeEventListener('load', onLoad); };
+  }, [load]);
+  const h = Math.round(844 * scale) + 20;
+  return (
+    <figure className="bh-demo" ref={boxRef} style={{ width, height: h, margin: 0 }}>
+      <div className="bh-demo-scr">
+        {load && <iframe ref={frameRef} src={'/?demo=1&lang=' + lang} title={L('Demonstração da app GOAT Charge', 'Demostración de la app GOAT Charge', 'GOAT Charge app demo')}
+          style={{ width: 390, height: 844, transform: 'scale(' + scale + ')' }} />}
+      </div>
+      <span ref={fingerRef} className="bh-finger" aria-hidden="true" />
+      <figcaption className={'bh-demo-cap' + (hint ? '' : ' off')}>{L('Demonstração: toca no ecrã para experimentar', 'Demostración: toca la pantalla para probar', 'Demo: tap the screen to try it')}</figcaption>
+    </figure>);
+}
+
 function AppShowcase({ lang, tight }) {
   const L = (pt, es, en) => L3(lang, pt, es, en);
   const ico = bhIco, I = BH_I;
@@ -3231,19 +3327,13 @@ function AppShowcase({ lang, tight }) {
         <div className="bh-app">
           <div>
             <h2 className="bh-h2">{L('O que o cliente vê no telemóvel', 'Lo que el cliente ve en el móvil', 'What customers see on their phone')}</h2>
-            <p className="bh-p">{L('Não há app para instalar. O cliente lê o QR na estação, abre esta página, paga e a powerbank sai. Desenhámos estes ecrãs nós mesmos, em português, espanhol e inglês.',
-              'No hay app que instalar. El cliente escanea el QR de la estación, abre esta página, paga y sale la powerbank. Diseñamos estas pantallas nosotros, en portugués, español e inglés.',
-              'There is no app to install. Customers scan the QR on the station, open this page, pay and the powerbank pops out. We designed these screens ourselves, in Portuguese, Spanish and English.')}</p>
+            <p className="bh-p">{L('Não há app para instalar. O cliente lê o QR na estação, abre esta página, paga e a powerbank sai. O telemóvel ao lado é a app real em modo demonstração: experimenta.',
+              'No hay app que instalar. El cliente escanea el QR de la estación, abre esta página, paga y sale la powerbank. El móvil de al lado es la app real en modo demostración: pruébala.',
+              'There is no app to install. Customers scan the QR on the station, open this page, pay and the powerbank pops out. The phone here is the real app in demo mode: try it.')}</p>
             <div style={{ marginTop: 26, fontSize: 14, fontWeight: 600 }}>{L('Pagamentos aceites', 'Pagos aceptados', 'Accepted payments')}</div>
             <div className="bh-pays">{['Apple Pay', 'Google Pay', 'Visa', 'Mastercard', L('Cartões de débito e crédito', 'Tarjetas de débito y crédito', 'Debit and credit cards')].map((x) => <span key={x}>{x}</span>)}</div>
           </div>
-          <div className="bh-phones">
-            {[['/img/app-inicio.webp', L('Início', 'Inicio', 'Home')], ['/img/app-como-funciona.webp', L('Como funciona', 'Cómo funciona', 'How it works')], ['/img/app-planeta.webp', L('Melhor para o planeta', 'Mejor para el planeta', 'Better for the planet')]].map(([src, cap]) => (
-              <figure key={src} className="bh-phone" style={{ margin: 0 }}>
-                <img src={src} alt={L('Ecrã da app GOAT Charge: ', 'Pantalla de la app GOAT Charge: ', 'GOAT Charge app screen: ') + cap} width="540" height="1169" loading="lazy" />
-                <figcaption>{cap}</figcaption>
-              </figure>))}
-          </div>
+          <div className="bh-demo-col"><DemoPhone lang={lang} /></div>
         </div>
       </div></section>);
 }
@@ -3263,6 +3353,74 @@ function FranchiseVis({ lang }) {
         {[L('As máquinas são tuas', 'Las máquinas son tuyas', 'You own the machines'), L('Equipa de IT incluída', 'Equipo de IT incluido', 'IT team included'), L('Toda a Europa', 'Toda Europa', 'All of Europe')].map((x) => (
           <div key={x} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 14, fontWeight: 500 }}>{bhIco(BH_I.check, 16, '#7CE38F')}{x}</div>))}
       </div>
+    </div>);
+}
+
+// Franchise page: a short quiz instead of a table of plans. The answers pick
+// the plan that fits; the other plans stay one click away.
+function PlanQuiz({ lang, plans, onResult }) {
+  const L = (pt, es, en) => L3(lang, pt, es, en);
+  const [a, setA] = React.useState({});
+  const [showAll, setShowAll] = React.useState(false);
+  const Q = [
+    { k: 'goal', q: L('O que procuras?', '¿Qué buscas?', 'What are you looking for?'), o: [
+      ['venue', L('Uma estação no meu espaço', 'Una estación en mi local', 'A station at my venue'), L('Tenho um café, bar, loja ou hotel', 'Tengo una cafetería, bar, tienda u hotel', 'I run a café, bar, shop or hotel')],
+      ['business', L('Um negócio de powerbanks', 'Un negocio de powerbanks', 'A powerbank business'), L('Quero ter estações em vários espaços', 'Quiero tener estaciones en varios locales', 'I want stations in several venues')]] },
+    { k: 'brand', when: (x) => x.goal === 'business', q: L('Com que marca?', '¿Con qué marca?', 'Under which brand?'), o: [
+      ['goat', L('GOAT Charge', 'GOAT Charge', 'GOAT Charge'), L('Uso uma marca que já existe', 'Uso una marca que ya existe', 'I use an existing brand')],
+      ['own', L('A minha marca', 'Mi marca', 'My own brand'), L('Nome, logótipo e cores meus', 'Nombre, logo y colores míos', 'My name, logo and colours')],
+      ['any', L('Ainda não sei', 'Aún no lo sé', 'Not sure yet'), L('Ajudem-me a decidir', 'Ayudadme a decidir', 'Help me decide')]] },
+    { k: 'size', when: (x) => x.goal === 'business', q: L('Quantas estações no primeiro ano?', '¿Cuántas estaciones el primer año?', 'How many stations in the first year?'), o: [
+      ['s', '1 – 5', L('Começar pequeno', 'Empezar pequeño', 'Start small')],
+      ['m', '6 – 20', L('Uma rede na cidade', 'Una red en la ciudad', 'A network in town')],
+      ['l', L('Mais de 20', 'Más de 20', 'More than 20'), L('Várias cidades ou um país', 'Varias ciudades o un país', 'Several cities or a country')]] },
+  ];
+  const open = Q.filter((x) => !x.when || x.when(a));
+  const cur = open.find((x) => !a[x.k]);
+  const done = !cur;
+  const pick = !done ? null : a.goal === 'venue' ? 'venue'
+    : (a.brand === 'own' || (a.brand === 'any' && a.size === 'l')) ? 'brand' : 'franchise';
+  const why = {
+    venue: L('Tens um espaço e queres uma estação: não investes nada. Nós pomos a estação, tratamos da manutenção e recebes uma parte de cada aluguer.', 'Tienes un local y quieres una estación: no inviertes nada. Ponemos la estación, nos ocupamos del mantenimiento y recibes una parte de cada alquiler.', 'You have a venue and want a station: you invest nothing. We place the station, handle maintenance and you get a share of every rental.'),
+    franchise: L('Queres o teu negócio com uma marca que já funciona. Compras as estações, escolhes os espaços e ficas com a maior parte da receita.', 'Quieres tu negocio con una marca que ya funciona. Compras las estaciones, eliges los locales y te quedas con la mayor parte de los ingresos.', 'You want your business under a brand that already works. You buy the stations, choose the venues and keep most of the revenue.'),
+    brand: L('Queres crescer com a tua própria marca. Usas a nossa plataforma, pagamentos e equipa de IT com o teu nome, logótipo e cores.', 'Quieres crecer con tu propia marca. Usas nuestra plataforma, pagos y equipo de IT con tu nombre, logo y colores.', 'You want to grow under your own brand. You use our platform, payments and IT team with your name, logo and colours.'),
+  };
+  React.useEffect(() => { if (onResult) onResult(done ? { pick, a } : null); }, [done, pick]);
+  const step = open.indexOf(cur) + 1;
+  const P = pick && plans[pick];
+  return (
+    <div className="bh-quiz">
+      {!done && (
+        <div className="bh-qcard" key={cur.k}>
+          <div className="bh-qstep">{L('Pergunta', 'Pregunta', 'Question')} {step} / {a.goal === 'venue' ? 1 : (a.goal ? 3 : 3)}</div>
+          <div className="bh-qq">{cur.q}</div>
+          <div className="bh-qopts">
+            {cur.o.map(([v, t, d]) => (
+              <button key={v} type="button" onClick={() => setA({ ...a, [cur.k]: v })}><b>{t}</b><span>{d}</span></button>))}
+          </div>
+          {step > 1 && <button type="button" className="bh-qback" onClick={() => { const prev = open[step - 2].k; const n = { ...a }; delete n[prev]; setA(n); }}>← {L('Voltar', 'Volver', 'Back')}</button>}
+        </div>)}
+      {done && P && (
+        <div className="bh-qcard bh-qres">
+          <div className="bh-qstep">{L('O plano certo para ti', 'El plan adecuado para ti', 'The right plan for you')}</div>
+          <div className="bh-qq" style={{ marginBottom: 4 }}>{P.name}</div>
+          <div className="bh-qprice">{P.price} <small>{P.sub}</small></div>
+          <p className="bh-p" style={{ marginTop: 14 }}>{why[pick]}</p>
+          <ul className="bh-qlist">{P.items.map((x) => <li key={x}>{x}</li>)}</ul>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, marginTop: 24 }}>
+            <a className="bh-b bh-g" href={P.href}>{P.btn} →</a>
+            <a className="bh-b bh-o" href={BH_TEL}>{L('Ligar', 'Llamar', 'Call')} {BH_TEL_TXT}</a>
+          </div>
+          <div className="bh-qfoot">
+            <button type="button" className="bh-qback" onClick={() => { setA({}); setShowAll(false); }}>↺ {L('Repetir o quiz', 'Repetir el test', 'Retake the quiz')}</button>
+            <button type="button" className="bh-qback" onClick={() => setShowAll(!showAll)}>{showAll ? L('Esconder os outros modelos', 'Ocultar los otros modelos', 'Hide the other models') : L('Ver os outros modelos', 'Ver los otros modelos', 'See the other models')}</button>
+          </div>
+          {showAll && (
+            <div className="bh-qothers">
+              {Object.entries(plans).filter(([k]) => k !== pick).map(([k, o]) => (
+                <a key={k} href={o.href}><b>{o.name}</b><span>{o.price} {o.sub}</span></a>))}
+            </div>)}
+        </div>)}
     </div>);
 }
 
@@ -3298,17 +3456,22 @@ function FranchisePage({ lang, setLang }) {
     [L('Lança', 'Lanza', 'Launch'), L('As estações chegam prontas, com o aluguer por QR, os pagamentos e o painel já ativos.', 'Las estaciones llegan listas, con alquiler por QR, pagos y panel ya activos.', 'Stations arrive ready, with QR rental, payments and dashboard already live.')],
     [L('Ganha', 'Gana', 'Earn'), L('Coloca estações em espaços, recebe em cada aluguer e faz crescer a rede ao teu ritmo.', 'Coloca estaciones en locales, cobra cada alquiler y haz crecer la red a tu ritmo.', 'Place stations in venues, earn on every rental and grow the network at your pace.')],
   ];
-  const plans = [
-    [L('Parceiro de espaço', 'Socio de local', 'Venue partner'), L('Sem investimento', 'Sin inversión', 'No investment'), '', L('Pedir estação', 'Pedir estación', 'Request a station'), '/parceiros', false,
-      [L('Receita partilhada em cada aluguer', 'Ingresos compartidos en cada alquiler', 'Revenue share on every rental'), L('Máquina, instalação e manutenção por nossa conta', 'Máquina, instalación y mantenimiento a nuestro cargo', 'Machine, installation and maintenance on us'), L('Assistência 24h/7d', 'Asistencia 24h/7d', '24/7 support')]],
-    [L('Franchisado', 'Franquiciado', 'Franchisee'), L('A partir de 800 €', 'Desde 800 €', 'From €800'), L('por estação', 'por estación', 'per station'), L('Candidata-te aqui', 'Solicítalo aquí', 'Apply here'), BH_APPLY, true,
-      [L('As máquinas são tuas', 'Las máquinas son tuyas', 'You own the machines'), L('Maior percentagem da receita para ti', 'Mayor porcentaje de ingresos para ti', 'Larger share of revenue for you'), L('Equipa de IT incluída sem custos', 'Equipo de IT incluido sin coste', 'IT team included at no cost'), L('Assistência 24h/7d', 'Asistencia 24h/7d', '24/7 support')]],
-    [L('Marca própria', 'Marca propia', 'Own brand'), L('A partir de 1.700 €', 'Desde 1.700 €', 'From €1,700'), L('+ máquinas, a partir de 800 € cada', '+ máquinas, desde 800 € cada una', '+ machines, from €800 each'), L('Fala connosco', 'Habla con nosotros', 'Talk to us'), BH_APPLY, false,
-      [L('O teu nome, logótipo, cores e domínio', 'Tu nombre, logo, colores y dominio', 'Your name, logo, colours and domain'), L('Plataforma, pagamentos e painel de gestão', 'Plataforma, pagos y panel de gestión', 'Platform, payments and dashboard'), L('Equipa de IT e assistência 24h/7d', 'Equipo de IT y asistencia 24h/7d', 'IT team and 24/7 support')]],
-  ];
+  const plans = {
+    venue: { name: L('Parceiro de espaço', 'Socio de local', 'Venue partner'), price: L('Sem investimento', 'Sin inversión', 'No investment'), sub: '', btn: L('Pedir uma estação', 'Pedir una estación', 'Request a station'), href: '/pedir-estacao',
+      items: [L('Recebes uma parte de cada aluguer', 'Recibes una parte de cada alquiler', 'A share of every rental'), L('Máquina, instalação e manutenção por nossa conta', 'Máquina, instalación y mantenimiento a nuestro cargo', 'Machine, installation and maintenance on us'), L('Assistência 24h/7d', 'Asistencia 24h/7d', '24/7 support')] },
+    franchise: { name: L('Franchisado', 'Franquiciado', 'Franchisee'), price: L('A partir de 800 €', 'Desde 800 €', 'From €800'), sub: L('por estação', 'por estación', 'per station'), btn: L('Falar sobre franchising', 'Hablar de la franquicia', 'Talk about a franchise'), href: '#contacto',
+      items: [L('As máquinas são tuas', 'Las máquinas son tuyas', 'You own the machines'), L('Maior percentagem da receita para ti', 'Mayor porcentaje de ingresos para ti', 'Larger share of revenue for you'), L('Equipa de IT incluída sem custos', 'Equipo de IT incluido sin coste', 'IT team included at no cost'), L('Assistência 24h/7d', 'Asistencia 24h/7d', '24/7 support')] },
+    brand: { name: L('Marca própria', 'Marca propia', 'Own brand'), price: L('A partir de 1.700 €', 'Desde 1.700 €', 'From €1,700'), sub: L('+ máquinas, a partir de 800 € cada', '+ máquinas, desde 800 € cada una', '+ machines, from €800 each'), btn: L('Falar sobre marca própria', 'Hablar de marca propia', 'Talk about your own brand'), href: '#contacto',
+      items: [L('O teu nome, logótipo, cores e domínio', 'Tu nombre, logo, colores y dominio', 'Your name, logo, colours and domain'), L('Plataforma, pagamentos e painel de gestão', 'Plataforma, pagos y panel de gestión', 'Platform, payments and dashboard'), L('Equipa de IT e assistência 24h/7d', 'Equipo de IT y asistencia 24h/7d', 'IT team and 24/7 support')] },
+  };
+  const [quiz, setQuiz] = React.useState(null);
+  const quizNote = quiz && quiz.pick !== 'venue' ? [
+    L('Resultado do quiz', 'Resultado del test', 'Quiz result') + ': ' + plans[quiz.pick].name,
+    quiz.a.size ? L('Estações no 1.º ano', 'Estaciones el 1.er año', 'Stations in year 1') + ': ' + ({ s: '1-5', m: '6-20', l: '20+' })[quiz.a.size] : '',
+  ].filter(Boolean).join(' · ') : '';
   const faq = [
     [L('Há custos iniciais?', '¿Hay costes iniciales?', 'Are there upfront costs?'), L('Depende do modelo. Como parceiro de espaço não investes nada. Como franchisado começas a partir de 800 € por estação. Com marca própria, a partir de 1.700 €, mais as máquinas, a partir de 800 € cada.', 'Depende del modelo. Como socio de local no inviertes nada. Como franquiciado empiezas desde 800 € por estación. Con marca propia, desde 1.700 € más las máquinas, desde 800 € cada una.', 'It depends on the model. As a venue partner you invest nothing. As a franchisee you start from €800 per station. With your own brand, from €1,700 plus machines from €800 each.')],
-    [L('Que tipos de parceria existem?', '¿Qué tipos de colaboración hay?', 'What partnership types are there?'), L('Três: Parceiro de espaço, Franchisado e Marca própria. Todos incluem pagamentos automáticos, equipa de IT e assistência 24h/7d.', 'Tres: Socio de local, Franquiciado y Marca propia. Todos incluyen pagos automáticos, equipo de IT y asistencia 24h/7d.', 'Three: Venue partner, Franchisee and Own brand. All include automatic payments, IT team and 24/7 support.')],
+    [L('Que tipos de parceria existem?', '¿Qué tipos de colaboración hay?', 'What partnership types are there?'), L('Três: Parceiro de espaço, Franchisado e Marca própria. Todos incluem pagamentos automáticos, equipa de IT e assistência 24h/7d. Responde ao quiz nesta página para veres qual encaixa em ti.', 'Tres: Socio de local, Franquiciado y Marca propia. Todos incluyen pagos automáticos, equipo de IT y asistencia 24h/7d.', 'Three: Venue partner, Franchisee and Own brand. All include automatic payments, IT team and 24/7 support.')],
     [L('Posso lançar a GOAT Charge na minha cidade ou país?', '¿Puedo lanzar GOAT Charge en mi ciudad o país?', 'Can I launch GOAT Charge in my city or country?'), L('Sim. A GOAT Charge está disponível para toda a Europa. Fala connosco e vemos a tua zona.', 'Sí. GOAT Charge está disponible en toda Europa. Habla con nosotros y vemos tu zona.', 'Yes. GOAT Charge is available across Europe. Talk to us and we will look at your area.')],
     [L('Preciso de saber de tecnologia?', '¿Necesito saber de tecnología?', 'Do I need tech skills?'), L('Não. O software, as atualizações, os pagamentos e a monitorização ficam com a nossa equipa. Tu focas-te em encontrar bons espaços.', 'No. El software, las actualizaciones, los pagos y la monitorización corren a cargo de nuestro equipo. Tú te centras en encontrar buenos locales.', 'No. Software, updates, payments and monitoring are handled by our team. You focus on finding good venues.')],
     [L('Quanto posso ganhar?', '¿Cuánto puedo ganar?', 'How much can I earn?'), L('Depende do número de estações e dos espaços onde as colocas. Fala connosco e fazemos as contas para a tua zona.', 'Depende del número de estaciones y de los locales. Habla con nosotros y hacemos los números para tu zona.', 'It depends on how many stations you have and where. Talk to us and we will run the numbers for your area.')],
@@ -3391,22 +3554,10 @@ function FranchisePage({ lang, setLang }) {
         <div style={{ marginTop: 36 }}><a className="bh-b bh-g" href={BH_APPLY}>{L('Candidata-te aqui', 'Solicítalo aquí', 'Apply here')}</a></div>
       </div></section>
 
-      <section className="bh-sec" style={{ textAlign: 'center' }}><div className="bh-w">
-        <h2 className="bh-h2">{L('Escolhe o teu caminho', 'Elige tu camino', 'Choose your path')}</h2>
-        <p className="bh-p" style={{ maxWidth: 520, margin: '16px auto 0' }}>{L('Três modelos, uma plataforma. Incluído em todos: pagamentos automáticos, equipa de IT, assistência 24h/7d e toda a Europa.', 'Tres modelos, una plataforma. Incluido en todos: pagos automáticos, equipo de IT, asistencia 24h/7d y toda Europa.', 'Three models, one platform. Included in all: automatic payments, IT team, 24/7 support and all of Europe.')}</p>
-        <div className="bh-plans">
-          {plans.map(([n, price, sub, btn, href, hl, items]) => (
-            <div key={n} className={'bh-plan' + (hl ? ' hl' : '')}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-                <div style={{ fontSize: 15, fontWeight: 600 }}>{n}</div>
-                {hl && <span className="bh-pill" style={{ background: '#2B9A48' }}>Franchising</span>}
-              </div>
-              <div style={{ fontSize: 28, fontWeight: 600, letterSpacing: '-.03em', marginTop: 8 }}>{price}</div>
-              <div style={{ fontSize: 13.5, color: 'rgba(17,17,17,.55)', minHeight: 20, marginTop: 2 }}>{sub}</div>
-              <a className={'bh-b ' + (hl ? 'bh-g' : 'bh-o')} href={href} style={{ marginTop: 18, width: '100%' }}>{btn}</a>
-              <ul>{items.map((x) => <li key={x}>{x}</li>)}</ul>
-            </div>))}
-        </div>
+      <section className="bh-sec" id="plano" style={{ textAlign: 'center' }}><div className="bh-w">
+        <h2 className="bh-h2">{L('Qual é o plano certo para ti?', '¿Cuál es el plan adecuado para ti?', 'Which plan is right for you?')}</h2>
+        <p className="bh-p" style={{ maxWidth: 520, margin: '16px auto 0' }}>{L('Responde a três perguntas e mostramos-te o modelo que encaixa no que procuras.', 'Responde a tres preguntas y te mostramos el modelo que encaja con lo que buscas.', 'Answer three questions and we show you the model that fits.')}</p>
+        <PlanQuiz lang={lang} plans={plans} onResult={setQuiz} />
       </div></section>
 
       <section className="bh-sec bh-soft" id="contacto"><div className="bh-w">
@@ -3415,7 +3566,7 @@ function FranchisePage({ lang, setLang }) {
             <h2 className="bh-h2">{L('Fala connosco sobre franchising', 'Habla con nosotros sobre la franquicia', 'Talk to us about a franchise')}</h2>
             <p className="bh-p">{L('Diz-nos a tua cidade e quantas estações tens em mente. Ligamos-te no mesmo dia útil com valores e próximos passos.', 'Dinos tu ciudad y cuántas estaciones tienes en mente. Te llamamos el mismo día laborable con precios y próximos pasos.', 'Tell us your city and how many stations you have in mind. We call you the same working day with numbers and next steps.')}</p>
           </div>
-          <LeadForm lang={lang} type="franchising" />
+          <LeadForm lang={lang} type="franchising" note={quizNote} />
         </div>
       </div></section>
 
@@ -3521,9 +3672,10 @@ function bhLeadErr(lang, code) {
 }
 
 // Contact form → Worker /lead (saved + emailed). Falls back to phone/email.
-function LeadForm({ lang, type = 'espaco', business }) {
+function LeadForm({ lang, type = 'espaco', business, note }) {
   const L = (pt, es, en) => L3(lang, pt, es, en);
-  const [f, setF] = React.useState({ type, name: '', business: business || '', city: '', phone: '', email: '', message: '', website: '' });
+  const [f, setF] = React.useState({ type, name: '', business: business || '', city: '', phone: '', email: '', message: note || '', website: '' });
+  React.useEffect(() => { if (note) setF((x) => ({ ...x, message: note })); }, [note]);
   const [st, setSt] = React.useState({ state: 'idle', err: null });
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
   const submit = async (e) => {
@@ -3850,12 +4002,7 @@ function BrandHome({ lang, setLang }) {
 
       <section className="bh-w">
         <div className="bh-vis">
-          <div className="bh-hero-art">
-            <div className="bh-hero-st"><StationArt /></div>
-            <figure className="bh-phone bh-hero-ph" style={{ margin: 0 }}>
-              <img src="/img/app-inicio.webp" alt={L('A app GOAT Charge no telemóvel', 'La app GOAT Charge en el móvil', 'The GOAT Charge app on a phone')} width="540" height="1169" />
-            </figure>
-          </div>
+          <div className="bh-hero-art"><DemoPhone lang={lang} width={290} /></div>
         </div>
         <div className="bh-stats s4">
           {stats.map(([k, v, d]) => <div key={k}><div className="bh-st-k">{k}</div><div className="bh-st-v">{v}</div><div className="bh-st-d">{d}</div></div>)}
@@ -3886,7 +4033,6 @@ function BrandHome({ lang, setLang }) {
         </div>
       </div></section>
 
-      <AppShowcase lang={lang} tight />
 
       <section className="bh-dark bh-sec" id="espacos"><div className="bh-w">
         <div className="bh-split" style={{ alignItems: 'start' }}>
@@ -3911,16 +4057,15 @@ function BrandHome({ lang, setLang }) {
       </div></section>
 
       <section className="bh-sec"><div className="bh-w">
-        <div className="bh-split">
-          <div className="bh-st-card"><StationArt /></div>
+        <div className="bh-split" style={{ alignItems: 'start' }}>
           <div>
             <h2 className="bh-h2">{L('A estação', 'La estación', 'The station')}</h2>
             <p className="bh-p">{L('Liga-se a uma tomada normal e ocupa pouco espaço no balcão.', 'Se enchufa a una toma normal y ocupa poco espacio en la barra.', 'Plugs into a normal socket and takes little counter space.')}</p>
-            <dl className="bh-specs">
-              {specs.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
-            </dl>
             <div style={{ marginTop: 26 }}><a className="bh-b bh-g" href="/pedir-estacao">{L('Pedir uma estação', 'Pedir una estación', 'Request a station')} →</a></div>
           </div>
+          <dl className="bh-specs" style={{ marginTop: 8 }}>
+            {specs.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
+          </dl>
         </div>
       </div></section>
 
@@ -3942,7 +4087,7 @@ function App() {
   // Local state (no Tweaks, no persistence)
   const accent = '#161616';   // v3: monochrome, black buttons; green only for small status badges
   const [lang, setLang] = React.useState(
-    (() => { const n = (navigator.language || 'pt').toLowerCase(); return n.startsWith('pt') ? 'pt' : n.startsWith('es') ? 'es' : 'en'; })()
+    (() => { const q = new URLSearchParams(location.search).get('lang'); if (['pt', 'es', 'en'].includes(q)) return q; const n = (navigator.language || 'pt').toLowerCase(); return n.startsWith('pt') ? 'pt' : n.startsWith('es') ? 'es' : 'en'; })()
   );
   const t = STRINGS[lang];
 
@@ -3950,8 +4095,8 @@ function App() {
   const [route] = React.useState(() => parseCabinetFromURL());
   const cabinet = route.qr ? MY_CABINETS[route.qr] : null;
   const validQR = !!cabinet;
-  // Production: every rental needs a real station QR.
-  const demoMode = false;
+  // Production: every rental needs a real station QR. Demo: website phone only.
+  const demoMode = !!route.demo;
   // No QR screen: use the scanned station, else the last one used on this phone, else the first station.
   const payQR = React.useMemo(() => {
     let saved = null;
@@ -3988,6 +4133,7 @@ function App() {
 
   // Paid order stored on this phone (restored after reload / bank redirect).
   const [order, setOrder] = React.useState(() => {
+    if (demoMode) return null;
     const o = loadOrder();
     if (!o) return null;
     if (route.paid && route.paid !== 'succeeded') { clearOrder(); return null; }
@@ -3995,7 +4141,7 @@ function App() {
     return o.paid ? o : null;
   });
   // goatcharge.com with no QR and no rental on this phone shows the brand website.
-  const isHome = !route.qr && !order && !route.paid;
+  const isHome = !demoMode && !route.qr && !order && !route.paid;
   const [rental, setRental] = React.useState(null);
   const restoredRef = React.useRef(!!order && !route.paid);
 
@@ -4094,7 +4240,7 @@ function App() {
   const [walletFlow, setWalletFlow] = React.useState(null);
   const [loadingFlow, setLoadingFlow] = React.useState(false);
   React.useEffect(() => {
-    if (!isHome && step === 1 && !prefetchRef.current && !walletFlow) {
+    if (!isHome && !demoMode && step === 1 && !prefetchRef.current && !walletFlow) {
       setLoadingFlow(true);
       try { if (typeof window.Stripe === 'function' && !window.__goatStripe) window.__goatStripe = window.Stripe(STRIPE_PUBLISHABLE_KEY); } catch (e) {}
       prefetchRef.current = startCheckout().catch(() => null);
@@ -4110,7 +4256,9 @@ function App() {
     }
   }, [step]);
 
+  const [demoNote, setDemoNote] = React.useState(false);
   const goPay = async () => {
+    if (demoMode) { setDemoNote(true); return; }   // demo: never pays
     setPaying(true);
     setStripeError(null);
     try {
@@ -4156,7 +4304,7 @@ function App() {
     goto(6);
   };
   const restart = () => {
-    clearOrder(); setOrder(null); setRental(null); restoredRef.current = false;
+    if (!demoMode) clearOrder(); setOrder(null); setRental(null); restoredRef.current = false;
     prefetchRef.current = null; setWalletFlow(null);
     setAgreed(false); setPaying(false);
     setSessionStartMs(null); setSessionEndMs(null);
@@ -4225,6 +4373,14 @@ function App() {
                   onCancel={onStripeCancel}
                 />
               )}
+              {demoNote && (
+                <div role="dialog" onClick={() => setDemoNote(false)} style={{ position: 'absolute', inset: 0, zIndex: 30, background: 'rgba(17,17,17,0.35)', display: 'flex', alignItems: 'flex-end' }}>
+                  <div style={{ background: '#fff', width: '100%', borderRadius: '22px 22px 0 0', padding: '26px 22px 30px', fontFamily: '"Inter", system-ui, sans-serif' }}>
+                    <div style={{ fontSize: 19, fontWeight: 700, color: '#111' }}>{lang === 'en' ? 'This is a demo' : lang === 'es' ? 'Esto es una demostración' : 'Isto é uma demonstração'}</div>
+                    <div style={{ fontSize: 14.5, color: '#555', marginTop: 8, lineHeight: 1.5 }}>{lang === 'en' ? 'Nothing is charged here. To rent a powerbank, scan the QR on a GOAT Charge station.' : lang === 'es' ? 'Aquí no se cobra nada. Para alquilar una powerbank, escanea el QR de una estación GOAT Charge.' : 'Aqui não é cobrado nada. Para alugar uma powerbank, lê o QR numa estação GOAT Charge.'}</div>
+                    <button onClick={() => setDemoNote(false)} style={{ marginTop: 18, width: '100%', height: 50, borderRadius: 14, border: 0, background: '#111', color: '#fff', fontSize: 15, fontWeight: 600, cursor: 'pointer' }}>OK</button>
+                  </div>
+                </div>)}
               {stripeError && !stripeFlow && (
                 <StripeErrorBanner
                   message={stripeError}
