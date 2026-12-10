@@ -3432,7 +3432,7 @@ function FranchisePage({ lang, setLang }) {
   const ico = bhIco, I = BH_I;
   const stats = [
     [L('Investimento', 'Inversión', 'Investment'), eur(800), L('por estação, para começar', 'por estación, para empezar', 'per station to start')],
-    [L('Fundada', 'Fundada', 'Founded'), '2024', L('em Portugal', 'en Portugal', 'in Portugal')],
+    [L('Técnicos', 'Técnicos', 'Technicians'), '18', L('distritos do continente, todos com técnicos', 'distritos del continente, todos con técnicos', 'mainland districts, all covered')],
     [L('Tecnologia', 'Tecnología', 'Technology'), '120+', L('países com a nossa plataforma', 'países con nuestra plataforma', 'countries on our platform')],
     [L('Parceiros', 'Socios', 'Partners'), '500+', L('parceiros em todo o mundo', 'socios en todo el mundo', 'partners worldwide')],
   ];
@@ -3440,7 +3440,7 @@ function FranchisePage({ lang, setLang }) {
     [I.globe, L('Plataforma', 'Plataforma', 'Platform'), L('Testada em mais de 120 países', 'Probada en más de 120 países', 'Proven in 120+ countries'), L('A tecnologia das nossas estações já funciona em mais de 120 países. Aluguer por QR sem app, pagamentos com Google Pay, Apple Pay e cartão, e painel de gestão.', 'La tecnología de nuestras estaciones ya funciona en más de 120 países. Alquiler por QR sin app, pagos con Google Pay, Apple Pay y tarjeta, y panel de gestión.', 'Our station technology already runs in 120+ countries. QR rental with no app, Google Pay, Apple Pay and card payments, and a management dashboard.')],
     [I.case, L('Propriedade', 'Propiedad', 'Ownership'), L('As máquinas são tuas', 'Las máquinas son tuyas', 'The machines are yours'), L('Investes nas estações, colocas onde quiseres e ficas com a maior percentagem da receita.', 'Inviertes en las estaciones, las colocas donde quieras y te quedas con el mayor porcentaje de los ingresos.', 'You invest in the stations, place them where you want and keep the larger share of revenue.')],
     [I.sliders, L('Simplicidade', 'Simplicidad', 'Simplicity'), L('Sem código, sem complicações', 'Sin código, sin complicaciones', 'No code, no hassle'), L('Software, atualizações e monitorização ficam com a nossa equipa de IT, sem custos.', 'Software, actualizaciones y monitorización corren a cargo de nuestro equipo de IT, sin coste.', 'Software, updates and monitoring are handled by our IT team at no cost.')],
-    [I.people, L('Suporte', 'Soporte', 'Support'), L('Não estás sozinho', 'No estás solo', 'You are not alone'), L('Assistência 24h/7d e uma equipa portuguesa que fala contigo no próprio dia.', 'Asistencia 24h/7d y un equipo que te responde el mismo día.', '24/7 support and a team that gets back to you the same day.')],
+    [I.people, L('Suporte', 'Soporte', 'Support'), L('Não estás sozinho', 'No estás solo', 'You are not alone'), L('Assistência 24h/7d, uma equipa portuguesa que fala contigo no próprio dia e técnicos parceiros em todos os distritos de Portugal continental.', 'Asistencia 24h/7d, un equipo que te responde el mismo día y técnicos asociados en todos los distritos de Portugal continental.', '24/7 support, a team that gets back to you the same day and partner technicians in every district of mainland Portugal.')],
   ];
   const provide = [
     L('Estações prontas a usar', 'Estaciones listas para usar', 'Ready-to-use stations'),
@@ -3449,6 +3449,7 @@ function FranchisePage({ lang, setLang }) {
     L('Pagamentos automáticos via Stripe', 'Pagos automáticos con Stripe', 'Automatic payments via Stripe'),
     L('Equipa de IT e monitorização', 'Equipo de IT y monitorización', 'IT team and monitoring'),
     L('Assistência 24h/7d', 'Asistencia 24h/7d', '24/7 support'),
+    L('Técnicos parceiros em todos os distritos', 'Técnicos asociados en todos los distritos', 'Partner technicians in every district'),
   ];
   const steps = [
     [L('Candidata-te', 'Solicítalo', 'Apply'), L('Fala-nos de ti e da tua zona. Respondemos no próprio dia para perceber se há encaixe.', 'Cuéntanos de ti y de tu zona. Respondemos el mismo día.', 'Tell us about you and your area. We reply the same day.')],
@@ -3734,7 +3735,7 @@ function venueFaq(lang) {
     [L('De que preciso no espaço?', '¿Qué necesito en el local?', 'What do I need at the venue?'), L('De uma tomada e de um sítio visível, como o balcão ou a entrada.', 'Un enchufe y un sitio visible, como la barra o la entrada.', 'A socket and a visible spot, like the counter or entrance.')],
     [L('Como paga o cliente?', '¿Cómo paga el cliente?', 'How do customers pay?'), L('Com Apple Pay, Google Pay ou cartão, sem instalar nenhuma app. Lê o QR da estação e a powerbank sai.', 'Con Apple Pay, Google Pay o tarjeta, sin instalar ninguna app. Escanea el QR de la estación y sale la powerbank.', 'With Apple Pay, Google Pay or card, no app needed. They scan the station QR and the powerbank pops out.')],
     [L('Como vejo os meus ganhos?', '¿Cómo veo mis ganancias?', 'How do I see my earnings?'), L('Num painel online com os alugueres e o valor acumulado. Pedes o pagamento quando quiseres.', 'En un panel online con los alquileres y el importe acumulado. Pides el pago cuando quieras.', 'In an online dashboard with rentals and your balance. Request payout whenever you like.')],
-    [L('Em que zonas estão?', '¿En qué zonas estáis?', 'Where do you operate?'), L('Começámos no Porto. Para outras cidades, fala connosco e vemos a tua zona.', 'Empezamos en Oporto. Para otras ciudades, habla con nosotros y miramos tu zona.', 'We started in Porto. For other cities, talk to us and we will look at your area.')],
+    [L('Em que zonas estão?', '¿En qué zonas estáis?', 'Where do you operate?'), L('Em todo o continente. Começámos no Porto e temos técnicos parceiros em todos os distritos de Portugal continental, que instalam e dão assistência às estações.', 'En todo el continente. Empezamos en Oporto y tenemos técnicos asociados en todos los distritos de Portugal continental, que instalan y dan asistencia a las estaciones.', 'All of mainland Portugal. We started in Porto and have partner technicians in every district of mainland Portugal who install and service the stations.')],
   ];
 }
 
@@ -3949,7 +3950,7 @@ function BrandHome({ lang, setLang }) {
     [L('Fundada', 'Fundada', 'Founded'), '2024', L('no Porto, Portugal', 'en Oporto, Portugal', 'in Porto, Portugal')],
     [L('Tecnologia', 'Tecnología', 'Technology'), '120+', L('países com as nossas estações', 'países con nuestras estaciones', 'countries with our stations')],
     [L('Rede', 'Red', 'Network'), '500+', L('parceiros em todo o mundo', 'socios en todo el mundo', 'partners worldwide')],
-    [L('Assistência', 'Asistencia', 'Support'), '24/7', L('para clientes e espaços', 'para clientes y locales', 'for customers and venues')],
+    [L('Técnicos', 'Técnicos', 'Technicians'), '18', L('distritos do continente, todos com técnicos', 'distritos del continente, todos con técnicos', 'mainland districts, all covered')],
   ];
   const steps = [
     [L('Lê o QR', 'Escanea', 'Scan'), L('Aponta a câmara ao QR code da estação.', 'Apunta la cámara al código QR de la estación.', 'Point your camera at the station QR code.')],
@@ -3959,7 +3960,7 @@ function BrandHome({ lang, setLang }) {
   ];
   const venueFeats = [
     [L('Os clientes ficam mais tempo', 'Los clientes se quedan más', 'Guests stay longer'), L('Quem está com pouca bateria não tem de ir embora.', 'Quien tiene poca batería no tiene que irse.', 'Nobody with a low battery has to leave.')],
-    [L('Não tens trabalho', 'No te da trabajo', 'No work for you'), L('A estação liga-se a uma tomada. Os pagamentos e as avarias são connosco.', 'La estación se enchufa a la corriente. Los pagos y las averías son cosa nuestra.', 'The station plugs into a socket. Payments and repairs are on us.')],
+    [L('Não tens trabalho', 'No te da trabajo', 'No work for you'), L('A estação liga-se a uma tomada. Os pagamentos e as avarias são connosco, com técnicos parceiros em todos os distritos de Portugal continental.', 'La estación se enchufa a la corriente. Los pagos y las averías son cosa nuestra, con técnicos asociados en todos los distritos de Portugal continental.', 'The station plugs into a socket. Payments and repairs are on us, with partner technicians in every district of mainland Portugal.')],
     [L('Ganhas em cada aluguer', 'Ganas en cada alquiler', 'You earn on every rental'), L('Vês os alugueres e os ganhos no teu painel.', 'Ves los alquileres y las ganancias en tu panel.', 'See rentals and earnings in your dashboard.')],
   ];
   const solutions = [
