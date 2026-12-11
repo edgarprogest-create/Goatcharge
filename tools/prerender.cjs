@@ -37,7 +37,7 @@ const PAGES = [
   {
     route: '/', file: 'index.html', url: SITE + '/',
     title: 'Aluguer de powerbanks e powerbank sharing em Portugal | GOAT Charge',
-    desc: 'Aluga uma powerbank em cafés, bares e outros espaços: lê o QR, paga com Apple Pay, Google Pay ou cartão. Tens um espaço? Pede uma estação grátis.',
+    desc: 'Aluga uma powerbank em cafés, bares e outros espaços: lê o QR, paga com Apple Pay, Google Pay ou cartão. Tens um espaço? Pede uma estação grátis. Técnicos parceiros em todos os distritos de Portugal continental.',
   },
   {
     route: '/franchising', file: 'franchising.html', url: SITE + '/franchising',
