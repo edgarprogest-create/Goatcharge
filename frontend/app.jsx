@@ -3722,8 +3722,8 @@ const SOLUTION_PAGES = {
 const SOLUTION_IMG = {
   cafes: { src: '/img/setor-cafes.webp', w: 612, h: 408 },
   restaurantes: { src: '/img/setor-restaurantes.webp', w: 612, h: 408 },
-  ginasios: { src: '/img/setor-ginasios.webp', w: 493, h: 740, credit: 'Freepik' },
-  hoteis: { src: '/img/setor-hoteis.webp', w: 740, h: 390, credit: 'Freepik' },
+  ginasios: { src: '/img/setor-ginasios.webp', w: 493, h: 740 },
+  hoteis: { src: '/img/setor-hoteis.webp', w: 740, h: 390 },
 };
 function SectorPhoto({ slug, lang, className, eager }) {
   const im = SOLUTION_IMG[slug]; if (!im) return null;
