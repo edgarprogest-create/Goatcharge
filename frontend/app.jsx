@@ -2957,6 +2957,17 @@ const BH_CSS = `
     .bh-sn i{flex:1;height:1px;background:rgba(17,17,17,.15)}
     .bh-grid6{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:40px}
     .bh-grid6 .bh-card{min-height:230px}
+    .bh-start{padding:30px 0}
+    .bh-start-in{display:grid;grid-template-columns:auto 1fr;gap:56px;align-items:center;background:#2B9A48;color:#fff;border-radius:28px;padding:56px 60px}
+    .bh-start-n{font-size:clamp(64px,9vw,124px);font-weight:800;letter-spacing:-.04em;line-height:.95;white-space:nowrap}
+    .bh-start-n small{display:block;font-size:18px;font-weight:600;letter-spacing:0;opacity:.85;margin-bottom:6px}
+    .bh-start-e{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;opacity:.85}
+    .bh-start-h{font-size:clamp(28px,3.4vw,42px);font-weight:700;letter-spacing:-.02em;line-height:1.1;margin:10px 0 0}
+    .bh-start-p{font-size:17px;line-height:1.55;margin:16px 0 0;opacity:.92;max-width:600px}
+    .bh-start-l{list-style:none;padding:0;margin:20px 0 0;display:flex;flex-wrap:wrap;gap:8px}
+    .bh-start-l li{background:rgba(255,255,255,.16);border-radius:999px;padding:7px 14px;font-size:14px;font-weight:500}
+    .bh-start-b{background:#fff;color:#14532d!important;margin-top:26px;font-weight:600}.bh-start-b:hover{background:#eef7f0}
+    @media (max-width:820px){.bh-start-in{grid-template-columns:1fr;gap:18px;padding:36px 24px;border-radius:22px}.bh-start-p{font-size:16px}}
     .bh-cta{text-align:center;padding:110px 0 90px}
     .bh-foot{display:grid;grid-template-columns:1.6fr repeat(3,1fr);gap:30px;padding:30px 0 50px;font-size:14px}
     .bh-foot h4{font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:rgba(255,255,255,.45);font-weight:600;margin:0 0 14px}
@@ -3520,6 +3531,8 @@ function FranchisePage({ lang, setLang }) {
         </div>
       </section>
 
+      <StartBanner lang={lang} onFranchise />
+
       <AppShowcase lang={lang} />
 
       <section className="bh-sec" style={{ textAlign: 'center' }}><div className="bh-w">
@@ -3979,6 +3992,23 @@ function SharingPage({ lang, setLang }) {
     </div>);
 }
 
+function StartBanner({ lang, onFranchise }) {
+  const L = (pt, es, en) => lang === 'es' ? es : lang === 'en' ? en : pt;
+  const pts = [L('Começas com uma estação', 'Empiezas con una estación', 'Start with one station'), L('Cresces ao teu ritmo', 'Creces a tu ritmo', 'Grow at your own pace'), L('Técnicos em todo o continente', 'Técnicos en todo el continente', 'Technicians across the mainland')];
+  return (
+    <section className="bh-start"><div className="bh-w"><div className="bh-start-in">
+      <div className="bh-start-n"><small>{L('a partir de', 'desde', 'from')}</small>{lang !== 'en' ? '800 €' : '€800'}</div>
+      <div>
+        <div className="bh-start-e">{L('Para pequenos empreendedores', 'Para pequeños emprendedores', 'For small entrepreneurs')}</div>
+        <h2 className="bh-start-h">{L('Começa um negócio escalável a partir de 800 €', 'Empieza un negocio escalable desde 800 €', 'Start a scalable business from €800')}</h2>
+        <p className="bh-start-p">{L('A GOAT Charge foi pensada para quem quer começar pequeno: compras a primeira estação, colocas num espaço e acrescentas estações quando quiseres. Nós damos a tecnologia, a app de pagamento e o apoio técnico.', 'GOAT Charge está pensada para quien quiere empezar en pequeño: compras la primera estación, la colocas en un local y añades estaciones cuando quieras. Nosotros ponemos la tecnología, la app de pago y el soporte técnico.', 'GOAT Charge is built for people who want to start small: buy your first station, place it at a venue and add stations whenever you want. We provide the technology, the payment app and technical support.')}</p>
+        <ul className="bh-start-l">{pts.map((t) => <li key={t}>{t}</li>)}</ul>
+        <a className="bh-b bh-start-b" href={onFranchise ? '#plano' : '/franchising'}>{onFranchise ? L('Descobre o teu plano', 'Descubre tu plan', 'Find your plan') : L('Saber mais sobre franchising', 'Saber más sobre la franquicia', 'Learn about franchising')} →</a>
+      </div>
+    </div></div></section>
+  );
+}
+
 function BrandHome({ lang, setLang }) {
   const L = (pt, es, en) => L3(lang, pt, es, en);
   React.useEffect(() => { document.title = L('GOAT Charge · Aluguer de powerbanks em Portugal', 'GOAT Charge · Alquiler de powerbanks en Portugal', 'GOAT Charge · Powerbank rental in Portugal'); }, [lang]);
@@ -4085,6 +4115,8 @@ function BrandHome({ lang, setLang }) {
             [L('Pagas como já pagas', 'Pagas como ya pagas', 'Pay the way you already do'), L('Apple Pay, Google Pay e cartões Visa e Mastercard, de débito ou crédito.', 'Apple Pay, Google Pay y tarjetas Visa y Mastercard, de débito o crédito.', 'Apple Pay, Google Pay and Visa and Mastercard debit or credit cards.')]].map(([t, x]) => <div key={t}><div className="bh-ft">{t}</div><div className="bh-fd">{x}</div></div>)}
         </div>
       </div></section>
+
+      <StartBanner lang={lang} />
 
       <section className="bh-dark bh-sec" id="espacos"><div className="bh-w">
         <div className="bh-split" style={{ alignItems: 'start' }}>
