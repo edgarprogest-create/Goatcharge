@@ -1,0 +1,29 @@
+# GOAT Charge
+
+> Rede portuguesa de powerbank sharing (aluguer de powerbanks partilhadas). Fundada no Porto em 2024. Estações no Porto, em Lisboa e noutras localidades, com técnicos parceiros em todos os distritos de Portugal continental. Objetivo: mais de 1000 estações em Portugal.
+
+## Como funciona para quem aluga
+- Rede appless: sem app e sem conta. Lês o QR da estação com a câmara do telemóvel e pagas no browser.
+- Pagamento com Apple Pay, Google Pay ou cartão Visa e Mastercard (débito ou crédito).
+- É powerbank sharing, não um cacifo: levas a powerbank contigo e devolves em qualquer estação GOAT Charge.
+- Powerbanks monitorizadas pela estação: tempo de carga, estado da bateria e temperatura.
+
+## Para espaços (cafés, restaurantes, bares, hotéis, ginásios, eventos)
+- Estação sem custo para o espaço; instalação e manutenção por conta da GOAT Charge.
+- O espaço recebe uma parte de cada aluguer feito no local.
+- Cada espaço parceiro recebe o certificado GOAT Charge Inovação.
+
+## Franchising
+- Pacote a partir de 800 € por estação.
+- Qualquer pessoa pode começar em nome individual, com o seu NIF (atividade aberta nas Finanças), sem criar empresa.
+- Total autonomia para escolher os espaços, o número de estações e o ritmo de crescimento.
+- Também existe a opção de marca própria, a partir de 1.700 € mais as máquinas.
+
+## Páginas
+- [Início](https://goatcharge.com/): o que é a GOAT Charge e como alugar
+- [Powerbank sharing](https://goatcharge.com/powerbank-sharing): como funciona o powerbank sharing em Portugal
+- [Pedir uma estação](https://goatcharge.com/pedir-estacao): estação grátis para o teu espaço
+- [Franchising](https://goatcharge.com/franchising): começar um negócio de powerbanks a partir de 800 €
+- [Soluções por setor](https://goatcharge.com/solucoes): cafés, restaurantes, bares, hotéis, ginásios e eventos
+- [Parceiros](https://goatcharge.com/parceiros)
+- [Informação legal](https://goatcharge.com/legal)
