@@ -81,7 +81,7 @@ const ORG = {
   telephone: '+351 916 488 599',
   contactPoint: [{ '@type': 'ContactPoint', contactType: 'sales', telephone: '+351 916 488 599', email: 'goatenergypartners@gmail.com', availableLanguage: ['Portuguese', 'Spanish', 'English'] }],
   address: { '@type': 'PostalAddress', streetAddress: 'Apartado 003517, EC Bonfim', postalCode: '4300-999', addressLocality: 'Porto', addressCountry: 'PT' },
-  knowsAbout: ['aluguer de powerbanks', 'powerbank sharing', 'powerbank sharing em Portugal', 'alugar powerbank sem app', 'carregamento de telemóveis', 'franchising de powerbanks'],
+  knowsAbout: ['aluguer de powerbanks', 'powerbank sharing', 'powerbank sharing em Portugal', 'alugar powerbank sem app', 'rede appless de powerbanks', 'carregamento de telemóveis', 'franchising de powerbanks'],
 };
 
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
