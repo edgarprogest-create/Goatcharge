@@ -73,15 +73,15 @@ const ORG = {
   url: SITE + '/',
   logo: SITE + '/og.png',
   image: SITE + '/og.png',
-  description: 'Rede portuguesa de powerbank sharing com estações físicas em Portugal: aluguer de powerbanks sem app e sem conta, pagamento com Apple Pay, Google Pay ou cartão e devolução em qualquer estação. Técnicos parceiros em todos os distritos de Portugal continental. Fundada no Porto em 2024.',
+  description: 'Rede portuguesa de powerbank sharing com estações no Porto, em Lisboa e noutras localidades: aluguer de powerbanks sem app e sem conta, pagamento com Apple Pay, Google Pay ou cartão e devolução em qualquer estação. Técnicos parceiros em todos os distritos de Portugal continental. Fundada no Porto em 2024.',
   foundingDate: '2024',
   foundingLocation: { '@type': 'Place', name: 'Portugal' },
-  areaServed: [{ '@type': 'Country', name: 'Portugal' }, 'Europe'],
+  areaServed: [{ '@type': 'Country', name: 'Portugal' }, { '@type': 'City', name: 'Porto' }, { '@type': 'City', name: 'Lisboa' }, 'Europe'],
   email: 'goatenergypartners@gmail.com',
   telephone: '+351 916 488 599',
   contactPoint: [{ '@type': 'ContactPoint', contactType: 'sales', telephone: '+351 916 488 599', email: 'goatenergypartners@gmail.com', availableLanguage: ['Portuguese', 'Spanish', 'English'] }],
   address: { '@type': 'PostalAddress', streetAddress: 'Apartado 003517, EC Bonfim', postalCode: '4300-999', addressLocality: 'Porto', addressCountry: 'PT' },
-  knowsAbout: ['aluguer de powerbanks', 'powerbank sharing', 'powerbank sharing em Portugal', 'alugar powerbank sem app', 'rede appless de powerbanks', 'carregamento de telemóveis', 'franchising de powerbanks'],
+  knowsAbout: ['aluguer de powerbanks', 'powerbank sharing', 'powerbank sharing em Portugal', 'powerbank sharing no Porto', 'powerbank sharing em Lisboa', 'alugar powerbank sem app', 'rede appless de powerbanks', 'carregamento de telemóveis', 'franchising de powerbanks'],
 };
 
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
