@@ -3109,6 +3109,8 @@ const BH_CSS = `
     .bh-path>div{position:relative;z-index:2}
     .bh-path.p1{background:radial-gradient(120% 90% at 60% 10%,#dff3e4 0%,#a9d9b6 55%,#5fae76 100%)}
     .bh-path.p1 img{position:absolute;top:16px;left:50%;transform:translateX(-50%);height:58%;width:auto;max-width:92%;object-fit:contain}
+    .bh-path.p1.ph img{inset:0;top:0;left:0;transform:none;width:100%;height:100%;max-width:none;object-fit:cover}
+    .bh-path.p1.ph:after{background:linear-gradient(180deg,rgba(0,0,0,0) 35%,rgba(0,0,0,.85) 78%)}
     .bh-path.p1:after,.bh-path.p3:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 45%,rgba(0,0,0,.88) 72%);z-index:1}
     .bh-path.p2{background:#1b1b1b;border:1px solid rgba(255,255,255,.1)}
     .bh-path.p2 .big{position:absolute;top:26px;left:24px;font-size:60px;font-weight:600;letter-spacing:-.03em;line-height:1;z-index:2}
@@ -3162,6 +3164,14 @@ const BH_CSS = `
     .bh-others span{color:rgba(17,17,17,.5)}
     .bh-others a{text-decoration:underline;text-underline-offset:3px}
     .bh-idx{display:grid;grid-template-columns:1fr 1fr;gap:0 40px}
+    .bh-photo{position:relative}
+    .bh-photo img{display:block;width:100%;height:100%;object-fit:cover;border-radius:22px}
+    .bh-photo figcaption{position:absolute;right:10px;bottom:8px;font-size:11px;color:#fff;background:rgba(0,0,0,.45);padding:2px 8px;border-radius:99px}
+    .bh-solhero{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center}
+    .bh-solhero .bh-photo{aspect-ratio:4/3;max-height:420px}
+    .bh-idx a.has-img .bh-idx-img{aspect-ratio:16/9;margin-bottom:14px}
+    .bh-idx a.has-img .bh-idx-img img{border-radius:16px}
+    @media (max-width:900px){.bh-solhero{grid-template-columns:1fr;gap:28px}.bh-solhero .bh-photo{max-height:300px}}
     .bh-idx a{position:relative;display:block;border-top:1px solid rgba(17,17,17,.12);padding:20px 40px 22px 0}
     .bh-idx a span{position:absolute;right:4px;top:22px;font-size:20px}
     .bh-idx a:hover .bh-ft{text-decoration:underline}
@@ -3661,6 +3671,22 @@ const SOLUTION_PAGES = {
     ],
   },
 };
+// Photos per venue type (bars and events: none yet).
+const SOLUTION_IMG = {
+  cafes: { src: '/img/setor-cafes.webp', w: 612, h: 408 },
+  restaurantes: { src: '/img/setor-restaurantes.webp', w: 612, h: 408 },
+  ginasios: { src: '/img/setor-ginasios.webp', w: 493, h: 740, credit: 'Freepik' },
+  hoteis: { src: '/img/setor-hoteis.webp', w: 740, h: 390, credit: 'Freepik' },
+};
+function SectorPhoto({ slug, lang, className, eager }) {
+  const im = SOLUTION_IMG[slug]; if (!im) return null;
+  const n = SOLUTION_PAGES[slug].name;
+  return (
+    <figure className={'bh-photo ' + (className || '')} style={{ margin: 0 }}>
+      <img src={im.src} width={im.w} height={im.h} alt={L3(lang, n[0], n[1], n[2])} loading={eager ? 'eager' : 'lazy'} />
+      {im.credit && <figcaption>{L3(lang, 'Imagem: ', 'Imagen: ', 'Image: ') + im.credit}</figcaption>}
+    </figure>);
+}
 const SOLUTION_SLUGS = Object.keys(SOLUTION_PAGES);
 const solutionPath = (slug) => '/powerbanks-para-' + slug;
 
@@ -3764,11 +3790,16 @@ function SolutionPage({ lang, setLang, slug }) {
       <BhNav lang={lang} setLang={setLang} />
       <header className="bh-w" style={{ paddingTop: 40, paddingBottom: 30 }}>
         <BhCrumbs items={[[L('Início', 'Inicio', 'Home'), '/'], [L('Soluções', 'Soluciones', 'Solutions'), '/solucoes'], [li(d.name)]]} />
-        <h1 className="bh-h1 bh-h1s">{li(d.title)}</h1>
-        <p className="bh-p" style={{ fontSize: 18, maxWidth: 680 }}>{li(d.lead)}</p>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, marginTop: 26 }}>
-          <a className="bh-b bh-g" href="#contacto">{L('Pedir uma estação grátis', 'Pedir una estación gratis', 'Get a free station')} →</a>
-          <a className="bh-b bh-o" href={BH_TEL}>{BH_TEL_TXT}</a>
+        <div className={SOLUTION_IMG[slug] ? 'bh-solhero' : ''}>
+          <div>
+            <h1 className="bh-h1 bh-h1s">{li(d.title)}</h1>
+            <p className="bh-p" style={{ fontSize: 18, maxWidth: 680 }}>{li(d.lead)}</p>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, marginTop: 26 }}>
+              <a className="bh-b bh-g" href="#contacto">{L('Pedir uma estação grátis', 'Pedir una estación gratis', 'Get a free station')} →</a>
+              <a className="bh-b bh-o" href={BH_TEL}>{BH_TEL_TXT}</a>
+            </div>
+          </div>
+          <SectorPhoto slug={slug} lang={lang} eager />
         </div>
       </header>
       <section className="bh-w" style={{ paddingBottom: 20 }}>
@@ -3832,8 +3863,8 @@ function SolutionsIndex({ lang, setLang }) {
       </header>
       <section className="bh-w" style={{ paddingBottom: 40 }}>
         <div className="bh-idx">
-          {SOLUTION_SLUGS.map((s) => (
-            <a key={s} href={solutionPath(s)}><div className="bh-ft">{li(SOLUTION_PAGES[s].title)}</div><div className="bh-fd">{li(SOLUTION_PAGES[s].lead).split('. ')[0]}.</div><span>→</span></a>))}
+          {[...SOLUTION_SLUGS].sort((x, y) => !!SOLUTION_IMG[y] - !!SOLUTION_IMG[x]).map((s) => (
+            <a key={s} href={solutionPath(s)} className={SOLUTION_IMG[s] ? 'has-img' : ''}><SectorPhoto slug={s} lang={lang} className="bh-idx-img" /><div className="bh-ft">{li(SOLUTION_PAGES[s].title)}</div><div className="bh-fd">{li(SOLUTION_PAGES[s].lead).split('. ')[0]}.</div><span>→</span></a>))}
         </div>
       </section>
       <section className="bh-sec bh-soft" id="contacto"><div className="bh-w">
@@ -4013,8 +4044,8 @@ function BrandHome({ lang, setLang }) {
       <section className="bh-dark bh-sec bh-paths-sec"><div className="bh-w">
         <h2 className="bh-h2">{L('Para quem é a GOAT Charge', 'Para quién es GOAT Charge', 'Who GOAT Charge is for')}</h2>
         <div className="bh-paths">
-          <a href="/pedir-estacao" className="bh-path p1">
-            <img src="/cafe.webp" alt="" aria-hidden="true" />
+          <a href="/pedir-estacao" className="bh-path p1 ph">
+            <img src="/img/setor-cafes.webp" alt="" aria-hidden="true" />
             <div><div className="t">{L('Tens um café, bar ou loja?', '¿Tienes una cafetería, bar o tienda?', 'Run a café, bar or shop?')}</div>
               <span className="l">{L('Pedir uma estação', 'Pedir una estación', 'Request a station')} →</span></div>
           </a>
