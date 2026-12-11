@@ -1030,7 +1030,7 @@ const BRAND_CSS = `
 function BrandLogo({ size = 20, color = '#111', still = false }) {
   const font = '"Montserrat", system-ui, sans-serif';
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 11, whiteSpace: 'nowrap', color }} aria-label="GOAT Charge | Goat Spaces">
+    <div style={{ display: 'flex', alignItems: 'center', gap: 11, whiteSpace: 'nowrap', color }} aria-label="GOAT Charge">
       <style>{still ? '.gl-ch>span::before{content:attr(data-c)}' : BRAND_CSS}</style>
       {/* GOAT and Charge form one block of equal width; the divider matches its height */}
       <span style={{ display: 'inline-flex', alignItems: 'stretch', gap: 11 }}>
@@ -1043,7 +1043,7 @@ function BrandLogo({ size = 20, color = '#111', still = false }) {
         </span>
         <span className={still ? undefined : "gl-bar"} style={{ width: 1.5, borderRadius: 2, background: color === '#111' ? 'rgba(17,17,17,0.22)' : 'rgba(255,255,255,0.3)' }} />
       </span>
-      <span className={still ? undefined : "gl-run gl-spaces"} style={{ fontFamily: font, fontSize: size * 0.8, fontWeight: 700, letterSpacing: '-0.01em', lineHeight: 1.1 }}>Goat Spaces</span>
+      <span data-nosnippet="" aria-hidden="true" className={still ? undefined : "gl-run gl-spaces"} style={{ fontFamily: font, fontSize: size * 0.8, fontWeight: 700, letterSpacing: '-0.01em', lineHeight: 1.1 }}>Goat Spaces</span>
     </div>);
 }
 

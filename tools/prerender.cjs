@@ -69,7 +69,7 @@ const ORG = {
   '@context': 'https://schema.org',
   '@type': 'Organization',
   name: 'GOAT Charge',
-  alternateName: ['Goat Spaces', 'GoatCharge'],
+  alternateName: ['GoatCharge', 'Goat Charge'],
   url: SITE + '/',
   logo: SITE + '/og.png',
   image: SITE + '/og.png',
@@ -87,10 +87,15 @@ const ORG = {
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
 function headBlock(p, extra = {}) {
-  const ld = [ORG, {
+  const ld = [ORG];
+  if (p.url === SITE + '/') ld.push({
+    '@context': 'https://schema.org', '@type': 'WebSite', name: 'GOAT Charge',
+    alternateName: ['GoatCharge', 'Goat Charge'], url: SITE + '/', inLanguage: 'pt-PT',
+  });
+  ld.push({
     '@context': 'https://schema.org', '@type': 'WebPage', name: p.title, url: p.url, description: p.desc,
     inLanguage: 'pt-PT', isPartOf: { '@type': 'WebSite', name: 'GOAT Charge', url: SITE + '/' },
-  }];
+  });
   // FAQ and breadcrumbs are read from the rendered page, so they always match it.
   if (extra.faq && extra.faq.length) ld.push({
     '@context': 'https://schema.org', '@type': 'FAQPage',
