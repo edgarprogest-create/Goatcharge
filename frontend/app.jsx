@@ -3109,8 +3109,8 @@ const BH_CSS = `
     .bh-path>div{position:relative;z-index:2}
     .bh-path.p1{background:radial-gradient(120% 90% at 60% 10%,#dff3e4 0%,#a9d9b6 55%,#5fae76 100%)}
     .bh-path.p1 img{position:absolute;top:16px;left:50%;transform:translateX(-50%);height:58%;width:auto;max-width:92%;object-fit:contain}
-    .bh-path.p1.ph img{inset:0;top:0;left:0;transform:none;width:100%;height:100%;max-width:none;object-fit:cover}
-    .bh-path.p1.ph:after{background:linear-gradient(180deg,rgba(0,0,0,0) 35%,rgba(0,0,0,.85) 78%)}
+    .bh-path.ph img{position:absolute!important;inset:0;top:0!important;left:0!important;transform:none!important;width:100%!important;height:100%!important;max-width:none!important;object-fit:cover;border-radius:0!important;box-shadow:none!important;border:0!important}
+    .bh-path.ph:after{background:linear-gradient(180deg,rgba(0,0,0,0) 35%,rgba(0,0,0,.85) 78%)}
     .bh-path.p1:after,.bh-path.p3:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 45%,rgba(0,0,0,.88) 72%);z-index:1}
     .bh-path.p2{background:#1b1b1b;border:1px solid rgba(255,255,255,.1)}
     .bh-path.p2 .big{position:absolute;top:26px;left:24px;font-size:60px;font-weight:600;letter-spacing:-.03em;line-height:1;z-index:2}
@@ -4049,8 +4049,8 @@ function BrandHome({ lang, setLang }) {
             <div><div className="t">{L('Tens um café, bar ou loja?', '¿Tienes una cafetería, bar o tienda?', 'Run a café, bar or shop?')}</div>
               <span className="l">{L('Pedir uma estação', 'Pedir una estación', 'Request a station')} →</span></div>
           </a>
-          <a href="#alugar" className="bh-path p3">
-            <img src="/img/app-inicio.webp" alt="" aria-hidden="true" />
+          <a href="#alugar" className="bh-path p3 ph">
+            <img src="/img/sem-bateria.webp" alt="" aria-hidden="true" />
             <div><div className="t">{L('Ficaste sem bateria?', '¿Te has quedado sin batería?', 'Out of battery?')}</div>
               <span className="l">{L('Como alugar', 'Cómo alquilar', 'How to rent')} →</span></div>
           </a>
