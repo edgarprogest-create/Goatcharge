@@ -3125,6 +3125,11 @@ const BH_CSS = `
       .bh-hero-ph{width:118px!important;margin-left:-30px!important}
     }
     .bh-sols{display:grid;grid-template-columns:repeat(3,1fr);gap:0 40px;margin-top:20px}
+    .bh-sol-img{aspect-ratio:16/10;margin-bottom:14px;border-radius:16px;overflow:hidden}
+    .bh-sol-img .bh-photo{height:100%}
+    .bh-sol-img .bh-photo img{border-radius:16px}
+    .bh-sol-img.none{display:flex;align-items:flex-end;padding:18px;background:linear-gradient(150deg,#1f4a2b 0%,#163420 45%,#0e1a12 100%)}
+    .bh-sol-img.none span{font-size:24px;font-weight:700;letter-spacing:-.02em;color:rgba(255,255,255,.9)}
     .bh-sol{border-top:1px solid rgba(255,255,255,.14);padding:18px 0 22px}
     .bh-sol .t{font-size:17px;font-weight:600}
     .bh-sol .d{font-size:14.5px;color:rgba(255,255,255,.6);margin-top:4px;line-height:1.5}
@@ -3995,12 +4000,12 @@ function BrandHome({ lang, setLang }) {
     [L('Ganhas em cada aluguer', 'Ganas en cada alquiler', 'You earn on every rental'), L('Vês os alugueres e os ganhos no teu painel.', 'Ves los alquileres y las ganancias en tu panel.', 'See rentals and earnings in your dashboard.')],
   ];
   const solutions = [
-    [I.cup, L('Cafés', 'Cafeterías', 'Cafés'), L('Quem trabalha no portátil ou espera por alguém.', 'Quien trabaja con el portátil o espera a alguien.', 'People working on a laptop or waiting for someone.')],
-    [I.shop, L('Restaurantes', 'Restaurantes', 'Restaurants'), L('Jantares longos e mesas de grupo.', 'Cenas largas y mesas de grupo.', 'Long dinners and group tables.')],
-    [I.glass, L('Bares e discotecas', 'Bares y discotecas', 'Bars and clubs'), L('À noite, quando a bateria acaba primeiro.', 'Por la noche, cuando la batería se acaba antes.', 'At night, when batteries run out first.')],
-    [I.gym, L('Ginásios', 'Gimnasios', 'Gyms'), L('Para quem treina com música ou com uma app.', 'Para quien entrena con música o con una app.', 'For people training with music or an app.')],
-    [I.bed, L('Hotéis e alojamentos', 'Hoteles y alojamientos', 'Hotels and stays'), L('Turistas que passam o dia fora com o mapa aberto.', 'Turistas que pasan el día fuera con el mapa abierto.', 'Tourists out all day with maps open.')],
-    [I.music, L('Eventos e festivais', 'Eventos y festivales', 'Events and festivals'), L('Muitas pessoas, muitas horas, poucas tomadas.', 'Mucha gente, muchas horas, pocos enchufes.', 'Lots of people, long hours, few sockets.')],
+    ['cafes', I.cup, L('Cafés', 'Cafeterías', 'Cafés'), L('Quem trabalha no portátil ou espera por alguém.', 'Quien trabaja con el portátil o espera a alguien.', 'People working on a laptop or waiting for someone.')],
+    ['restaurantes', I.shop, L('Restaurantes', 'Restaurantes', 'Restaurants'), L('Jantares longos e mesas de grupo.', 'Cenas largas y mesas de grupo.', 'Long dinners and group tables.')],
+    ['bares', I.glass, L('Bares e discotecas', 'Bares y discotecas', 'Bars and clubs'), L('À noite, quando a bateria acaba primeiro.', 'Por la noche, cuando la batería se acaba antes.', 'At night, when batteries run out first.')],
+    ['ginasios', I.gym, L('Ginásios', 'Gimnasios', 'Gyms'), L('Para quem treina com música ou com uma app.', 'Para quien entrena con música o con una app.', 'For people training with music or an app.')],
+    ['hoteis', I.bed, L('Hotéis e alojamentos', 'Hoteles y alojamientos', 'Hotels and stays'), L('Turistas que passam o dia fora com o mapa aberto.', 'Turistas que pasan el día fuera con el mapa abierto.', 'Tourists out all day with maps open.')],
+    ['eventos', I.music, L('Eventos e festivais', 'Eventos y festivales', 'Events and festivals'), L('Muitas pessoas, muitas horas, poucas tomadas.', 'Mucha gente, muchas horas, pocos enchufes.', 'Lots of people, long hours, few sockets.')],
   ];
   const specs = [
     [L('Powerbanks', 'Powerbanks', 'Powerbanks'), L('6 por estação', '6 por estación', '6 per station')],
@@ -4083,8 +4088,10 @@ function BrandHome({ lang, setLang }) {
         </div>
         <h3 id="solucoes" className="bh-h2" style={{ fontSize: 'clamp(24px,2.6vw,32px)', marginTop: 72 }}>{L('Onde faz sentido', 'Dónde tiene sentido', 'Where it works')}</h3>
         <div className="bh-sols">
-          {solutions.map(([ic, t, d], i) => (
-            <a key={t} href={solutionPath(SOLUTION_SLUGS[i])} className="bh-sol"><div className="t">{t} →</div><div className="d">{d}</div></a>))}
+          {solutions.map(([slug, ic, t, d]) => (
+            <a key={slug} href={solutionPath(slug)} className="bh-sol">
+              <div className={'bh-sol-img' + (SOLUTION_IMG[slug] ? '' : ' none')}>{SOLUTION_IMG[slug] ? <SectorPhoto slug={slug} lang={lang} /> : <span>{t}</span>}</div>
+              <div className="t">{t} →</div><div className="d">{d}</div></a>))}
         </div>
       </div></section>
 
