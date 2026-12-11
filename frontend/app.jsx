@@ -2957,6 +2957,20 @@ const BH_CSS = `
     .bh-sn i{flex:1;height:1px;background:rgba(17,17,17,.15)}
     .bh-grid6{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:40px}
     .bh-grid6 .bh-card{min-height:230px}
+    .bh-goal-top{display:flex;justify-content:space-between;align-items:flex-end;gap:30px;flex-wrap:wrap}.bh-goal-top>div:first-child{flex:1 1 0;min-width:280px}
+    .bh-goal-n{font-size:clamp(84px,13vw,180px);font-weight:800;letter-spacing:-.05em;line-height:.85;color:#fff}
+    .bh-goal-n span{color:#2B9A48}
+    .bh-goal-steps{list-style:none;padding:0;margin:48px 0 0;display:grid;grid-template-columns:repeat(3,1fr);gap:24px;position:relative}
+    .bh-goal-steps li{position:relative;padding-top:30px}
+    .bh-goal-steps li i{position:absolute;top:0;left:0;right:-24px;height:4px;border-radius:4px;background:#2a2a2a}
+    .bh-goal-steps li:last-child i{right:0}
+    .bh-goal-steps li i::before{content:"";position:absolute;left:0;top:-6px;width:16px;height:16px;border-radius:50%;background:#2a2a2a;border:3px solid #0d0d0d}
+    .bh-goal-steps li.on i{background:linear-gradient(90deg,#2B9A48 55%,#2a2a2a)}
+    .bh-goal-steps li.on i::before,.bh-goal-steps li:last-child i::before{background:#2B9A48}
+    .bh-goal-steps .k{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#5fd07f}
+    .bh-goal-steps .t{font-size:20px;font-weight:700;margin-top:8px}
+    .bh-goal-steps .d{font-size:15px;line-height:1.55;opacity:.7;margin-top:6px}
+    @media (max-width:820px){.bh-goal-steps{grid-template-columns:1fr;gap:0}.bh-goal-steps li{padding:0 0 26px 30px}.bh-goal-steps li i{top:6px;bottom:-6px;left:6px;right:auto;width:4px;height:auto}.bh-goal-steps li:last-child i{bottom:auto;height:4px}.bh-goal-steps li i::before{left:-6px;top:-6px}.bh-goal-steps li.on i{background:linear-gradient(180deg,#2B9A48 55%,#2a2a2a)}}
     .bh-cert{display:grid;grid-template-columns:auto 1fr;gap:40px;align-items:center;border:1px solid #e6e6e6;background:#fff;color:#111;border-radius:24px;padding:36px 40px}
     .bh-cert.dk{background:#161616;border-color:#2a2a2a;color:#fff}
     .bh-seal{width:168px;height:168px;border-radius:50%;background:#2B9A48;padding:9px;box-shadow:0 10px 30px rgba(43,154,72,.28)}
@@ -3545,6 +3559,8 @@ function FranchisePage({ lang, setLang }) {
 
       <StartBanner lang={lang} onFranchise />
 
+      <NetworkGoal lang={lang} onFranchise />
+
       <AppShowcase lang={lang} />
 
       <section className="bh-sec" style={{ textAlign: 'center' }}><div className="bh-w">
@@ -3957,6 +3973,7 @@ function SharingPage({ lang, setLang }) {
     [L('O que é powerbank sharing?', '¿Qué es el powerbank sharing?', 'What is powerbank sharing?'), L('É o aluguer de baterias portáteis partilhadas. Tiras uma powerbank de uma estação num café ou bar, usas o tempo que precisares e devolves numa estação. Pagas só o tempo de uso.', 'Es el alquiler de baterías portátiles compartidas. Coges una powerbank de una estación en una cafetería o bar, la usas el tiempo que necesites y la devuelves en una estación. Pagas solo el tiempo de uso.', 'It’s renting shared portable batteries. You take a powerbank from a station in a café or bar, use it as long as you need and return it to a station. You only pay for the time used.')],
     [L('Preciso de uma app ou de criar conta?', '¿Necesito una app o crear una cuenta?', 'Do I need an app or an account?'), L('Não. Lês o QR da estação com a câmara e pagas com Apple Pay, Google Pay ou cartão no browser. Não crias conta.', 'No. Escaneas el QR de la estación con la cámara y pagas con Apple Pay, Google Pay o tarjeta en el navegador. No creas cuenta.', 'No. Scan the station QR with your camera and pay with Apple Pay, Google Pay or card in the browser. No account.')],
     [L('É o mesmo que um cacifo de carregamento?', '¿Es lo mismo que una taquilla de carga?', 'Is it the same as a charging locker?'), L('Não. Num cacifo deixas o telemóvel trancado a carregar e ficas sem ele. No powerbank sharing levas a bateria contigo, continuas a usar o telemóvel e devolves noutra estação.', 'No. En una taquilla dejas el móvil cargando bajo llave y te quedas sin él. Con el powerbank sharing te llevas la batería, sigues usando el móvil y la devuelves en otra estación.', 'No. With a locker you leave your phone locked away while it charges. With powerbank sharing you take the battery with you, keep using your phone and return it to another station.')],
+    [L('As powerbanks são seguras?', '¿Las powerbanks son seguras?', 'Are the powerbanks safe?'), L('Sim. A tecnologia das estações monitoriza cada powerbank: tempo de carga, estado da bateria e temperatura. Se uma bateria apresentar algum problema, deixa de ser emprestada e é retirada pelos nossos técnicos.', 'Sí. La tecnología de las estaciones monitoriza cada powerbank: tiempo de carga, estado de la batería y temperatura. Si una batería presenta algún problema, deja de prestarse y la retiran nuestros técnicos.', 'Yes. The station technology monitors every powerbank: charging time, battery health and temperature. If a battery shows a problem, it stops being lent out and our technicians remove it.')],
     [L('Que formas de pagamento aceitam?', '¿Qué formas de pago aceptáis?', 'Which payment methods do you accept?'), L('Apple Pay, Google Pay e cartões Visa e Mastercard, de débito ou crédito.', 'Apple Pay, Google Pay y tarjetas Visa y Mastercard, de débito o crédito.', 'Apple Pay, Google Pay and Visa and Mastercard debit or credit cards.')],
     [L('Que telemóveis consigo carregar?', '¿Qué móviles puedo cargar?', 'Which phones can I charge?'), L('A powerbank tem cabos USB-C e Lightning, por isso serve para iPhone e para a maioria dos Android.', 'La powerbank tiene cables USB-C y Lightning, así que sirve para iPhone y para la mayoría de Android.', 'The powerbank has USB-C and Lightning cables, so it works with iPhone and most Android phones.')],
     [L('Onde há estações GOAT Charge?', '¿Dónde hay estaciones GOAT Charge?', 'Where are GOAT Charge stations?'), L('Já estamos no Porto, em Lisboa e noutras localidades, e continuamos a crescer. Se tens um espaço e queres uma estação, pede-a aqui.', 'Ya estamos en Oporto, Lisboa y otras localidades, y seguimos creciendo. Si tienes un local y quieres una estación, pídela aquí.', 'We are already in Porto, Lisbon and other towns, and still growing. If you have a venue and want a station, request one here.')],
@@ -4025,6 +4042,34 @@ function VenueCert({ lang, dark }) {
     </div>);
 }
 
+function NetworkGoal({ lang, onFranchise }) {
+  const L = (pt, es, en) => L3(lang, pt, es, en);
+  const steps = [
+    [L('Hoje', 'Hoy', 'Today'), L('Porto, Lisboa e outras localidades', 'Oporto, Lisboa y otras localidades', 'Porto, Lisbon and other towns'), L('Estações ativas e técnicos parceiros em todos os distritos do continente.', 'Estaciones activas y técnicos asociados en todos los distritos del continente.', 'Live stations and partner technicians in every mainland district.')],
+    [L('A seguir', 'Lo siguiente', 'Next'), L('Mais cidades e mais espaços', 'Más ciudades y más locales', 'More cities and venues'), L('Novos espaços parceiros e franchisados a abrir estações em todo o país.', 'Nuevos locales asociados y franquiciados abriendo estaciones en todo el país.', 'New partner venues and franchisees opening stations across the country.')],
+    [L('Objetivo', 'Objetivo', 'Goal'), L('Mais de 1000 estações', 'Más de 1000 estaciones', 'Over 1,000 stations'), L('Uma estação GOAT Charge perto de ti, onde quer que estejas em Portugal.', 'Una estación GOAT Charge cerca de ti, estés donde estés en Portugal.', 'A GOAT Charge station near you, wherever you are in Portugal.')],
+  ];
+  return (
+    <section className="bh-dark bh-sec bh-goal"><div className="bh-w">
+      <div className="bh-goal-top">
+        <div>
+          <div className="bh-start-e" style={{ color: '#5fd07f' }}>{L('Para onde vamos', 'Hacia dónde vamos', 'Where we are going')}</div>
+          <h2 className="bh-h2" style={{ marginTop: 10 }}>{L('Rumo às 1000 estações em Portugal', 'Rumbo a las 1000 estaciones en Portugal', 'On the way to 1,000 stations in Portugal')}</h2>
+          <p className="bh-p" style={{ maxWidth: 560 }}>{L('A rede está a crescer espaço a espaço. O nosso objetivo é ter mais de 1000 estações, para que ninguém fique sem bateria em Portugal.', 'La red crece local a local. Nuestro objetivo es tener más de 1000 estaciones, para que nadie se quede sin batería en Portugal.', 'The network grows venue by venue. Our goal is over 1,000 stations, so nobody runs out of battery in Portugal.')}</p>
+        </div>
+        <div className="bh-goal-n" aria-hidden="true">1000<span>+</span></div>
+      </div>
+      <ol className="bh-goal-steps">
+        {steps.map(([k, t, d], i) => (
+          <li key={k} className={i === 0 ? 'on' : ''}><i /><div className="k">{k}</div><div className="t">{t}</div><div className="d">{d}</div></li>))}
+      </ol>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, marginTop: 34 }}>
+        <a className="bh-b bh-g" href="/pedir-estacao">{L('Pedir uma estação', 'Pedir una estación', 'Request a station')} →</a>
+        <a className="bh-b bh-o bh-o-dark" href={onFranchise ? '#plano' : '/franchising'}>{L('Abrir estações como franchisado', 'Abrir estaciones como franquiciado', 'Open stations as a franchisee')}</a>
+      </div>
+    </div></section>);
+}
+
 function StartBanner({ lang, onFranchise }) {
   const L = (pt, es, en) => lang === 'es' ? es : lang === 'en' ? en : pt;
   const pts = [L('Começas com uma estação', 'Empiezas con una estación', 'Start with one station'), L('Cresces ao teu ritmo', 'Creces a tu ritmo', 'Grow at your own pace'), L('Técnicos em todo o continente', 'Técnicos en todo el continente', 'Technicians across the mainland')];
@@ -4083,6 +4128,7 @@ function BrandHome({ lang, setLang }) {
     [L('O que é a GOAT Charge?', '¿Qué es GOAT Charge?', 'What is GOAT Charge?'), L('Uma rede de estações de powerbanks partilhadas, fundada no Porto em 2024. Pomos estações em cafés, bares, hotéis e outros espaços para ninguém ficar sem bateria.', 'Una red de estaciones de powerbanks compartidas, fundada en Oporto en 2024. Ponemos estaciones en cafeterías, bares, hoteles y otros locales para que nadie se quede sin batería.', 'A network of shared powerbank stations, founded in Porto in 2024. We put stations in cafés, bars, hotels and other venues so nobody runs out of battery.')],
     [L('Preciso de instalar uma app ou criar conta?', '¿Necesito instalar una app o crear una cuenta?', 'Do I need an app or an account?'), L('Não. Lês o QR da estação com a câmara do telemóvel e pagas com Apple Pay, Google Pay ou cartão. Não instalas nada nem crias conta.', 'No. Escaneas el QR de la estación con la cámara y pagas con Apple Pay, Google Pay o tarjeta. No instalas nada ni creas cuenta.', 'No. Scan the station QR with your camera and pay with Apple Pay, Google Pay or card. Nothing to install, no account.')],
     [L('A GOAT Charge funciona em Portugal?', '¿GOAT Charge funciona en Portugal?', 'Does GOAT Charge operate in Portugal?'), L('Sim. É uma marca portuguesa, fundada no Porto em 2024, com estações no Porto, em Lisboa e noutras localidades e técnicos parceiros em todos os distritos de Portugal continental.', 'Sí. Es una marca portuguesa, fundada en Oporto en 2024, con estaciones en Oporto, Lisboa y otras localidades y técnicos asociados en todos los distritos de Portugal continental.', 'Yes. It is a Portuguese brand, founded in Porto in 2024, with stations in Porto, Lisbon and other towns and partner technicians in every district of mainland Portugal.')],
+    [L('As powerbanks são seguras?', '¿Las powerbanks son seguras?', 'Are the powerbanks safe?'), L('Sim. A tecnologia das estações monitoriza cada powerbank: tempo de carga, estado da bateria e temperatura. Se uma bateria apresentar algum problema, deixa de ser emprestada e é retirada pelos nossos técnicos.', 'Sí. La tecnología de las estaciones monitoriza cada powerbank: tiempo de carga, estado de la batería y temperatura. Si una batería presenta algún problema, deja de prestarse y la retiran nuestros técnicos.', 'Yes. The station technology monitors every powerbank: charging time, battery health and temperature. If a battery shows a problem, it stops being lent out and our technicians remove it.')],
     [L('Que formas de pagamento aceitam?', '¿Qué formas de pago aceptáis?', 'Which payment methods do you accept?'), L('Apple Pay, Google Pay e cartões Visa e Mastercard, de débito ou crédito. Não precisas de dinheiro.', 'Apple Pay, Google Pay y tarjetas Visa y Mastercard, de débito o crédito. No necesitas efectivo.', 'Apple Pay, Google Pay and Visa and Mastercard debit or credit cards. No cash needed.')],
     [L('Onde devolvo a powerbank?', '¿Dónde devuelvo la powerbank?', 'Where do I return it?'), L('Em qualquer estação GOAT Charge, não tem de ser a mesma onde a levantaste. Encaixa-a numa ranhura livre e o aluguer termina sozinho.', 'En cualquier estación GOAT Charge, no tiene que ser la misma donde la cogiste. Encájala en una ranura libre y el alquiler termina solo.', 'At any GOAT Charge station, not necessarily the one you took it from. Slot it into a free slot and the rental ends automatically.')],
     [L('Posso ter uma estação no meu espaço?', '¿Puedo tener una estación en mi local?', 'Can I get a station at my venue?'), L('Sim. Instalamos a estação, tratamos da manutenção e recebes uma parte de cada aluguer. Pede uma estação ou liga-nos.', 'Sí. Instalamos la estación, nos ocupamos del mantenimiento y recibes una parte de cada alquiler. Pide una estación o llámanos.', 'Yes. We install the station, handle maintenance and you get a share of every rental. Request a station or call us.')],
@@ -4145,9 +4191,12 @@ function BrandHome({ lang, setLang }) {
             [L('A bateria vai contigo', 'La batería va contigo', 'The battery goes with you'), L('É powerbank sharing, não um cacifo: levas a powerbank, continuas a usar o telemóvel e devolves em qualquer estação GOAT Charge.', 'Es powerbank sharing, no una taquilla: te llevas la powerbank, sigues usando el móvil y la devuelves en cualquier estación GOAT Charge.', 'It is powerbank sharing, not a locker: take the powerbank, keep using your phone and return it to any GOAT Charge station.')],
             [L('Rede appless', 'Red appless', 'An appless network'), L('Sem app e sem conta: não instalas software nem crias registo antes de usar. Lês o QR com a câmara e pagas no browser.', 'Sin app y sin cuenta: no instalas software ni te registras antes de usarla. Escaneas el QR con la cámara y pagas en el navegador.', 'No app and no account: nothing to install and no sign-up before you use it. Scan the QR with your camera and pay in the browser.')],
             [L('Técnicos em todo o continente', 'Técnicos en todo el continente', 'Technicians across the mainland'), L('Técnicos parceiros em todos os distritos de Portugal continental instalam e mantêm as estações em cafés, restaurantes, hotéis e ginásios.', 'Técnicos asociados en todos los distritos de Portugal continental instalan y mantienen las estaciones en cafeterías, restaurantes, hoteles y gimnasios.', 'Partner technicians in every district of mainland Portugal install and service stations in cafés, restaurants, hotels and gyms.')],
-            [L('Pagas como já pagas', 'Pagas como ya pagas', 'Pay the way you already do'), L('Desbloqueias a powerbank em segundos com Apple Pay, Google Pay ou cartão Visa e Mastercard, de débito ou crédito.', 'Desbloqueas la powerbank en segundos con Apple Pay, Google Pay o tarjeta Visa y Mastercard, de débito o crédito.', 'Unlock a powerbank in seconds with Apple Pay, Google Pay or a Visa or Mastercard debit or credit card.')]].map(([t, x]) => <div key={t}><div className="bh-ft">{t}</div><div className="bh-fd">{x}</div></div>)}
+            [L('Pagas como já pagas', 'Pagas como ya pagas', 'Pay the way you already do'), L('Desbloqueias a powerbank em segundos com Apple Pay, Google Pay ou cartão Visa e Mastercard, de débito ou crédito.', 'Desbloqueas la powerbank en segundos con Apple Pay, Google Pay o tarjeta Visa y Mastercard, de débito o crédito.', 'Unlock a powerbank in seconds with Apple Pay, Google Pay or a Visa or Mastercard debit or credit card.')],
+            [L('Powerbanks monitorizadas', 'Powerbanks monitorizadas', 'Monitored powerbanks'), L('Cada powerbank é acompanhada pela estação: tempo de carga, estado da bateria e temperatura. Uma bateria com problemas sai de circulação, para usares sempre uma powerbank segura.', 'La estación controla cada powerbank: tiempo de carga, estado de la batería y temperatura. Una batería con problemas sale de circulación, para que uses siempre una powerbank segura.', 'Every powerbank is tracked by the station: charging time, battery health and temperature. A faulty battery is taken out of circulation, so the one you take is always safe.')]].map(([t, x]) => <div key={t}><div className="bh-ft">{t}</div><div className="bh-fd">{x}</div></div>)}
         </div>
       </div></section>
+
+      <NetworkGoal lang={lang} />
 
       <StartBanner lang={lang} />
 
