@@ -1213,7 +1213,7 @@ export default {
     if (p === "") p = "/";
 
     if (p === "/" && req.method === "GET")
-      return json({ ok: true, name: "goatcharge-api", version: "6.3" });
+      return json({ ok: true, name: "goatcharge-api", version: "6.4" });
 
     if (p === "/status" && req.method === "GET")
       return json({
@@ -1232,7 +1232,7 @@ export default {
         },
         pricing: {
           deposit_cents:         DEPOSIT_CENTS,
-          version:               "6.3",
+          version:               "6.4",
           rate_cents_per_30min:  RATE_CENTS_PER_BLOCK,
           daily_cap_cents:       DAILY_MAX_CENTS,
           free_seconds:          FREE_SECONDS,
