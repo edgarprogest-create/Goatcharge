@@ -11,6 +11,8 @@
  *     away (up to PAYOUT_AUTO_MAX_CENTS); Stripe then pays it to the bank.
  *     If the transfer fails (e.g. not enough available balance) it falls back
  *     to the manual request + email, as before.
+ *   - POST /partner/stripe-claim?k=… "Já criei conta": the partner says they
+ *     already have a Stripe account (optional email); GOAT Charge gets an email.
  *
  * v6.2 — /checkout abuse protection (card testing):
  *   - Rate limit per IP: at most CHECKOUT_RL_MAX checkouts per 10 min.
@@ -530,7 +532,8 @@ async function partnerData(env, partner) {
            devices, activeNow, periods, daily: dayList.map(d => daily[d]), recent,
            paidCents, balanceCents: Math.max(0, periods.all.partnerCents - paidCents),
            payoutRequest: partner.payoutRequest || null,
-           stripe: { status: partner.stripeAccount ? (partner.stripeStatus || "incomplete") : "none" } };
+           stripe: { status: partner.stripeAccount ? (partner.stripeStatus || "incomplete") : "none",
+                     claimedTs: partner.stripeClaim?.ts || null } };
 }
 
 // ── Stripe Connect (v6.4) ──────────────────────────────────────────────
@@ -550,6 +553,29 @@ async function refreshStripeStatus(env, k, partner, force = false) {
   if (r.status < 400) partner.stripeStatus = stripeAccountStatus(r.data);
   await env.RENTALS.put(`partner:${k}`, JSON.stringify(partner));
   return partner;
+}
+
+// "Já criei conta": the partner tells us they have a Stripe account. At most
+// one email per partner every 12 hours.
+async function partnerStripeClaim(env, k, partner, body) {
+  const email = String(body?.email || "").trim().slice(0, 120);
+  if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { ok: false, error: "bad_email" };
+  const prev = partner.stripeClaim;
+  if (prev && nowSec() - prev.ts < 12 * 3600) return { ok: true, already: true, claimedTs: prev.ts };
+  partner.stripeClaim = { ts: nowSec(), email: email || null };
+  await env.RENTALS.put(`partner:${k}`, JSON.stringify(partner));
+  const text = [
+    `O parceiro ${partner.name} diz que já criou conta na Stripe.`,
+    "",
+    `Email da conta Stripe: ${email || "(não indicado)"}`,
+    `Avisou em: ${lisbonTime(partner.stripeClaim.ts)}`,
+    `Máquinas: ${(partner.devices || []).join(", ")}`,
+    "",
+    "Até a Stripe estar ligada no painel, continua a pagar presencialmente.",
+  ].join("\n");
+  const emailed = await sendEmail(env, PAYOUT_EMAIL_TO, `Conta Stripe criada: ${partner.name}`, text);
+  await alert(env, "stripe_claim", { partner: partner.name, k, email: email || null, emailed });
+  return { ok: true, emailed, claimedTs: partner.stripeClaim.ts };
 }
 
 // Create the Express account once, then hand back a fresh onboarding link.
@@ -1299,6 +1325,15 @@ export default {
         const out = await partnerStripeLink(env, a.k, a.partner);
         if (!out.ok) await alert(env, "stripe_connect_error", { partner: a.partner.name, error: out.error, detail: out.detail });
         return json(out, out.ok ? 200 : 502);
+      }
+
+      // ── POST /partner/stripe-claim?k=TOKEN — "Já criei conta" ─────────
+      if (p === "/partner/stripe-claim" && req.method === "POST") {
+        if (!env.RENTALS) return json({ error: "RENTALS KV not bound" }, 503);
+        const a = await partnerAuth(env, url, req);
+        if (a.res) return a.res;
+        const out = await partnerStripeClaim(env, a.k, a.partner, await req.json().catch(() => ({})));
+        return json(out, out.ok ? 200 : 400);
       }
 
       // ── GET /cabinet/:qr ─────────────────────────────────────────────

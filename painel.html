@@ -95,7 +95,14 @@ td.strong span{background:var(--green-d);color:#fff;border-radius:999px;padding:
 .wtag.soon{background:var(--soft);color:var(--ink2)}
 .way .wd{font-size:14px;line-height:1.55;color:var(--ink2);margin-top:6px}
 .btn-s{margin-top:12px;font-size:14px;padding:11px 20px}
-.btn[hidden]{display:none}
+.btn[hidden],.claim[hidden],#claimBox[hidden]{display:none}
+.btn-o{background:#fff;color:#111;border:1.5px solid #111}.btn-o:hover{background:var(--soft)}
+.claim{margin-top:12px;display:flex;flex-direction:column;gap:8px}
+.claim label{font-size:13px;font-weight:600}.claim label span{font-weight:400;color:var(--ink3)}
+.claim input{font:inherit;font-size:15px;padding:11px 14px;border:1px solid var(--line2);border-radius:10px;outline:none}
+.claim input:focus{border-color:#111}
+.claim .btn-s{align-self:flex-start;margin-top:4px}
+.way .ok{font-size:14px;line-height:1.5;color:var(--green-d);font-weight:600;margin-top:12px}
 .way .msg{font-size:13px;color:var(--bad);margin-top:8px}
 .way .msg:empty{display:none}
 .payout{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:14px}
@@ -167,6 +174,15 @@ td.strong span{padding:3px 8px}.tag{padding:3px 8px;font-size:10px}
       <div class="wt"><img src="/img/stripe-logo.webp" alt="Stripe" width="72" height="30"> <span class="wtag soon" id="stripeTag">Em breve</span></div>
       <p class="wd" id="stripeText">Transferência automática para a sua conta bancária. Crie a sua conta na Stripe (cerca de 10 minutos, com IBAN e documento de identificação) e passe a receber sem esperar por nós.</p>
       <button class="btn btn-s" id="stripeBtn" type="button" hidden></button>
+      <div id="claimBox">
+        <button class="btn btn-s btn-o" id="claimOpen" type="button">Já criei conta Stripe</button>
+        <form class="claim" id="claimForm" hidden>
+          <label for="claimEmail">Email da sua conta Stripe <span>(opcional)</span></label>
+          <input id="claimEmail" type="email" autocomplete="email" maxlength="120" placeholder="nome@exemplo.pt">
+          <button class="btn btn-s" id="claimSend" type="submit">Avisar a GOAT Charge</button>
+        </form>
+        <p class="ok" id="claimOk" hidden></p>
+      </div>
       <div class="msg" id="stripeMsg" aria-live="polite"></div>
     </div>
   </div>
@@ -260,6 +276,8 @@ td.strong span{padding:3px 8px}.tag{padding:3px 8px;font-size:10px}
     });
     $("payBtn").addEventListener("click", askPayout);
     $("stripeBtn").addEventListener("click", openStripe);
+    $("claimOpen").addEventListener("click", () => { $("claimForm").hidden = false; $("claimOpen").hidden = true; $("claimEmail").focus(); });
+    $("claimForm").addEventListener("submit", sendClaim);
     built = true;
   }
 
@@ -398,6 +416,27 @@ td.strong span{padding:3px 8px}.tag{padding:3px 8px;font-size:10px}
     btn.hidden = !show;
     btn.disabled = opening;
     btn.textContent = opening ? "A abrir a Stripe…" : st === "incomplete" ? "Continuar registo" : st === "pending" ? "Ver registo na Stripe" : "Criar conta Stripe";
+    // "Já criei conta": only while Stripe is not switched on for this partner.
+    const claimed = data.stripe && data.stripe.claimedTs;
+    $("claimBox").hidden = active || st !== "none";
+    $("claimOpen").hidden = !!claimed || !$("claimForm").hidden;
+    $("claimOk").hidden = !claimed;
+    if (claimed) $("claimOk").textContent = `Obrigado! Avisámos a GOAT Charge em ${dt.format(new Date(claimed * 1000))}. Vamos ligar a sua conta e avisamos quando passar a receber pela Stripe.`;
+  }
+  let claiming = false;
+  async function sendClaim(ev) {
+    ev.preventDefault();
+    if (claiming) return;
+    const email = $("claimEmail").value.trim();
+    claiming = true; $("claimSend").disabled = true; $("claimSend").textContent = "A enviar…"; $("stripeMsg").textContent = "";
+    try {
+      const r = await fetch(`${API}/stripe-claim?k=${encodeURIComponent(k)}`, { method: "POST", headers: { ...hdrs(), "Content-Type": "application/json" }, body: JSON.stringify({ email }) });
+      const j = await r.json().catch(() => null);
+      if (j && j.ok) { data.stripe = { ...(data.stripe || {}), claimedTs: j.claimedTs }; $("claimForm").hidden = true; }
+      else $("stripeMsg").textContent = j && j.error === "bad_email" ? "Esse email não parece válido." : "Não foi possível enviar. Tente outra vez.";
+    } catch (e) { $("stripeMsg").textContent = "Sem ligação. Tente outra vez."; }
+    claiming = false; $("claimSend").disabled = false; $("claimSend").textContent = "Avisar a GOAT Charge";
+    renderStripe();
   }
   async function openStripe() {
     if (opening) return;

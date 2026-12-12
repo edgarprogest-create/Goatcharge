@@ -966,3 +966,20 @@ test("connect: transfer fails or account not active → manual request as before
   assert.equal(r.data.ok, true); assert.equal(r.data.paid, undefined); assert.equal(r.data.payoutRequest.cents, 60);
   assert.equal((await pcall(env2, `/partner?k=${k2}`)).data.paidCents, 0);
 });
+
+test("connect: 'Já criei conta' emails GOAT Charge once per 12 h", async () => {
+  reset(); const env = makeEnv();
+  const sent = []; env.SEND_EMAIL = { async send(m) { sent.push(m); } };
+  const k = await makePartner(env);
+  assert.equal((await call(env, `/partner/stripe-claim?k=${k}`, { method: "POST", body: "{}" })).status, 401);   // needs PIN
+  assert.equal((await pcall(env, `/partner/stripe-claim?k=${k}`, { method: "POST", body: JSON.stringify({ email: "nope" }) })).status, 400);
+  let r = await pcall(env, `/partner/stripe-claim?k=${k}`, { method: "POST", body: JSON.stringify({ email: "cafe@exemplo.pt" }) });
+  assert.equal(r.data.ok, true); assert.equal(r.data.emailed, true);
+  assert.equal(sent.length, 1); assert.ok(/Conta Stripe criada: Café Teste/.test(sent[0].subject), sent[0].subject);
+  r = await pcall(env, `/partner/stripe-claim?k=${k}`, { method: "POST", body: "{}" });
+  assert.equal(r.data.already, true); assert.equal(sent.length, 1);
+  assert.ok((await pcall(env, `/partner?k=${k}`)).data.stripe.claimedTs > 0);
+  advance(13 * 3600);
+  await pcall(env, `/partner/stripe-claim?k=${k}`, { method: "POST", body: "{}" });
+  assert.equal(sent.length, 2);
+});
