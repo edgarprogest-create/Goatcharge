@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#0F2A5C">
+<meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="GC Partners">
@@ -13,34 +13,36 @@
 <link rel="manifest" href="/painel.webmanifest">
 <link rel="apple-touch-icon" href="/painel-icon-v4-180.png">
 <link rel="icon" type="image/png" href="/painel-icon-v4-192.png">
-<title>GoatCharge Partners</title>
+<title>GOAT Charge Partners</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@400;500;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700;800&display=swap">
 <style>
-:root{--bg:#FFFFFF;--card:#FFFFFF;--soft:#F5F5F5;--ink:#141414;--ink2:#6B6B6B;--ink3:#9A9A9A;--line:#EEEEEE;--line2:#E2E2E2;--acc:#0F2A5C;--acc-soft:#E8EEF8;--bar:#2B55B8;--navy:#0F2A5C;--ok:#1FA463;--bad:#D93025;--shadow:0 1px 2px rgba(0,0,0,.04)}
+:root{--bg:#FFFFFF;--card:#FFFFFF;--soft:#F3F3F3;--ink:#111111;--ink2:#6B6B6B;--ink3:#9A9A9A;--line:#EEEEEE;--line2:#E6E6E6;--acc:#111111;--acc-soft:#F0F0F0;--bar:#111111;--navy:#111111;--ok:#1FA463;--bad:#D93025;--shadow:0 1px 2px rgba(0,0,0,.04)}
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:var(--ink);font-family:'Inter',system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh;font-feature-settings:"ss01","cv11"}
+body{background:var(--bg);color:var(--ink);font-family:'Montserrat','Inter',system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh;font-feature-settings:"ss01","cv11"}
 .mono{font-variant-numeric:tabular-nums;font-weight:500}
 .num{font-variant-numeric:tabular-nums}
 .wrap{max-width:1000px;margin:0 auto;padding:28px 20px 60px}
 header{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:22px}
-.logo{display:flex;flex-direction:column;align-items:center;gap:10px;padding:8px 0 26px;margin-bottom:22px;border-bottom:1px solid var(--line)}
-.logo .mark{font-family:'Montserrat',system-ui,sans-serif;font-size:30px;font-weight:800;letter-spacing:-.01em;color:#111;line-height:1;display:flex;flex-direction:column;align-items:stretch}
-.logo .mark::before{content:"";height:5px;border-radius:99px;background:#2B9A48;margin-bottom:16px}
-.logo .mark b{color:#2B9A48;font-weight:800}
-.logo .sub{font-family:'Montserrat',system-ui,sans-serif;font-size:15px;font-weight:700;letter-spacing:.38em;margin-right:-.38em;margin-top:2px;color:#2B9A48}
-h1{font-size:32px;font-weight:600;letter-spacing:-.03em;margin-top:0;color:var(--ink)}
+.logo{display:flex;align-items:stretch;justify-content:center;gap:13px;padding:8px 0 26px;margin-bottom:22px;border-bottom:1px solid var(--line);font-family:'Montserrat',system-ui,sans-serif;color:#111;white-space:nowrap}
+.logo .bl{display:flex;flex-direction:column;line-height:1}
+.logo .g{font-size:34px;font-weight:800;letter-spacing:-.02em;margin-left:-.04em}
+.logo .c{display:flex;justify-content:space-between;font-size:16px;font-weight:600;margin-top:4px}
+.logo .c i{font-style:normal}
+.logo .dv{width:1.5px;border-radius:2px;background:rgba(17,17,17,.22)}
+.logo .sp{align-self:center;font-size:20px;font-weight:700;letter-spacing:-.01em}
+h1{font-size:32px;font-weight:700;letter-spacing:-.025em;margin-top:0;color:var(--ink)}
 .live{font-size:12px;color:var(--ink2);display:flex;align-items:center;gap:8px;background:var(--soft);border-radius:999px;padding:8px 14px}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--ok);animation:pulse 2s infinite}
 .dot.off{background:var(--ink3);animation:none}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(31,164,99,.45)}70%{box-shadow:0 0 0 7px rgba(31,164,99,0)}100%{box-shadow:0 0 0 0 rgba(31,164,99,0)}}
 .card{background:var(--card);border-radius:22px;padding:22px;border:1px solid var(--line2);box-shadow:var(--shadow)}
-.card.earn{background:var(--navy);border-color:var(--navy);color:#fff}
+.card.earn{background:#0d0d0d;border-color:#0d0d0d;color:#fff}
 .card.earn .label{color:rgba(255,255,255,.72)}
 .label{font-size:13px;font-weight:500;color:var(--ink2)}
 .hero{display:grid;grid-template-columns:1.3fr 1fr;gap:14px;margin-bottom:14px}
-.hero .big{font-size:56px;font-weight:600;letter-spacing:-.04em;line-height:1;margin:16px 0 12px}
+.hero .big{font-size:56px;font-weight:800;letter-spacing:-.04em;line-height:1;margin:16px 0 12px}
 .hero .big .dec{color:rgba(255,255,255,.55)}
 .hero .sub{color:rgba(255,255,255,.72);font-size:13px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .badge{display:inline-flex;align-items:center;font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;background:#fff;color:var(--navy)}
@@ -58,7 +60,7 @@ h1{font-size:32px;font-weight:600;letter-spacing:-.03em;margin-top:0;color:var(-
 .chart-head button{font:inherit;font-size:12px;font-weight:500;background:var(--navy);color:#fff;border:none;border-radius:999px;padding:7px 14px;cursor:pointer}
 .chart{position:relative;height:220px;display:flex;align-items:flex-end;gap:6px;border-bottom:1px solid var(--line2);padding-top:30px}
 .grid{position:absolute;left:0;right:0;border-top:1px dashed var(--line2);pointer-events:none}
-.grid span{position:absolute;right:0;top:-18px;font-size:11px;color:var(--ink3)}
+.grid span{position:absolute;right:0;top:-20px;font-size:11px;color:var(--ink3);background:var(--card);padding:1px 0 1px 6px;z-index:1}
 .col{flex:1;height:100%;display:flex;align-items:flex-end;justify-content:center;position:relative;cursor:default;border-radius:10px}
 .col:hover{background:var(--soft)}
 .bar{width:100%;max-width:24px;background:var(--bar);border-radius:4px 4px 0 0;min-height:0;outline:none}
@@ -87,8 +89,8 @@ td.strong span{background:var(--navy);color:#fff;border-radius:999px;padding:4px
 .payout{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:14px}
 .payout .v{font-size:30px;font-weight:600;letter-spacing:-.03em;margin-top:8px}
 .payout .msg{font-size:13px;color:var(--ink2);margin-top:6px}
-.btn{font:inherit;font-size:15px;font-weight:600;background:var(--navy);color:#fff;border:none;border-radius:999px;padding:14px 26px;cursor:pointer}
-.btn:hover{filter:brightness(1.15)}
+.btn{font:inherit;font-size:15px;font-weight:600;background:var(--navy);color:#fff;border:none;border-radius:10px;padding:14px 26px;cursor:pointer}
+.btn:hover{background:#333}
 .btn:disabled{background:var(--soft);color:var(--ink3);cursor:default;filter:none}
 .btn:focus-visible{outline:2px solid var(--bar);outline-offset:3px}
 .pin{max-width:380px;margin:12vh auto 0;text-align:center}
@@ -116,10 +118,7 @@ td.strong span{padding:3px 8px}.tag{padding:3px 8px;font-size:10px}
 </div>
 
 <template id="tpl">
-  <div class="logo" role="img" aria-label="GoatCharge Partners">
-    <div class="mark"><span>GOAT <b>Charge</b></span></div>
-    <div class="sub">PARTNERS</div>
-  </div>
+  <div class="logo" role="img" aria-label="GOAT Charge Partners"><div class="bl"><span class="g">GOAT</span><span class="c" aria-hidden="true"><i>C</i><i>h</i><i>a</i><i>r</i><i>g</i><i>e</i></span></div><span class="dv"></span><span class="sp">Partners</span></div>
   <header>
     <div>
       <h1 id="name"></h1>
@@ -203,10 +202,16 @@ td.strong span{padding:3px 8px}.tag{padding:3px 8px;font-size:10px}
 
   let data = null, period = "month", lastOk = 0, built = false;
 
+  function logoEl() {
+    const d = el("div", "logo"); d.setAttribute("role", "img"); d.setAttribute("aria-label", "GOAT Charge Partners");
+    d.innerHTML = '<div class="bl"><span class="g">GOAT</span><span class="c" aria-hidden="true"><i>C</i><i>h</i><i>a</i><i>r</i><i>g</i><i>e</i></span></div><span class="dv"></span><span class="sp">Partners</span>';
+    return d;
+  }
+
   function showError(title, msg) {
     app.textContent = "";
     const box = el("div", "err");
-    const lg = el("div", "logo"); lg.style.border = "none"; lg.style.margin = "0"; const mk = el("div", "mark"); const sp = el("span", null, "GOAT "); sp.append(el("b", null, "Charge")); mk.append(sp); lg.append(mk);
+    const lg = logoEl(); lg.style.border = "none"; lg.style.margin = "0";
     box.append(lg, el("h2", null, title), el("p", null, msg));
     app.append(box);
   }
@@ -377,7 +382,7 @@ td.strong span{padding:3px 8px}.tag{padding:3px 8px;font-size:10px}
 
   function render() {
     if (!built) build();
-    document.title = `${data.name} · GoatCharge Partners`;
+    document.title = `${data.name} · GOAT Charge Partners`;
     $("name").textContent = data.name;
     $("share").textContent = `${data.sharePct}%`;
     $("share2").textContent = `${data.sharePct}%`;
@@ -399,16 +404,14 @@ td.strong span{padding:3px 8px}.tag{padding:3px 8px;font-size:10px}
     built = false;
     app.textContent = "";
     const box = el("form", "pin");
-    const logo = el("div", "logo");
-    const mk = el("div", "mark"); const sp = el("span", null, "GOAT "); sp.append(el("b", null, "Charge")); mk.append(sp);
-    logo.append(mk, el("div", "sub", "PARTNERS"));
+    const logo = logoEl();
     const input = el("input");
     Object.assign(input, { type: "password", inputMode: "numeric", autocomplete: "off", maxLength: 6, pattern: "[0-9]{6}", required: true, placeholder: "••••••" });
     input.setAttribute("aria-label", "Código de acesso");
     const btn = el("button", "btn", "Entrar"); btn.type = "submit";
     const perr = el("div", "perr", errText || ""); perr.setAttribute("aria-live", "polite");
     box.append(logo, el("h2", null, "Código de acesso"),
-      el("p", null, "Introduza o código de 6 dígitos que recebeu da GoatCharge. Só é pedido uma vez neste telemóvel."),
+      el("p", null, "Introduza o código de 6 dígitos que recebeu da GOAT Charge. Só é pedido uma vez neste telemóvel."),
       input, btn, perr);
     box.addEventListener("submit", async (ev) => {
       ev.preventDefault();
@@ -427,7 +430,7 @@ td.strong span{padding:3px 8px}.tag{padding:3px 8px;font-size:10px}
       const j = await r.json().catch(() => null);
       if (r.status === 404 || (j && j.error === "invalid_link")) {
         store.set("gc_k", null);
-        showError("Link inválido", "Este link do painel não existe ou foi desativado. Peça um novo à GoatCharge.");
+        showError("Link inválido", "Este link do painel não existe ou foi desativado. Peça um novo à GOAT Charge.");
         return false;
       }
       if (j && j.error === "pin_locked") {
@@ -477,7 +480,7 @@ td.strong span{padding:3px 8px}.tag{padding:3px 8px;font-size:10px}
   build = function () { _build(); showInstall(); };
 
   if (!/^[A-Za-z0-9]{16,64}$/.test(k)) {
-    showError("Link inválido", "Abra o painel com o link pessoal que recebeu da GoatCharge.");
+    showError("Link inválido", "Abra o painel com o link pessoal que recebeu da GOAT Charge.");
     return;
   }
   load();

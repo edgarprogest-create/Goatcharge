@@ -1,12 +1,12 @@
 {
-  "name": "GoatCharge Partners",
+  "name": "GOAT Charge Partners",
   "short_name": "GC Partners",
-  "description": "Painel do parceiro GoatCharge: ganhos, alugueres e máquinas em tempo real.",
+  "description": "Painel do parceiro GOAT Charge: ganhos, alugueres e máquinas em tempo real.",
   "start_url": "/painel",
   "scope": "/painel",
   "display": "standalone",
   "background_color": "#000000",
-  "theme_color": "#0F2A5C",
+  "theme_color": "#ffffff",
   "lang": "pt-PT",
   "icons": [
     { "src": "/painel-icon-v4-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
