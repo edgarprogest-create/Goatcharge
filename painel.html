@@ -86,6 +86,18 @@ td.strong span{background:var(--green-d);color:#fff;border-radius:999px;padding:
 .err .brand{font-family:'Montserrat',system-ui,sans-serif;font-size:20px;font-weight:400;letter-spacing:.02em}
 .err h2{font-size:22px;margin:14px 0 8px;letter-spacing:-.02em}
 .err p{color:var(--ink2);font-size:14px;line-height:1.6}
+.ways{margin-bottom:14px}
+.way{border:1.5px solid var(--line2);border-radius:16px;padding:14px 16px;margin-top:12px}
+.way.on{border-color:var(--green);background:#F3FAF5}
+.way .wt{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:700;min-height:30px}
+.way .wt img{display:block;height:30px;width:auto}
+.wtag{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#fff;background:var(--green-d);border-radius:999px;padding:3px 10px}
+.wtag.soon{background:var(--soft);color:var(--ink2)}
+.way .wd{font-size:14px;line-height:1.55;color:var(--ink2);margin-top:6px}
+.btn-s{margin-top:12px;font-size:14px;padding:11px 20px}
+.btn[hidden]{display:none}
+.way .msg{font-size:13px;color:var(--bad);margin-top:8px}
+.way .msg:empty{display:none}
 .payout{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:14px}
 .payout .v{color:var(--green-d);font-size:30px;font-weight:700;letter-spacing:-.03em;margin-top:8px}
 .payout .msg{font-size:13px;color:var(--ink2);margin-top:6px}
@@ -145,6 +157,20 @@ td.strong span{padding:3px 8px}.tag{padding:3px 8px;font-size:10px}
     </div>
   </div>
 
+  <div class="card ways">
+    <div class="label">Como recebe o saldo</div>
+    <div class="way on" id="wayHand">
+      <div class="wt">Pagamento presencial <span class="wtag" id="handTag">Atual</span></div>
+      <p class="wd">Carregue em «Pedir saldo» e combinamos consigo a entrega do valor em mão.</p>
+    </div>
+    <div class="way" id="wayStripe">
+      <div class="wt"><img src="/img/stripe-logo.webp" alt="Stripe" width="72" height="30"> <span class="wtag soon" id="stripeTag">Em breve</span></div>
+      <p class="wd" id="stripeText">Transferência automática para a sua conta bancária. Crie a sua conta na Stripe (cerca de 10 minutos, com IBAN e documento de identificação) e passe a receber sem esperar por nós.</p>
+      <button class="btn btn-s" id="stripeBtn" type="button" hidden></button>
+      <div class="msg" id="stripeMsg" aria-live="polite"></div>
+    </div>
+  </div>
+
   <div class="card payout">
     <div>
       <div class="label">Saldo disponível para receber</div>
@@ -184,6 +210,8 @@ td.strong span{padding:3px 8px}.tag{padding:3px 8px;font-size:10px}
   const store = { get(n) { try { return localStorage.getItem(n); } catch (_) { return null; } },
                   set(n, v) { try { v == null ? localStorage.removeItem(n) : localStorage.setItem(n, v); } catch (_) {} } };
   const urlK = new URLSearchParams(location.search).get("k");
+  let stripeBack = new URLSearchParams(location.search).has("stripe");   // back from Stripe onboarding
+  if (stripeBack && !urlK) history.replaceState(null, "", "/painel");
   const k = urlK || store.get("gc_k") || "";
   if (urlK) store.set("gc_k", urlK);              // the installed app opens /painel without ?k
   let pin = store.get("gc_pin_" + k) || "";
@@ -231,6 +259,7 @@ td.strong span{padding:3px 8px}.tag{padding:3px 8px;font-size:10px}
       $("toggle").textContent = open ? "Esconder tabela" : "Ver em tabela";
     });
     $("payBtn").addEventListener("click", askPayout);
+    $("stripeBtn").addEventListener("click", openStripe);
     built = true;
   }
 
@@ -350,30 +379,69 @@ td.strong span{padding:3px 8px}.tag{padding:3px 8px;font-size:10px}
     const sc = el("div", "tscroll"); sc.append(tb); box.append(sc);
   }
 
-  let sending = false;
+  let sending = false, opening = false, justPaid = 0;
+  const stripeOn = () => data && data.stripe && data.stripe.status === "active";
+  // Stripe payouts are optional and switched on later: until then partners are
+  // paid in person and the Stripe option shows "Em breve".
+  const STRIPE_READY = false;
+  function renderStripe() {
+    const st = (data.stripe && data.stripe.status) || "none", btn = $("stripeBtn");
+    const active = st === "active";
+    $("wayHand").classList.toggle("on", !active);
+    $("handTag").hidden = active;
+    $("wayStripe").classList.toggle("on", active);
+    const tag = $("stripeTag");
+    tag.className = "wtag" + (active ? "" : " soon");
+    tag.textContent = active ? "Atual" : st === "pending" ? "Em verificação" : STRIPE_READY || st !== "none" ? "Disponível" : "Em breve";
+    if (active) $("stripeText").textContent = "Transferência automática para a sua conta bancária. Ao pedir o saldo, o dinheiro é enviado logo.";
+    const show = !active && (STRIPE_READY || st !== "none");
+    btn.hidden = !show;
+    btn.disabled = opening;
+    btn.textContent = opening ? "A abrir a Stripe…" : st === "incomplete" ? "Continuar registo" : st === "pending" ? "Ver registo na Stripe" : "Criar conta Stripe";
+  }
+  async function openStripe() {
+    if (opening) return;
+    opening = true; $("stripeMsg").textContent = ""; renderStripe();
+    try {
+      const r = await fetch(`${API}/stripe?k=${encodeURIComponent(k)}`, { method: "POST", headers: hdrs() });
+      const j = await r.json().catch(() => null);
+      if (j && j.ok && j.url) { location.href = j.url; return; }
+      $("stripeMsg").textContent = "Não foi possível abrir a Stripe agora. Tente outra vez dentro de alguns minutos.";
+    } catch (e) {
+      $("stripeMsg").textContent = "Sem ligação. Tente outra vez.";
+    }
+    opening = false; renderStripe();
+  }
+
   function renderPayout() {
     $("balance").textContent = fmt(data.balanceCents);
     const btn = $("payBtn"), msg = $("pmsg"), pr = data.payoutRequest;
-    if (pr) {
+    const label = stripeOn() ? "Receber na conta bancária" : "Pedir saldo";
+    if (justPaid && !data.balanceCents) {
+      btn.disabled = true; btn.textContent = "Enviado";
+      msg.textContent = `Enviámos ${fmt(justPaid)} para a sua conta bancária. Chega normalmente em poucos dias úteis.`;
+    } else if (pr) {
       btn.disabled = true; btn.textContent = "Pedido enviado";
-      msg.textContent = `Pediu ${fmt(pr.cents)} em ${dt.format(new Date(pr.ts * 1000))}. Vamos tratar do pagamento em breve.`;
+      msg.textContent = `Pediu ${fmt(pr.cents)} em ${dt.format(new Date(pr.ts * 1000))}. Vamos contactá-lo para combinar a entrega em mão.`;
     } else if (!data.balanceCents) {
-      btn.disabled = true; btn.textContent = "Pedir saldo";
+      btn.disabled = true; btn.textContent = label;
       msg.textContent = data.paidCents ? `Já recebeu ${fmt(data.paidCents)} no total.` : "Ainda não há saldo para pedir.";
     } else {
-      btn.disabled = sending; btn.textContent = sending ? "A enviar…" : "Pedir saldo";
-      msg.textContent = data.paidCents ? `Já recebeu ${fmt(data.paidCents)} no total.` : "";
+      btn.disabled = sending; btn.textContent = sending ? "A enviar…" : label;
+      msg.textContent = stripeOn() ? "O saldo é enviado diretamente para a sua conta bancária através da Stripe."
+        : data.paidCents ? `Já recebeu ${fmt(data.paidCents)} no total.` : "";
     }
   }
   async function askPayout() {
     if (sending || !data || !data.balanceCents || data.payoutRequest) return;
-    if (!confirm(`Pedir o pagamento de ${fmt(data.balanceCents)}?`)) return;
+    if (!confirm(stripeOn() ? `Receber ${fmt(data.balanceCents)} na sua conta bancária?` : `Pedir o pagamento de ${fmt(data.balanceCents)}?`)) return;
     sending = true; renderPayout();
     try {
       const r = await fetch(`${API}/payout?k=${encodeURIComponent(k)}`, { method: "POST", headers: hdrs() });
       const j = await r.json().catch(() => null);
       sending = false;
-      if (j && j.ok) { data.payoutRequest = j.payoutRequest; renderPayout(); }
+      if (j && j.ok && j.paid) { justPaid = j.cents; data.balanceCents = 0; data.paidCents = j.paidCents; renderPayout(); }
+      else if (j && j.ok) { data.payoutRequest = j.payoutRequest; renderPayout(); }
       else { renderPayout(); $("pmsg").textContent = "Não foi possível enviar o pedido. Tente outra vez."; }
     } catch (e) {
       sending = false; renderPayout(); $("pmsg").textContent = "Sem ligação. Tente outra vez.";
@@ -388,7 +456,7 @@ td.strong span{padding:3px 8px}.tag{padding:3px 8px;font-size:10px}
     $("share2").textContent = `${data.sharePct}%`;
     $("ex2").textContent = fmt(Math.round(200 * data.sharePct / 100));
     $("active").textContent = data.activeNow;
-    renderPeriod(); renderPayout(); renderMachines(); renderChart(); renderRecent();
+    renderPeriod(); renderStripe(); renderPayout(); renderMachines(); renderChart(); renderRecent();
   }
 
   function tickLabel() {
@@ -426,7 +494,8 @@ td.strong span{padding:3px 8px}.tag{padding:3px 8px;font-size:10px}
 
   async function load() {
     try {
-      const r = await fetch(`${API}?k=${encodeURIComponent(k)}`, { cache: "no-store", headers: hdrs() });
+      const r = await fetch(`${API}?k=${encodeURIComponent(k)}${stripeBack ? "&stripe=done" : ""}`, { cache: "no-store", headers: hdrs() });
+      stripeBack = false;
       const j = await r.json().catch(() => null);
       if (r.status === 404 || (j && j.error === "invalid_link")) {
         store.set("gc_k", null);
