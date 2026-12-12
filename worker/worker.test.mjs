@@ -94,6 +94,14 @@ function stripe(u, method, b) {
       for (const [k, v] of Object.entries(b)) { const mm = k.match(/^metadata\[(.+)\]$/); if (mm) pi.metadata[mm[1]] = v; } return pi; }
     return S.pis[m[1]];
   }
+  if (p === "/accounts" && method === "POST") { S.accounts = (S.accounts || 0) + 1; S.lastAccount = b; return { id: "acct_" + S.accounts }; }
+  if (p === "/account_links") return { url: "https://connect.stripe.com/setup/e/" + b.account, return_url: b.return_url };
+  if ((m = p.match(/^\/accounts\/(\w+)$/))) { S.accountReads = (S.accountReads || 0) + 1; return { id: m[1], ...(S.acctState || { details_submitted: false, payouts_enabled: false, capabilities: { transfers: "inactive" } }) }; }
+  if (p === "/transfers") {
+    if (S.failTransfer) return { error: { code: "balance_insufficient", message: "no funds" } };
+    S.transfers = [...(S.transfers || []), { amount: Number(b.amount), destination: b.destination }];
+    return { id: "tr_" + S.transfers.length };
+  }
   if (p === "/refunds") { S.refunds.push({ pi: b.payment_intent, amount: b.amount ? Number(b.amount) : "full" }); return { id: "re_" + S.refunds.length }; }
   throw new Error("stripe path " + p);
 }
@@ -895,4 +903,66 @@ test("v6.3: /lead saves, emails, rejects bad input and bots", async () => {
   for (let i = 0; i < 4; i++) assert.equal((await post({ name: "B", phone: "1" })).status, 200);
   assert.equal((await post({ name: "B", phone: "1" })).status, 429);
   assert.equal((await post({ name: "B", phone: "1" }, "8.8.8.8")).status, 200);
+});
+
+// ── Stripe Connect payouts (v6.4) ──────────────────────────────────────
+async function partnerWithBalance(env) {
+  const k = await makePartner(env);
+  await payAndEject(env);
+  S.orders.T1.borrowTime = "x";
+  advance(40 * 60); returnNow(); await tick(env);   // 2€ → 60 cents for the partner
+  return k;
+}
+
+test("connect: onboarding creates the account once and returns a Stripe link", async () => {
+  reset(); const env = makeEnv();
+  const k = await makePartner(env);
+  assert.equal((await pcall(env, `/partner?k=${k}`)).data.stripe.status, "none");
+  assert.equal((await call(env, `/partner/stripe?k=${k}`, { method: "POST" })).status, 401);   // needs PIN
+  let r = await pcall(env, `/partner/stripe?k=${k}`, { method: "POST" });
+  assert.equal(r.status, 200); assert.equal(r.data.ok, true);
+  assert.match(r.data.url, /^https:\/\/connect\.stripe\.com\//);
+  assert.equal(S.lastAccount.type, "express"); assert.equal(S.lastAccount.country, "PT");
+  r = await pcall(env, `/partner/stripe?k=${k}`, { method: "POST" });
+  assert.equal(S.accounts, 1);                                   // same account reused
+  assert.equal((await pcall(env, `/partner?k=${k}`)).data.stripe.status, "incomplete");
+  S.acctState = { details_submitted: true, payouts_enabled: true, capabilities: { transfers: "active" } };
+  assert.equal((await pcall(env, `/partner?k=${k}&stripe=done`)).data.stripe.status, "active");
+  const reads = S.accountReads;
+  await pcall(env, `/partner?k=${k}&stripe=done`);
+  assert.equal(S.accountReads, reads);                           // active → no more reads
+});
+
+test("connect: active account → 'Pedir saldo' pays with a transfer", async () => {
+  reset(); const env = makeEnv();
+  const k = await partnerWithBalance(env);
+  await pcall(env, `/partner/stripe?k=${k}`, { method: "POST" });
+  S.acctState = { details_submitted: true, payouts_enabled: true, capabilities: { transfers: "active" } };
+  await pcall(env, `/partner?k=${k}&stripe=done`);
+  const r = await pcall(env, `/partner/payout?k=${k}`, { method: "POST" });
+  assert.equal(r.data.ok, true); assert.equal(r.data.paid, true); assert.equal(r.data.cents, 60);
+  assert.deepEqual(S.transfers, [{ amount: 60, destination: "acct_1" }]);
+  const d = (await pcall(env, `/partner?k=${k}`)).data;
+  assert.equal(d.balanceCents, 0); assert.equal(d.paidCents, 60); assert.equal(d.payoutRequest, null);
+  assert.equal((await pcall(env, `/partner/payout?k=${k}`, { method: "POST" })).status, 400);   // nothing left
+  assert.equal(S.transfers.length, 1);
+});
+
+test("connect: transfer fails or account not active → manual request as before", async () => {
+  reset(); const env = makeEnv();
+  const k = await partnerWithBalance(env);
+  await pcall(env, `/partner/stripe?k=${k}`, { method: "POST" });           // incomplete account
+  let r = await pcall(env, `/partner/payout?k=${k}`, { method: "POST" });
+  assert.equal(r.data.paid, undefined); assert.equal(r.data.payoutRequest.cents, 60);
+  assert.equal(S.transfers, undefined);
+  await call(env, "/admin/partner/paid?t=adm", { method: "POST", body: JSON.stringify({ k, cents: 0 }) });
+  reset(); const env2 = makeEnv();
+  const k2 = await partnerWithBalance(env2);
+  await pcall(env2, `/partner/stripe?k=${k2}`, { method: "POST" });
+  S.acctState = { details_submitted: true, payouts_enabled: true, capabilities: { transfers: "active" } };
+  await pcall(env2, `/partner?k=${k2}&stripe=done`);
+  S.failTransfer = true;
+  r = await pcall(env2, `/partner/payout?k=${k2}`, { method: "POST" });
+  assert.equal(r.data.ok, true); assert.equal(r.data.paid, undefined); assert.equal(r.data.payoutRequest.cents, 60);
+  assert.equal((await pcall(env2, `/partner?k=${k2}`)).data.paidCents, 0);
 });

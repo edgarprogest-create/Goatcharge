@@ -1,6 +1,16 @@
 /**
- * GOAT Spaces — Cloudflare Worker (v6.1)
+ * GOAT Spaces — Cloudflare Worker (v6.4)
  * Backend for goatcharge.com — Bajie/ChargeNow OpenAPI + Stripe
+ *
+ * v6.4 — partner payouts with Stripe Connect (Express):
+ *   - POST /partner/stripe?k=… creates the partner's Express account (once)
+ *     and returns a Stripe onboarding link; Stripe collects IBAN and ID.
+ *   - GET /partner reports stripe.status (none / incomplete / pending / active),
+ *     re-read from Stripe at most once a minute until the account is active.
+ *   - "Pedir saldo" with an active account sends a Stripe transfer straight
+ *     away (up to PAYOUT_AUTO_MAX_CENTS); Stripe then pays it to the bank.
+ *     If the transfer fails (e.g. not enough available balance) it falls back
+ *     to the manual request + email, as before.
  *
  * v6.2 — /checkout abuse protection (card testing):
  *   - Rate limit per IP: at most CHECKOUT_RL_MAX checkouts per 10 min.
@@ -519,13 +529,57 @@ async function partnerData(env, partner) {
   return { ok: true, name: partner.name, sharePct: share, timezone: TZ, now,
            devices, activeNow, periods, daily: dayList.map(d => daily[d]), recent,
            paidCents, balanceCents: Math.max(0, periods.all.partnerCents - paidCents),
-           payoutRequest: partner.payoutRequest || null };
+           payoutRequest: partner.payoutRequest || null,
+           stripe: { status: partner.stripeAccount ? (partner.stripeStatus || "incomplete") : "none" } };
+}
+
+// ── Stripe Connect (v6.4) ──────────────────────────────────────────────
+function stripeAccountStatus(a) {
+  if (!a || !a.id) return "incomplete";
+  if (a.payouts_enabled && a.capabilities?.transfers === "active") return "active";
+  return a.details_submitted ? "pending" : "incomplete";
+}
+
+// Re-read the account from Stripe (at most once a minute) until it is active.
+async function refreshStripeStatus(env, k, partner, force = false) {
+  if (!partner.stripeAccount || !env.STRIPE_SECRET_KEY) return partner;
+  if (partner.stripeStatus === "active") return partner;
+  if (!force && nowSec() - (partner.stripeCheckedTs || 0) < 60) return partner;
+  const r = await stripeGet(env, `/accounts/${partner.stripeAccount}`);
+  partner.stripeCheckedTs = nowSec();
+  if (r.status < 400) partner.stripeStatus = stripeAccountStatus(r.data);
+  await env.RENTALS.put(`partner:${k}`, JSON.stringify(partner));
+  return partner;
+}
+
+// Create the Express account once, then hand back a fresh onboarding link.
+async function partnerStripeLink(env, k, partner) {
+  if (!partner.stripeAccount) {
+    const a = await stripeCall(env, "/accounts", {
+      type: "express", country: "PT", default_currency: "eur",
+      capabilities: { transfers: { requested: "true" } },
+      business_profile: { product_description: "Parceiro GOAT Charge: comissões de aluguer de powerbanks" },
+      metadata: { partnerName: partner.name },
+    }, "POST", `acct-${k}`);
+    if (a.status >= 400 || !a.data?.id) return { ok: false, error: "stripe_account_failed", detail: a.data?.error?.message || null };
+    partner.stripeAccount = a.data.id;
+    partner.stripeStatus = "incomplete";
+    await env.RENTALS.put(`partner:${k}`, JSON.stringify(partner));
+  }
+  const l = await stripeCall(env, "/account_links", {
+    account: partner.stripeAccount, type: "account_onboarding",
+    refresh_url: `${PANEL_URL}?stripe=refresh`, return_url: `${PANEL_URL}?stripe=done`,
+  });
+  if (l.status >= 400 || !l.data?.url) return { ok: false, error: "stripe_link_failed", detail: l.data?.error?.message || null };
+  return { ok: true, url: l.data.url };
 }
 
 // ─── Email (Cloudflare Email Routing "send_email" binding) ───────────────
 // Binding name: SEND_EMAIL. The destination must be a verified address in
 // Email Routing of goatcharge.com. Without the binding we only log + alert.
 const PAYOUT_EMAIL_TO   = "goatenergypartners@gmail.com";
+const PAYOUT_AUTO_MAX_CENTS = 50000;   // automatic Stripe transfers up to 500€; above that, manual
+const PANEL_URL = "https://goatcharge.com/painel";
 const PAYOUT_EMAIL_FROM = "painel@goatcharge.com";
 const ALERT_EMAIL_TO    = "goatenergypartners@gmail.com";
 const b64utf8 = (str) => btoa(String.fromCharCode(...new TextEncoder().encode(str)));
@@ -596,6 +650,30 @@ async function requestPayout(env, k, partner) {
   if (partner.payoutRequest) return { ok: true, already: true, payoutRequest: partner.payoutRequest };
   const d = await partnerData(env, partner);
   if (d.balanceCents <= 0) return { ok: false, error: "no_balance" };
+  // v6.4: active Stripe account → pay now with a transfer.
+  let autoError = null;
+  if (partner.stripeAccount && partner.stripeStatus === "active" && env.STRIPE_SECRET_KEY) {
+    if (d.balanceCents > PAYOUT_AUTO_MAX_CENTS) autoError = "above_auto_limit";
+    else {
+      const cents = d.balanceCents;
+      const t = await stripeCall(env, "/transfers", {
+        amount: cents, currency: "eur", destination: partner.stripeAccount,
+        description: `GOAT Charge — comissões ${partner.name}`,
+        metadata: { partner: partner.name },
+      }, "POST", `payout-${k}-${partner.paidCents || 0}-${cents}`);
+      if (t.status < 400 && t.data?.id) {
+        partner.paidCents = (partner.paidCents || 0) + cents;
+        partner.payouts = [...(partner.payouts || []), { ts: nowSec(), cents, transferId: t.data.id }];
+        partner.payoutRequest = null;
+        await env.RENTALS.put(`partner:${k}`, JSON.stringify(partner));
+        await sendEmail(env, PAYOUT_EMAIL_TO, `Pagamento automático: ${partner.name} — ${eurTxt(cents)}`,
+          `Foi transferido ${eurTxt(cents)} para a conta Stripe de ${partner.name} (${t.data.id}).`);
+        await alert(env, "payout_auto", { partner: partner.name, k, cents, transferId: t.data.id });
+        return { ok: true, paid: true, cents, paidCents: partner.paidCents };
+      }
+      autoError = t.data?.error?.code || t.data?.error?.message || "transfer_failed";
+    }
+  }
   const req = { ts: nowSec(), cents: d.balanceCents };
   partner.payoutRequest = req;
   await env.RENTALS.put(`partner:${k}`, JSON.stringify(partner));
@@ -610,6 +688,7 @@ async function requestPayout(env, k, partner) {
     `Total ganho até hoje: ${eurTxt(d.periods.all.partnerCents)}`,
     `Já pago antes: ${eurTxt(d.paidCents)}`,
     "",
+    ...(autoError ? [`Transferência automática Stripe falhou: ${autoError}. Paga à mão.`] : []),
     `Painel: https://goatcharge.com/painel?k=${k}`,
     "",
     "Depois de pagares, marca como pago (PowerShell):",
@@ -1196,7 +1275,8 @@ export default {
         if (!env.RENTALS) return json({ error: "RENTALS KV not bound" }, 503);
         const a = await partnerAuth(env, url, req);
         if (a.res) return a.res;
-        const r = json(await partnerData(env, a.partner));
+        const partner = await refreshStripeStatus(env, a.k, a.partner, url.searchParams.get("stripe") === "done");
+        const r = json(await partnerData(env, partner));
         r.headers.set("Cache-Control", "no-store");
         return r;
       }
@@ -1208,6 +1288,17 @@ export default {
         if (a.res) return a.res;
         const out = await requestPayout(env, a.k, a.partner);
         return json(out, out.ok ? 200 : 400);
+      }
+
+      // ── POST /partner/stripe?k=TOKEN — Stripe Connect onboarding link ─
+      if (p === "/partner/stripe" && req.method === "POST") {
+        if (!env.RENTALS) return json({ error: "RENTALS KV not bound" }, 503);
+        if (!env.STRIPE_SECRET_KEY) return json({ error: "Stripe key not set. See /status." }, 503);
+        const a = await partnerAuth(env, url, req);
+        if (a.res) return a.res;
+        const out = await partnerStripeLink(env, a.k, a.partner);
+        if (!out.ok) await alert(env, "stripe_connect_error", { partner: a.partner.name, error: out.error, detail: out.detail });
+        return json(out, out.ok ? 200 : 502);
       }
 
       // ── GET /cabinet/:qr ─────────────────────────────────────────────
