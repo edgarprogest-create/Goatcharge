@@ -3,4 +3,25 @@ Allow: /
 Disallow: /s/
 Disallow: /painel
 
+# Google Search, Gemini and AI search engines may read the public site.
+User-agent: Googlebot
+Allow: /
+Disallow: /s/
+Disallow: /painel
+
+User-agent: Google-Extended
+Allow: /
+Disallow: /s/
+Disallow: /painel
+
+User-agent: Bingbot
+Allow: /
+Disallow: /s/
+Disallow: /painel
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /s/
+Disallow: /painel
+
 Sitemap: https://goatcharge.com/sitemap.xml
