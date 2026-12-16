@@ -30,10 +30,10 @@ That's it. The QR stickers can now point at `goatcharge.com/s/1644825217` etc.
 
 ## Building the site
 
-The webapp source is `frontend/app.jsx`. It is packed into `index.html`, and static HTML copies are made for search engines:
+The webapp source is `frontend/app.jsx`. `bundle.py` compiles it ahead of time with esbuild (needs Node; `npx` fetches esbuild) into `assets/app.<hash>.js`, next to the React production builds in `assets/`. These files are cached for a year (`_headers`); every build gets a new file name. Then static HTML copies are made for search engines:
 
 ```bash
-python3 tools/bundle.py build     # frontend/app.jsx -> index.html
+python3 tools/bundle.py build     # frontend/app.jsx -> assets/app.<hash>.js + index.html
 node tools/prerender.cjs          # static HTML + SEO tags -> index.html, franchising.html
 node tools/prefill-parceiros.cjs  # only after editing the texts in parceiros.html
 ```
