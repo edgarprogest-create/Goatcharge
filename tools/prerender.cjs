@@ -2,8 +2,7 @@
 //
 //   python3 tools/bundle.py build && node tools/prerender.cjs
 //
-// The webapp in index.html only draws its text after JavaScript unpacks the
-// bundle, so crawlers that do not run JS see an empty page. This script opens
+// The webapp in index.html only draws its text after JavaScript runs, so crawlers that do not run JS see an empty page. This script opens
 // the brand pages in a headless browser, copies the rendered HTML and puts it
 // straight into the files Cloudflare Pages serves:
 //
